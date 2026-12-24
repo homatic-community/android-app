@@ -377,6 +377,9 @@ class HAStore(val connection: HAConnection) {
 
     /** Shown in tests / stories: a failure that never auto-dismisses. */
     fun showToast(error: ActionError) { _toast.value = error }
+
+    /** Gallery stories: pending spinners the screenshot runner can't tap into existence. */
+    fun presetSlow(sources: Set<String>) { _slow.value = sources }
 }
 
 /**

@@ -65,6 +65,9 @@ android {
                 it.systemProperty("homatic.fixtures", "${rootProject.extra["iosApp"]}/fixtures")
                 it.systemProperty("robolectric.pixelCopyRenderMode", "hardware")
                 it.environment("HA_NOW", "2026-12-01T09:41:00Z")
+                it.systemProperty("user.timezone", "Europe/Budapest")
+                (project.findProperty("stories") as String?)?.let { f -> it.systemProperty("homatic.stories", f) }
+                it.maxHeapSize = "3g"
             }
         }
     }

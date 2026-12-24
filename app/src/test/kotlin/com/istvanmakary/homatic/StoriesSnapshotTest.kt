@@ -1,0 +1,71 @@
+package com.istvanmakary.homatic
+
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.Modifier
+import androidx.compose.foundation.layout.Box
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithTag
+import com.github.takahirom.roborazzi.captureRoboImage
+import com.istvanmakary.homatic.core.Clock
+import com.istvanmakary.homatic.core.L10n
+import com.istvanmakary.homatic.core.mock.MockBackend
+import com.istvanmakary.homatic.core.mock.MockImages
+import com.istvanmakary.homatic.gallery.Story
+import com.istvanmakary.homatic.gallery.StoryCanvas
+import com.istvanmakary.homatic.gallery.renderableKinds
+import com.istvanmakary.homatic.platform.AndroidLocalizer
+import kotlinx.coroutines.runBlocking
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.ParameterizedRobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+import java.io.File
+import java.time.Instant
+
+/**
+ * The gallery as screenshots: every exported iOS story (`fixtures/stories.json`) of a kind Android renders, each
+ * variant, dark + light, named like the iOS baselines (`<shot>.png`, `<shot>~light.png`).
+ * Run through `scripts/stories-android.mjs` (verify / record / filter).
+ */
+@RunWith(ParameterizedRobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [35], qualifiers = "hu-w1100dp-h3000dp-xxhdpi")
+class StoriesSnapshotTest(private val shot: String, private val dark: Boolean) {
+    @get:Rule val compose = createComposeRule()
+
+    @Before fun pin() {
+        Clock.pinned = Instant.parse("2026-12-01T09:41:00Z")
+        L10n.localizer = AndroidLocalizer(RuntimeEnvironment.getApplication())
+        MockImages.dir = File(System.getProperty("java.io.tmpdir"), "homatic-mock-images").apply { mkdirs() }
+    }
+
+    @Test fun story() {
+        val (story, variant) = stories.flatMap { s -> s.variants.map { s to it } }.first { it.second.shot == shot }
+        val store = runBlocking { story.store(story.mock(variant)) }
+        compose.setContent {
+            Box(Modifier.testTag("story")) { StoryCanvas(story, store, story.widths.first(), dark) }
+        }
+        compose.waitForIdle()
+        compose.onNodeWithTag("story").captureRoboImage(shot + (if (dark) "" else "~light") + ".png")
+    }
+
+    companion object {
+        private val fixtures = File(System.getProperty("homatic.fixtures"))
+        val stories: List<Story> by lazy { Story.load(File(fixtures, "stories.json")) }
+
+        @JvmStatic
+        @ParameterizedRobolectricTestRunner.Parameters(name = "{0} dark={1}")
+        fun params(): List<Array<Any>> {
+            MockBackend.fixturesDirectory = fixtures
+            val filter = System.getProperty("homatic.stories")?.takeIf { it.isNotBlank() }?.let(::Regex)
+            return stories.filter { it.kindType in renderableKinds }
+                .flatMap { s -> s.variants.map { it.shot } }
+                .filter { filter == null || filter.containsMatchIn(it) }
+                .flatMap { listOf(arrayOf<Any>(it, true), arrayOf<Any>(it, false)) }
+        }
+    }
+}
