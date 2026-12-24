@@ -7,50 +7,47 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.platform.LocalDensity
-import com.istvanmakary.homatic.core.parseJson
-import com.istvanmakary.homatic.core.obj
-import com.istvanmakary.homatic.core.int
+import com.istvanmakary.homatic.core.Entity
+import com.istvanmakary.homatic.core.format.Icons
+import com.istvanmakary.homatic.core.format.MdiCodepoints
 
 /**
  * Home Assistant's own icon set (Material Design Icons webfont, shared with the iOS plugin runtime). Android has no
  * SF Symbols; MDI is what HA itself draws, so `mdi:` names render as configured.
  */
 object Mdi {
-    @Volatile private var codepoints: Map<String, Int>? = null
+    @Volatile private var table: MdiCodepoints? = null
     @Volatile private var family: FontFamily? = null
 
-    fun family(context: Context): FontFamily = family ?: FontFamily(Font("mdi/materialdesignicons-webfont.ttf", context.assets)).also { family = it }
+    fun family(context: Context): FontFamily =
+        family ?: FontFamily(Font("mdi/materialdesignicons-webfont.ttf", context.assets)).also { family = it }
 
-    /** "mdi:lightbulb" / "lightbulb" → codepoint; null if unknown. */
-    fun codepoint(context: Context, name: String): Int? {
-        val map = codepoints ?: load(context).also { codepoints = it }
-        return map[name.removePrefix("mdi:")]
+    fun codepoints(context: Context): MdiCodepoints = table ?: synchronized(this) {
+        table ?: context.assets.open("mdi/mdi-codepoints.json").use { MdiCodepoints.parse(it.readBytes().decodeToString()) }.also { table = it }
     }
-
-    private fun load(context: Context): Map<String, Int> =
-        context.assets.open("mdi/mdi-codepoints.json").use { s ->
-            parseJson(s.readBytes().decodeToString()).obj.orEmpty().mapNotNull { (k, v) -> v.int?.let { k to it } }.toMap()
-        }
 }
 
-/** An MDI glyph `size` big; unknown names fall back to `mdi:help-circle-outline`. */
+/** An MDI glyph `size` big (unknown names: `help-circle-outline`, like the web). */
 @Composable
-fun MdiIcon(name: String, tint: Color, size: Dp = 20.dp, modifier: Modifier = Modifier) {
+fun MdiIcon(name: String?, tint: Color, size: Dp = 20.dp, modifier: Modifier = Modifier) {
     val ctx = LocalContext.current
-    val cp = Mdi.codepoint(ctx, name) ?: Mdi.codepoint(ctx, "help-circle-outline") ?: return
-    // Glyph size in dp: icons follow the layout, not the font scale (iOS UIScale keeps them too).
+    // Glyph size in dp: icons follow the layout, not the font scale.
     val px = with(LocalDensity.current) { size.toSp() }
     Text(
-        String(Character.toChars(cp)),
+        Mdi.codepoints(ctx).glyph(name),
         modifier = modifier.size(size),
-        style = TextStyle(fontFamily = Mdi.family(ctx), fontSize = px, color = tint, textAlign = TextAlign.Center,
-            lineHeight = px),
+        style = TextStyle(fontFamily = Mdi.family(ctx), fontSize = px, lineHeight = px, color = tint, textAlign = TextAlign.Center),
     )
 }
+
+/** The card / entity icon: config `icon`, else the entity's own, else HA's default for its domain and state. */
+@Composable
+fun EntityIcon(icon: String?, entity: Entity?, tint: Color, size: Dp = 20.dp, modifier: Modifier = Modifier) =
+    MdiIcon(Icons.mdiName(icon, entity), tint, size, modifier)

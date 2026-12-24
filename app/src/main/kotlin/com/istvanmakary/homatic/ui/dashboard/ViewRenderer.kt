@@ -96,14 +96,3 @@ fun GridRow(spans: List<Int>, spacing: androidx.compose.ui.unit.Dp = 8.dp, conte
         }
     }
 }
-
-/** Badges row (filled in with the badge port; needs the format package). */
-@Composable
-private fun Badges(list: List<JSON>) {
-    if (list.isEmpty()) return
-    BadgeRow(list)
-}
-
-/** Replaced by the real badge view once formatting is merged. */
-var BadgeRow: @Composable (List<JSON>) -> Unit = {}
-
