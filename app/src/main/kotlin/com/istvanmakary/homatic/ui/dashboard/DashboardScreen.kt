@@ -125,11 +125,8 @@ fun DashboardScreen(dashboard: DashboardInfo, onOpenDashboard: (DashboardInfo) -
                             views.isNotEmpty() -> Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
                                 ViewRenderer(views[minOf(viewIndex, views.size - 1)], Modifier.padding(start = 12.dp, end = 12.dp, top = 8.dp, bottom = 24.dp))
                             }
-                            error != null -> Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(32.dp),
-                                horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                                MdiIcon("mdi:alert-outline", LocalPalette.current.secondary, 40.dp)
-                                Text(tr("Couldn't load"), style = Typo.sectionTitle, color = LocalPalette.current.primary)
-                                Text(error!!, style = Typo.rowName, color = LocalPalette.current.secondary, textAlign = TextAlign.Center)
+                            error != null -> Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+                                com.istvanmakary.homatic.ui.common.LoadError(error!!, Modifier.fillMaxWidth().padding(top = 120.dp))
                             }
                             else -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { LoadingView() }
                         }
