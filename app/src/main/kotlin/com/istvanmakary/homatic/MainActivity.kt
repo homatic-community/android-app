@@ -1,15 +1,141 @@
 package com.istvanmakary.homatic
 
+import android.net.Uri
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
-import com.istvanmakary.homatic.ui.HomaticRoot
+import androidx.browser.customtabs.CustomTabsIntent
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalLifecycleOwner
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import com.istvanmakary.homatic.core.Clock
+import com.istvanmakary.homatic.core.Credentials
+import com.istvanmakary.homatic.core.HAConnection
+import com.istvanmakary.homatic.core.HAStore
+import com.istvanmakary.homatic.core.mock.MockBackend
+import com.istvanmakary.homatic.core.mock.MockImages
+import com.istvanmakary.homatic.platform.LoginBroker
+import com.istvanmakary.homatic.ui.root.RootScreen
+import com.istvanmakary.homatic.ui.root.SignInScreen
+import com.istvanmakary.homatic.ui.theme.HomaticTheme
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
+import java.io.File
+import java.time.Instant
+import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
+    private val app get() = application as HomaticApp
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
-        setContent { HomaticRoot() }
+        val debug = if (BuildConfig.DEBUG_TOOLS) DebugLaunch.read(intent) else null
+        setContent {
+            val settings = remember { AppSettings(this) }
+            var credentials by remember { mutableStateOf(debug?.credentials ?: app.credentials.load()) }
+            val dark = when (settings.appearance) {
+                AppSettings.Appearance.dark -> true
+                AppSettings.Appearance.light -> false
+                AppSettings.Appearance.system -> isSystemInDarkTheme()
+            }
+            val isDark = debug?.dark ?: dark
+            DisposableEffect(isDark) {
+                // Status / navigation bar icons follow the app's appearance, not the system's.
+                val t = android.graphics.Color.TRANSPARENT
+                enableEdgeToEdge(
+                    statusBarStyle = if (isDark) SystemBarStyle.dark(t) else SystemBarStyle.light(t, t),
+                    navigationBarStyle = if (isDark) SystemBarStyle.dark(t) else SystemBarStyle.light(t, t),
+                )
+                onDispose {}
+            }
+            HomaticTheme(dark = isDark) {
+                val c = credentials
+                if (debug?.fixture != null || (c != null && (settings.onboardingDone || debug != null))) {
+                    val store = remember(c?.auth?.id, debug) { makeStore(c, debug) }
+                    Lifecycle(store)
+                    RootScreen(store, settings, onSignOut = {
+                        // Revoke the refresh token on the server; outlives this screen.
+                        app.scope.launch { store.connection.signOut() }
+                        if (debug == null) app.credentials.clear()
+                        settings.onboardingDone = false
+                        credentials = null
+                    }, onOpenUrl = ::openUrl)
+                } else {
+                    SignInScreen { signedIn ->
+                        app.credentials.save(signedIn)
+                        settings.onboardingDone = true
+                        credentials = signedIn
+                    }
+                }
+            }
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        // Back from a Custom Tab without a redirect: a waiting login gives up (a redirect arrives before onResume).
+        window.decorView.post { LoginBroker.cancel() }
+    }
+
+    private fun makeStore(c: Credentials?, debug: DebugLaunch?): HAStore {
+        val connection = HAConnection(c ?: Credentials(localURL = "http://mock.local".toHttpUrlOrNull(), auth = Credentials.Auth.LongLived("mock")),
+            store = if (debug == null) app.credentials else null)
+        debug?.fixture?.let { connection.mock = it }
+        connection.currentSSID = { app.network.currentSSID() }
+        connection.appPhase = { if (lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) "active" else "background" }
+        return HAStore(connection)
+    }
+
+    @Composable
+    private fun Lifecycle(store: HAStore) {
+        val owner = LocalLifecycleOwner.current
+        LaunchedEffect(store) {
+            store.start()
+            app.network.path.collect { p -> p?.let { store.connection.pathChanged(it) } }
+        }
+        DisposableEffect(owner, store) {
+            val obs = LifecycleEventObserver { _, e -> if (e == Lifecycle.Event.ON_START) store.connection.appBecameActive() }
+            owner.lifecycle.addObserver(obs)
+            onDispose { owner.lifecycle.removeObserver(obs) }
+        }
+    }
+
+    private fun openUrl(url: String) {
+        runCatching { CustomTabsIntent.Builder().build().launchUrl(this, Uri.parse(url)) }
+    }
+}
+
+/**
+ * Debug-only launch extras (the iOS `HA_*` scheme variables): `adb shell am start -n …/.MainActivity -e HA_URL … -e HA_TOKEN …`
+ * (never persisted), `-e HA_FIXTURE otthon-uj` (offline, from `files/fixtures/<name>.json` pushed with adb – fixtures
+ * never go into an APK), `-e HA_NOW <ISO>`, `-e HA_SCHEME dark|light`.
+ */
+private class DebugLaunch(val credentials: Credentials?, val fixture: MockBackend?, val dark: Boolean?) {
+    companion object {
+        fun read(intent: android.content.Intent?): DebugLaunch? {
+            val x = intent?.extras ?: return null
+            x.getString("HA_NOW")?.let { runCatching { Clock.pinned = Instant.parse(it) } }
+            val dark = x.getString("HA_SCHEME")?.let { it == "dark" }
+            val creds = x.getString("HA_URL")?.toHttpUrlOrNull()?.let { u ->
+                x.getString("HA_TOKEN")?.takeIf { it.isNotBlank() }?.let { Credentials(localURL = u, auth = Credentials.Auth.LongLived(it)) }
+            }
+            val fixture = x.getString("HA_FIXTURE")?.let { name ->
+                val ctx = com.istvanmakary.homatic.HomaticAppHolder.app
+                val dir = File(ctx.filesDir, "fixtures")
+                MockBackend.fixturesDirectory = dir
+                MockImages.dir = File(ctx.cacheDir, "mock-images").apply { mkdirs() }
+                MockBackend.fromFile(File(dir, "$name.json"), dir)
+            }
+            return if (creds == null && fixture == null && dark == null) null else DebugLaunch(creds, fixture, dark)
+        }
     }
 }

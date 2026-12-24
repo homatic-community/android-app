@@ -12,12 +12,15 @@ import com.istvanmakary.homatic.platform.NetworkMonitor
 import com.istvanmakary.homatic.platform.SecureCredentialStore
 
 class HomaticApp : Application() {
+    /** Work that must outlive a screen (sign-out revoke, widget refresh). */
+    val scope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.Default)
     lateinit var credentials: SecureCredentialStore; private set
     lateinit var network: NetworkMonitor; private set
     lateinit var clientCertificates: ClientCertificates; private set
 
     override fun onCreate() {
         super.onCreate()
+        HomaticAppHolder.app = this
         // Release builds never pin the clock (HA_NOW is a debug intent extra only).
         if (!BuildConfig.DEBUG_TOOLS) Clock.pinned = null
         L10n.localizer = AndroidLocalizer(this)
@@ -33,3 +36,6 @@ class HomaticApp : Application() {
         HAQuickClient.currentSSID = { network.currentSSID() }
     }
 }
+
+/** The application, for code without a context at hand (debug launch). */
+internal object HomaticAppHolder { lateinit var app: HomaticApp }

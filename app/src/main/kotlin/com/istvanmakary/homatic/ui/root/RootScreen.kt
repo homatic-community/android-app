@@ -1,0 +1,134 @@
+package com.istvanmakary.homatic.ui.root
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
+import com.istvanmakary.homatic.AppSettings
+import com.istvanmakary.homatic.core.DashboardInfo
+import com.istvanmakary.homatic.core.DashboardOrder
+import com.istvanmakary.homatic.core.HAConnection
+import com.istvanmakary.homatic.core.HAStore
+import com.istvanmakary.homatic.core.tr
+import com.istvanmakary.homatic.ui.LocalStore
+import com.istvanmakary.homatic.ui.common.ConnectionIndicator
+import com.istvanmakary.homatic.ui.common.ErrorToast
+import com.istvanmakary.homatic.ui.common.LoadingView
+import com.istvanmakary.homatic.ui.dashboard.DashboardScreen
+import com.istvanmakary.homatic.ui.icons.MdiIcon
+import com.istvanmakary.homatic.ui.theme.AppBackground
+import com.istvanmakary.homatic.ui.theme.LocalPalette
+import com.istvanmakary.homatic.ui.theme.Theme
+
+/** The Music screen (phase 4) and Profile tab (phase 3) plug in here. */
+var MusicScreenContent: @Composable () -> Unit = { Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Text(tr("Music")) } }
+var ProfileContent: @Composable (others: List<DashboardInfo>, onOpen: (DashboardInfo) -> Unit, onSignOut: () -> Unit) -> Unit = { others, onOpen, onSignOut ->
+    Column(Modifier.fillMaxSize().statusBarsPadding().padding(24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        others.forEach { d -> TextButton({ onOpen(d) }) { Text(d.title) } }
+        OutlinedButton(onSignOut) { Text(tr("Sign out")) }
+    }
+}
+
+/**
+ * Signed in (iOS `RootView`): loading until the dashboards are in, then the bottom bar with up to 4 dashboards + Profile,
+ * the connection capsule over everything and the action snackbar.
+ */
+@Composable
+fun RootScreen(store: HAStore, settings: AppSettings, onSignOut: () -> Unit, onOpenUrl: (String) -> Unit) {
+    val dashboards by store.dashboards.collectAsState()
+    val needsLogin by store.connection.needsLogin.collectAsState()
+    val status by store.connection.status.collectAsState()
+    var connectFailed by remember { mutableStateOf(false) }
+    LaunchedEffect(status) { if (status is HAConnection.Status.Failed) connectFailed = true }
+    var tab by rememberSaveable { mutableStateOf("") }
+    var pushed by remember { mutableStateOf<DashboardInfo?>(null) }
+    val ordered = DashboardOrder.apply(dashboards, settings.dashboardOrder)
+    val tabs = DashboardOrder.tabs(ordered)
+    val others = ordered.filter { d -> tabs.none { it.id == d.id } }
+    fun open(d: DashboardInfo) {
+        settings.lastDashboard = d.id
+        if (tabs.any { it.id == d.id }) { tab = d.id; pushed = null } else { tab = PROFILE; pushed = d }
+    }
+    LaunchedEffect(dashboards) {
+        if (tab.isNotEmpty() || dashboards.isEmpty()) return@LaunchedEffect
+        ordered.firstOrNull { it.id == settings.lastDashboard }?.let(::open) ?: run { tab = tabs.firstOrNull()?.id ?: PROFILE }
+    }
+
+    CompositionLocalProvider(LocalStore provides store) {
+        AppBackground(Modifier.fillMaxSize()) {
+            when {
+                needsLogin -> Column(Modifier.fillMaxSize().padding(32.dp), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text(tr("The session has expired. Please sign in again."), color = LocalPalette.current.primary)
+                    OutlinedButton(onSignOut, Modifier.padding(top = 16.dp)) { Text(tr("Sign in")) }
+                }
+                dashboards.isEmpty() -> Column(Modifier.fillMaxSize().padding(horizontal = 32.dp), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
+                    LoadingView(statusText(status))
+                    if (connectFailed) TextButton(onSignOut, Modifier.padding(top = 16.dp)) { Text(tr("Sign out"), color = Color(0xFFFF453A)) }
+                }
+                else -> Scaffold(
+                    containerColor = Color.Transparent,
+                    bottomBar = { BottomBar(tabs, tab) { id -> tab = id; pushed = null; tabs.firstOrNull { it.id == id }?.let { settings.lastDashboard = it.id } } },
+                ) { inner ->
+                    Box(Modifier.fillMaxSize().padding(inner).statusBarsPadding()) {
+                        val d = if (tab == PROFILE) pushed else tabs.firstOrNull { it.id == tab }
+                        when {
+                            d?.kind == DashboardInfo.Kind.music -> MusicScreenContent()
+                            d != null -> DashboardScreen(d, ::open, isRoot = tab != PROFILE, onOpenUrl = onOpenUrl)
+                            else -> ProfileContent(others, ::open, onSignOut)
+                        }
+                        ConnectionIndicator(Modifier.align(Alignment.TopCenter).padding(top = 8.dp))
+                        ErrorToast(Modifier.align(Alignment.BottomCenter).padding(bottom = 12.dp))
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun BottomBar(tabs: List<DashboardInfo>, selected: String, onSelect: (String) -> Unit) {
+    val palette = LocalPalette.current
+    val colors = NavigationBarItemDefaults.colors(selectedIconColor = Theme.accent, selectedTextColor = Theme.accent,
+        indicatorColor = Theme.accent.copy(alpha = 0.16f), unselectedIconColor = palette.secondary, unselectedTextColor = palette.secondary)
+    NavigationBar(containerColor = if (palette.dark) Color(0xD90B1226) else Color(0xE6F7F8FF), tonalElevation = 0.dp) {
+        tabs.forEach { d ->
+            NavigationBarItem(selected = selected == d.id, onClick = { onSelect(d.id) }, colors = colors,
+                icon = { MdiIcon(d.icon ?: "mdi:view-dashboard", if (selected == d.id) Theme.accent else palette.secondary, 24.dp) },
+                label = { Text(d.title, maxLines = 1) })
+        }
+        NavigationBarItem(selected = selected == PROFILE, onClick = { onSelect(PROFILE) }, colors = colors,
+            icon = { MdiIcon("mdi:account-circle", if (selected == PROFILE) Theme.accent else palette.secondary, 24.dp) },
+            label = { Text(tr("Profile")) })
+    }
+}
+
+private fun statusText(s: HAConnection.Status): String = when (s) {
+    is HAConnection.Status.Failed -> s.message
+    HAConnection.Status.Connecting -> tr("Connecting…")
+    else -> tr("Loading…")
+}
+
+private const val PROFILE = "_profil"
+
