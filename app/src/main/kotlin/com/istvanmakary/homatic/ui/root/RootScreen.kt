@@ -38,18 +38,15 @@ import com.istvanmakary.homatic.ui.common.ErrorToast
 import com.istvanmakary.homatic.ui.common.LoadingView
 import com.istvanmakary.homatic.ui.dashboard.DashboardScreen
 import com.istvanmakary.homatic.ui.icons.MdiIcon
+import com.istvanmakary.homatic.ui.profile.ProfileHost
 import com.istvanmakary.homatic.ui.theme.AppBackground
 import com.istvanmakary.homatic.ui.theme.LocalPalette
 import com.istvanmakary.homatic.ui.theme.Theme
 
-/** The Music screen (phase 4) and Profile tab (phase 3) plug in here. */
+/** The Music screen (phase 4) plugs in here; the Profile tab is [ProfileHost] (it pushes its own settings pages). */
 var MusicScreenContent: @Composable () -> Unit = { Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Text(tr("Music")) } }
-var ProfileContent: @Composable (others: List<DashboardInfo>, onOpen: (DashboardInfo) -> Unit, onSignOut: () -> Unit) -> Unit = { others, onOpen, onSignOut ->
-    Column(Modifier.fillMaxSize().statusBarsPadding().padding(24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        others.forEach { d -> TextButton({ onOpen(d) }) { Text(d.title) } }
-        OutlinedButton(onSignOut) { Text(tr("Sign out")) }
-    }
-}
+var ProfileContent: @Composable (others: List<DashboardInfo>, onOpen: (DashboardInfo) -> Unit, onSignOut: () -> Unit, settings: AppSettings) -> Unit =
+    { others, onOpen, onSignOut, settings -> ProfileHost(others, onOpen, onSignOut, settings) }
 
 /**
  * Signed in (iOS `RootView`): loading until the dashboards are in, then the bottom bar with up to 4 dashboards + Profile,
@@ -96,7 +93,7 @@ fun RootScreen(store: HAStore, settings: AppSettings, onSignOut: () -> Unit, onO
                         when {
                             d?.kind == DashboardInfo.Kind.music -> MusicScreenContent()
                             d != null -> DashboardScreen(d, ::open, isRoot = tab != PROFILE, onOpenUrl = onOpenUrl)
-                            else -> ProfileContent(others, ::open, onSignOut)
+                            else -> ProfileContent(others, ::open, onSignOut, settings)
                         }
                         ConnectionIndicator(Modifier.align(Alignment.TopCenter).padding(top = 8.dp))
                         ErrorToast(Modifier.align(Alignment.BottomCenter).padding(bottom = 12.dp))

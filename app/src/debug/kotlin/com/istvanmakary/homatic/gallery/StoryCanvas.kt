@@ -15,6 +15,32 @@ import com.istvanmakary.homatic.ui.onboarding.OnboardingWelcome
 import com.istvanmakary.homatic.ui.onboarding.OnboardingWifiStep
 import com.istvanmakary.homatic.ui.onboarding.PushPermission
 import com.istvanmakary.homatic.ui.onboarding.ServerStatus
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import com.istvanmakary.homatic.AppSettings
+import com.istvanmakary.homatic.core.Clock
+import com.istvanmakary.homatic.core.profile.AppLanguage
+import com.istvanmakary.homatic.core.profile.ConnectionText
+import com.istvanmakary.homatic.core.profile.TextSize
+import com.istvanmakary.homatic.platform.ClientCertificates
+import com.istvanmakary.homatic.ui.profile.AppearancePage
+import com.istvanmakary.homatic.ui.profile.CertificateState
+import com.istvanmakary.homatic.ui.profile.DashboardOrderPage
+import com.istvanmakary.homatic.ui.profile.LanguagePage
+import com.istvanmakary.homatic.ui.profile.LocationPage
+import com.istvanmakary.homatic.ui.profile.LocationPermission
+import com.istvanmakary.homatic.ui.profile.LocationState
+import com.istvanmakary.homatic.ui.profile.NotificationsPage
+import com.istvanmakary.homatic.ui.profile.NotificationsState
+import com.istvanmakary.homatic.ui.profile.PermissionState
+import com.istvanmakary.homatic.ui.profile.ProfilePage
+import com.istvanmakary.homatic.ui.profile.ProfileScreen
+import com.istvanmakary.homatic.ui.profile.ProfileSummary
+import com.istvanmakary.homatic.ui.profile.ServerSettingsPage
+import com.istvanmakary.homatic.ui.profile.title
+import com.istvanmakary.homatic.ui.settings.HASettingsScreen
+import okhttp3.HttpUrl.Companion.toHttpUrl
+import java.time.Instant
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -46,7 +72,7 @@ import com.istvanmakary.homatic.ui.theme.AppBackground
 import com.istvanmakary.homatic.ui.theme.HomaticTheme
 
 /** Kinds the Android gallery renders so far (the rest are skipped until their phase lands). */
-val renderableKinds = setOf("card", "view", "connection", "loading", "strategy", "onboarding", "moreInfo")
+val renderableKinds = setOf("card", "view", "connection", "loading", "strategy", "onboarding", "moreInfo", "profile")
 
 /** One story variant on the app background, `width` dp wide (iOS `StoryCanvas`). */
 @Composable
@@ -73,6 +99,7 @@ fun StoryCanvas(story: Story, store: HAStore, width: Double, dark: Boolean) {
                         LoadingView()
                     }
                     "onboarding" -> OnboardingStoryScreen(story.id, width)
+                    "profile" -> ProfileStoryScreen(story.id, store, width)
                     "strategy" -> Box(Modifier.fillMaxWidth().height((story.kind["height"].double ?: 800.0).dp).padding(12.dp)) {
                         val view = remember(store) {
                             runCatching { DashboardStrategy.resolve(story.config, store.entityIDs.value, { store.entity(it).value }, store::isSecondary)["views"][0] }
@@ -150,3 +177,61 @@ private val reports = mapOf(
     "kert" to DashboardCompatibility.Report(total = 12, unsupported = mapOf("custom:plant-card" to 4)),
     "admin" to DashboardCompatibility.Report(total = 0),
 )
+
+/**
+ * The iOS `ProfileStory` catalog: the Profile tab or one of its pages per story id, with the iOS presets and heights.
+ * Diagnostics and the feedback survey are not on Android yet (their ids render empty and are not recorded).
+ */
+@Composable
+fun ProfileStoryScreen(id: String, store: HAStore, width: Double) {
+    val height = when (id) {
+        "profil-fooldal", "profil-fooldal-kep-nelkul" -> 1290
+        "profil-megjelenes", "profil-nyelv", "profil-ertesitesek", "profil-ertesitesek-ujratelepites-utan",
+        "profil-helyzet-kikapcsolva", "profil-ha-beallitasok-betoltes" -> 400
+        "profil-also-sav" -> 600
+        "profil-szerver-kliens-tanusitvany", "profil-szerver-lejart-kliens-tanusitvany" -> 1300
+        "profil-helyzet-bekapcsolva" -> 500
+        "profil-helyzet-csak-hasznalat-kozben" -> 560
+        else -> 844
+    }
+    val cert = { expired: Boolean ->
+        CertificateState(ClientCertificates.Info("homatic-iphone", Instant.ofEpochSecond(if (expired) 1_764_547_200 else 1_830_297_600)))
+    }
+    val zones = 4
+    val tracker = "device_tracker.istis_iphone_homatic"
+    Box(Modifier.width(width.dp).height(height.dp)) {
+        when (id) {
+            "profil-fooldal", "profil-fooldal-kep-nelkul" -> ProfileScreen(
+                listOf(DashboardInfo("energia", "Energia", "mdi:lightning-bolt"), DashboardInfo("kert", "Kert", "mdi:flower")),
+                ProfileSummary(notificationsOn = false, locationOn = false, appearance = AppSettings.Appearance.dark.title(),
+                    language = AppLanguage.System.title, version = "0.1.0 (1)"),
+                {}, {}, {})
+            "profil-megjelenes" -> AppearancePage(AppSettings.Appearance.dark, TextSize.System, {}, {}, null)
+            "profil-nyelv" -> LanguagePage(AppLanguage.System, perAppSupported = true, {}, {}, null)
+            "profil-also-sav" -> {
+                val dashboards by store.dashboards.collectAsState()
+                DashboardOrderPage(dashboards, "", null, {}, null)
+            }
+            "profil-szerver", "profil-szerver-kliens-tanusitvany", "profil-szerver-lejart-kliens-tanusitvany" ->
+                ServerPage(store, store.connection.credentials, if (id == "profil-szerver") CertificateState(null) else cert(id.contains("lejart")))
+            "profil-szerver-vpn" -> ServerPage(store, Credentials(localURL = "http://192.168.1.10:8123".toHttpUrl(), viaVPN = true,
+                auth = Credentials.Auth.LongLived("mock")), CertificateState(null))
+            "profil-ertesitesek" -> NotificationsPage(NotificationsState(), {}, null)
+            "profil-ertesitesek-ujratelepites-utan" -> NotificationsPage(NotificationsState(registered = true, permission = PermissionState.NotGranted), {}, null)
+            "profil-helyzet-kikapcsolva" -> LocationPage(LocationState(), {}, null)
+            "profil-helyzet-bekapcsolva" -> LocationPage(LocationState(true, LocationPermission.Always, tracker, zones, Clock.now().minusSeconds(125)), {}, null)
+            "profil-helyzet-csak-hasznalat-kozben" -> LocationPage(LocationState(true, LocationPermission.WhileUsing, tracker, zones), {}, null)
+            "profil-ha-beallitasok-betoltes" -> ProfilePage(tr("Home Assistant settings"), null, scrolls = false, padded = false) {
+                Box(Modifier.weight(1f)) { HASettingsScreen(preview = true) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ServerPage(store: HAStore, credentials: Credentials, certificate: CertificateState) {
+    val status by store.connection.status.collectAsState()
+    val route by store.connection.route.collectAsState()
+    val entities by store.entityIDs.collectAsState()
+    ServerSettingsPage(credentials, ConnectionText.full(status, route), entities.size, store.connection.log.value, certificate, null, {}, { Result.success("") })
+}
