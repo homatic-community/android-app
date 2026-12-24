@@ -1,0 +1,103 @@
+package com.istvanmakary.homatic.ui.theme
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+
+/** App look, taken from the icon: deep navy with a cyan → violet glow (iOS `Theme`). */
+object Theme {
+    val cyan = Color(0xFF5ED9FF)
+    val violet = Color(0xFF9473FF)
+    val accent = Color(0xFF739EFF)
+    val accentGradient = Brush.horizontalGradient(listOf(cyan, violet))
+    val badgeHeight = 40.dp
+    val cardShape = RoundedCornerShape(20.dp)
+}
+
+/** Light/dark-dependent colours; the iOS `.primary` / `.secondary` / material equivalents. */
+data class Palette(
+    val dark: Boolean,
+    val primary: Color,
+    val secondary: Color,
+    val tertiary: Color,
+    val cardFill: Color,
+    val cardBorder: Color,
+    val separator: Color,
+)
+
+private val darkPalette = Palette(true, Color.White, Color(0x99EBEBF5), Color(0x4DEBEBF5), Color(0x1FFFFFFF), Color(0x14FFFFFF), Color(0x26FFFFFF))
+private val lightPalette = Palette(false, Color.Black, Color(0x993C3C43), Color(0x4D3C3C43), Color(0xB8FFFFFF), Color(0x0F000000), Color(0x1F000000))
+
+val LocalPalette = staticCompositionLocalOf { darkPalette }
+
+/**
+ * Type scale – the iOS Dynamic Type sizes (SF Pro Rounded there; the system sans here, which is what Android users
+ * expect), tabular digits for values.
+ */
+object Typo {
+    private val tnum = "tnum"
+    val sectionTitle = TextStyle(fontSize = 20.sp, fontWeight = FontWeight.Bold)
+    val sectionSubtitle = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.Medium)
+    val cardTitle = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+    val header = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.Medium)
+    val tileName = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+    val tileValue = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.Medium, fontFeatureSettings = tnum)
+    val rowName = TextStyle(fontSize = 15.sp)
+    val rowValue = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.Medium, fontFeatureSettings = tnum)
+    val badgeLabel = TextStyle(fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+    val badgeValue = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.SemiBold, fontFeatureSettings = tnum)
+    val caption = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.Medium)
+    val bigValue = TextStyle(fontSize = 22.sp, fontWeight = FontWeight.SemiBold, fontFeatureSettings = tnum)
+}
+
+@Composable
+fun HomaticTheme(dark: Boolean = isSystemInDarkTheme(), content: @Composable () -> Unit) {
+    val scheme = if (dark) darkColorScheme(primary = Theme.accent, background = Color(0xFF080D1F), surface = Color(0xFF0F1A36))
+    else lightColorScheme(primary = Theme.accent, background = Color(0xFFF7F5FF), surface = Color(0xFFEDF2FF))
+    CompositionLocalProvider(LocalPalette provides if (dark) darkPalette else lightPalette) {
+        MaterialTheme(colorScheme = scheme, content = content)
+    }
+}
+
+/** Navy (dark) / pale blue (light) gradient with the violet and cyan glows (iOS `AppBackground`). */
+@Composable
+fun AppBackground(modifier: Modifier = Modifier, content: @Composable BoxScope.() -> Unit = {}) {
+    val dark = LocalPalette.current.dark
+    val base = if (dark) listOf(Color(0xFF0F1A36), Color(0xFF080D1F)) else listOf(Color(0xFFEDF2FF), Color(0xFFF7F5FF))
+    Box(
+        modifier.drawBehind {
+            drawRect(Brush.verticalGradient(base))
+            val density = this
+            drawRect(Brush.radialGradient(listOf(Theme.violet.copy(alpha = if (dark) 0.22f else 0.10f), Color.Transparent),
+                center = Offset(size.width, 0f), radius = with(density) { 420.dp.toPx() }))
+            drawRect(Brush.radialGradient(listOf(Theme.cyan.copy(alpha = if (dark) 0.14f else 0.08f), Color.Transparent),
+                center = Offset(0f, size.height), radius = with(density) { 460.dp.toPx() }))
+        },
+        content = content,
+    )
+}
+
+/** The card surface: translucent fill + hairline (the iOS material / Liquid Glass stand-in), optional tint. */
+fun Modifier.glass(palette: Palette, shape: Shape = Theme.cardShape, tint: Color? = null): Modifier =
+    this.background(palette.cardFill, shape)
+        .then(if (tint != null) Modifier.background(tint.copy(alpha = 0.12f), shape) else Modifier)
+        .border(0.5.dp, palette.cardBorder, shape)
