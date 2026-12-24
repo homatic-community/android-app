@@ -1,0 +1,4 @@
+{
+  "$comment": "Android-only UI texts (no iOS counterpart). Key = English text; merged into strings.xml by scripts/xcstrings-to-android.mjs.",
+  "Confirm it's you": { "hu": "Erősítsd meg, hogy te vagy" }
+}

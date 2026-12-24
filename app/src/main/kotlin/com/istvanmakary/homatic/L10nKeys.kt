@@ -103,6 +103,7 @@ internal object L10nKeys {
         "Community plugins are reviewed and signed by Homatic. They run in a sandbox and can only do what is listed above." to R.string.community_plugins_are_reviewed_and_signed_by_hom_600227,
         "Compatibility: %lld / %lld cards (%lld%%)" to R.string.compatibility_x_x_cards_x,
         "Completed (%lld)" to R.string.completed_x,
+        "Confirm it's you" to R.string.confirm_it_s_you,
         "Connect" to R.string.connect,
         "Connect over VPN" to R.string.connect_over_vpn,
         "Connect to %@" to R.string.connect_to_x,

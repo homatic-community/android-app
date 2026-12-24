@@ -25,6 +25,15 @@
             </intent-filter>
         </activity>
 
+        <!-- Widget / tile / shortcut actions; not exported: only this app's PendingIntents and shortcuts reach it. -->
+        <activity
+            android:name=".ActionTrampolineActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+
         <!-- OAuth return from Custom Tabs; the state/PKCE check is one-shot in HAAuth. -->
         <activity
             android:name=".AuthRedirectActivity"

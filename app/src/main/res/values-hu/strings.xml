@@ -108,6 +108,7 @@
     <string name="community_plugins_are_reviewed_and_signed_by_hom_600227" formatted="false">A közösségi bővítményeket a Homatic ellenőrzi és aláírja. Elszigetelten futnak, és csak a fent felsoroltakat tehetik.</string>
     <string name="compatibility_x_x_cards_x">Kompatibilitás: %1$d / %2$d kártya (%3$d%%)</string>
     <string name="completed_x">Kész (%1$d)</string>
+    <string name="confirm_it_s_you" formatted="false">Erősítsd meg, hogy te vagy</string>
     <string name="connect" formatted="false">Kapcsolódás</string>
     <string name="connect_over_vpn" formatted="false">Kapcsolódás VPN-en át</string>
     <string name="connect_to_x">Kapcsolódás ide: %1$s</string>
