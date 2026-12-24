@@ -46,6 +46,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.istvanmakary.homatic.core.Entity
 import com.istvanmakary.homatic.core.JSON
+import com.istvanmakary.homatic.ui.camera.CameraFeed
 import com.istvanmakary.homatic.core.array
 import com.istvanmakary.homatic.core.bool
 import com.istvanmakary.homatic.core.cards.TileLogic
@@ -347,15 +348,12 @@ fun PictureEntityCard(config: JSON) {
     val store = LocalStore.current
     val id = config["entity"].string ?: config["camera_image"].string ?: ""
     val e = entityState(id).value
-    var tick by remember { mutableIntStateOf(0) }
-    if (!LocalStillFrames.current) LaunchedEffect(id) { while (true) { delay(10_000); tick++ } }
     val shape = RoundedCornerShape(18.dp)
-    val pic = e.attributes["entity_picture"].string
-    val url = pic?.let { store.connection.absolute(it + (if (it.contains("?")) "&" else "?") + "t=$tick") }
     ActionArea(config, id, Modifier.fillMaxWidth().clip(shape)) {
         Box(Modifier.fillMaxWidth().aspectRatio(TileLogic.aspectRatio(config["aspect_ratio"].string).toFloat()).background(palette.primary.copy(alpha = 0.08f))) {
             // The frame keeps the card's ratio; the image keeps its own and is cropped (cover) or letterboxed (contain).
-            HAImage(url, Modifier.matchParentSize(), if (config["fit_mode"].string == "contain") ContentScale.Fit else ContentScale.Crop)
+            // CameraFeed: the picture reloaded every 10 s, with the shared live stream on top for `camera_view: live`.
+            CameraFeed(id, config["fit_mode"].string == "contain", config["camera_view"].string == "live", Modifier.matchParentSize())
             if (config["show_name"].bool != false) {
                 Text(
                     config["name"].string ?: e.name, style = Typo.caption, color = palette.primary,

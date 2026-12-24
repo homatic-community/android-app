@@ -87,7 +87,6 @@ object InfoCards {
         "plant-status" to { c -> PlantStatusCard(c) },
         "statistic" to { c -> StatisticCard(c) },
         "iframe" to { c -> IframeCard(c) },
-        "map" to { c -> MapCard(c) },
         "entity-filter" to { c -> EntityFilterCard(c) },
         "alarm-panel" to { c -> AlarmPanelCard(c) },
     )
@@ -305,53 +304,6 @@ private fun IframeCard(config: JSON) {
             )
         } else {
             Text(tr("Invalid address"), style = Typo.caption, color = palette.secondary, modifier = Modifier.padding(12.dp))
-        }
-    }
-}
-
-/**
- * map card: entities with coordinates (person, device_tracker, zone) as pins. No map SDK / tiles on Android yet: the
- * pins are laid out on a plain canvas by their relative position (zones as discs of their radius).
- */
-@Composable
-private fun MapCard(config: JSON) {
-    val palette = LocalPalette.current
-    val ids = entityList(config["entities"]).map { it.first }
-    val states by entitiesState(ids)
-    class Pin(val id: String, val icon: String, val lat: Double, val lon: Double, val zone: Boolean, val radius: Double)
-    val pins = states.mapNotNull { e ->
-        val lat = e.attributes["latitude"].double ?: return@mapNotNull null
-        val lon = e.attributes["longitude"].double ?: return@mapNotNull null
-        Pin(e.id, com.istvanmakary.homatic.core.format.Icons.mdiName(null, e), lat, lon, e.domain == "zone", e.attributes["radius"].double ?: 100.0)
-    }
-    Column(Modifier.fillMaxWidth().glass(palette).clip(Theme.cardShape)) {
-        config["title"].string?.let { Text(it, style = Typo.cardTitle, color = palette.primary, modifier = Modifier.padding(12.dp)) }
-        if (pins.isEmpty()) {
-            Box(Modifier.fillMaxWidth().heightIn(min = 120.dp), contentAlignment = Alignment.Center) {
-                Text(tr("No location to show"), style = Typo.caption, color = palette.secondary)
-            }
-        } else {
-            val region = InfoCardsLogic.mapRegion(config, pins.map { it.lat to it.lon })
-            val height = config["aspect_ratio"].string?.dropLast(1)?.toDoubleOrNull()?.let { (it * 3.4).dp } ?: 240.dp
-            BoxWithConstraints(Modifier.fillMaxWidth().height(height).background(if (palette.dark) Color(0x14FFFFFF) else Color(0x0F000000))) {
-                val w = maxWidth
-                val h = maxHeight
-                val pad = 32.dp
-                pins.forEach { p ->
-                    val fx = ((p.lon - region.lon) / region.lonSpan + 0.5).coerceIn(0.0, 1.0)
-                    val fy = (0.5 - (p.lat - region.lat) / region.latSpan).coerceIn(0.0, 1.0)
-                    val cx = pad / 2 + (w - pad) * fx.toFloat()
-                    val cy = pad / 2 + (h - pad) * fy.toFloat()
-                    if (p.zone) {
-                        // Metres → dp at about 111 km per degree of latitude.
-                        val d = (p.radius * 2 / (region.latSpan * 111_000) * (h.value - pad.value)).coerceAtLeast(24.0).dp
-                        Box(Modifier.offset(cx - d / 2, cy - d / 2).size(d).background(HAColor.orange.color.copy(alpha = 0.2f), CircleShape))
-                    } else {
-                        Box(Modifier.offset(cx - 16.dp, cy - 16.dp).size(32.dp).background(palette.cardFill, CircleShape).background(Theme.accent.copy(alpha = 0.2f), CircleShape),
-                            contentAlignment = Alignment.Center) { MdiIcon(p.icon, Theme.accent, 18.dp) }
-                    }
-                }
-            }
         }
     }
 }
