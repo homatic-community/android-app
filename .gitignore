@@ -1,0 +1,15 @@
+.gradle/
+build/
+local.properties
+.idea/
+*.iml
+.DS_Store
+.kotlin/
+captures/
+# Upload keystore + its passwords (like ios-app Secrets.plist)
+keystore/
+keystore.properties
+# Firebase config is per-project, kept out of git
+app/google-services.json
+# Fixtures pushed for HA_FIXTURE debugging never live in the repo
+/fixtures-local/
