@@ -63,7 +63,8 @@ fun <T> withLocale(lang: String, block: () -> T): T {
     val oldLocale = Locale.getDefault()
     val oldL = L10n.localizer
     Locale.setDefault(Locale.forLanguageTag(lang))
-    L10n.localizer = if (lang == "en") null else XcstringsLocalizer(lang)
+    // en too: keys like `state.on` carry their English text in the xcstrings, not the key itself.
+    L10n.localizer = XcstringsLocalizer(lang)
     try { return block() } finally { Locale.setDefault(oldLocale); L10n.localizer = oldL }
 }
 

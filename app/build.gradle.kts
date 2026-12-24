@@ -71,13 +71,25 @@ android {
 }
 
 // Shared assets straight from the iOS checkout (never copied into git here): MDI font + codepoints, plugin runtime.
-val syncSharedAssets by tasks.registering(Sync::class) {
-    val res = "${rootProject.extra["iosApp"]}/HANative/Plugins/Resources"
-    from(res) { include("materialdesignicons-webfont.ttf", "mdi-codepoints.json", "mdi-LICENSE.txt"); into("mdi") }
-    from(res) { include("homatic-runtime.js", "primitives.schema.json"); into("plugins") }
-    into(layout.buildDirectory.dir("generated/sharedAssets"))
+abstract class SyncSharedAssets : DefaultTask() {
+    @get:InputDirectory abstract val source: DirectoryProperty
+    @get:OutputDirectory abstract val output: DirectoryProperty
+    @get:Inject abstract val fs: FileSystemOperations
+
+    @TaskAction fun sync() {
+        fs.sync {
+            from(source) { include("materialdesignicons-webfont.ttf", "mdi-codepoints.json", "mdi-LICENSE.txt"); into("mdi") }
+            from(source) { include("homatic-runtime.js", "primitives.schema.json"); into("plugins") }
+            into(output)
+        }
+    }
 }
-android.sourceSets.getByName("main").assets.srcDir(syncSharedAssets)
+val syncSharedAssets = tasks.register<SyncSharedAssets>("syncSharedAssets") {
+    source.set(file("${rootProject.extra["iosApp"]}/HANative/Plugins/Resources"))
+}
+androidComponents {
+    onVariants { v -> v.sources.assets?.addGeneratedSourceDirectory(syncSharedAssets, SyncSharedAssets::output) }
+}
 
 roborazzi {
     outputDir.set(rootProject.file("snapshots/baseline"))
