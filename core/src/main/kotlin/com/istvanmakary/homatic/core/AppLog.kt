@@ -1,0 +1,80 @@
+package com.istvanmakary.homatic.core
+
+import java.time.Instant
+import java.util.concurrent.atomic.AtomicInteger
+
+/**
+ * In-process ring buffer with the iOS categories (connection, dashboard, actions, metrics), shown on the Diagnostics
+ * page and shared from there. Never log tokens or full URLs (camera / media URLs carry tokens): hosts only.
+ */
+object AppLog {
+    data class Line(val id: Int, val date: Instant, val category: String, val level: String, val text: String)
+
+    enum class Category { connection, dashboard, actions, metrics }
+
+    /** Extra sink (logcat in the app). */
+    @Volatile var sink: ((Line) -> Unit)? = null
+
+    private const val CAPACITY = 2000
+    private val lines = ArrayDeque<Line>(CAPACITY)
+    private val ids = AtomicInteger()
+
+    val connection = Logger(Category.connection)
+    val dashboard = Logger(Category.dashboard)
+    val actions = Logger(Category.actions)
+    val metrics = Logger(Category.metrics)
+
+    class Logger internal constructor(private val category: Category) {
+        fun notice(text: String) = add(category, "notice", text)
+        fun info(text: String) = add(category, "info", text)
+        fun error(text: String) = add(category, "error", text)
+        fun debug(text: String) = add(category, "debug", text)
+    }
+
+    private fun add(category: Category, level: String, text: String) {
+        val line = Line(ids.incrementAndGet(), Instant.now(), category.name, level, text)
+        synchronized(lines) {
+            if (lines.size == CAPACITY) lines.removeFirst()
+            lines.addLast(line)
+        }
+        sink?.invoke(line)
+    }
+
+    fun recent(limit: Int = CAPACITY): List<Line> = synchronized(lines) { lines.toList().takeLast(limit) }
+
+    fun export(lines: List<Line>, header: String): String {
+        val f = java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SSS").withZone(java.time.ZoneId.systemDefault())
+        return header + "\n" + lines.joinToString("\n") {
+            "${f.format(it.date)} [${it.category}] ${if (it.level == "notice") "" else it.level + ": "}${it.text}"
+        }
+    }
+}
+
+/** Product analytics hook (TelemetryDeck in the app); no-op in :core tests. Same signal names as iOS. */
+object Telemetry {
+    fun interface Sink { fun signal(name: String, params: Map<String, String>, value: Double?) }
+
+    @Volatile var sink: Sink? = null
+    private val sentOnce = java.util.concurrent.ConcurrentHashMap.newKeySet<String>()
+
+    fun signal(name: String, params: Map<String, String> = emptyMap(), value: Double? = null) {
+        sink?.signal(name, params, value)
+    }
+
+    /** Once per process per `key` (e.g. one "Connection.connected" per route). */
+    fun once(name: String, key: String, params: Map<String, String> = emptyMap(), value: Double? = null) {
+        if (sentOnce.add(key)) signal(name, params, value)
+    }
+
+    /** Short error kind for signals: never the message (it can carry hosts). */
+    fun kind(t: Throwable): String = when (t) {
+        is HAError -> t.kind
+        is HAAuth.Failure -> "auth"
+        is java.net.SocketTimeoutException -> "timeout"
+        is java.net.UnknownHostException -> "dns"
+        is java.net.ConnectException -> "refused"
+        is javax.net.ssl.SSLException -> "tls"
+        is java.io.IOException -> "io"
+        else -> t::class.simpleName ?: "other"
+    }
+}

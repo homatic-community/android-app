@@ -16,6 +16,6 @@ dependencies {
 tasks.test {
     useJUnitPlatform()
     systemProperty("user.timezone", "Europe/Budapest")
-    systemProperty("homatic.fixtures", rootProject.file("../ios-app/fixtures").absolutePath)
-    systemProperty("homatic.pluginResources", rootProject.file("../ios-app/HANative/Plugins/Resources").absolutePath)
+    systemProperty("homatic.fixtures", "${rootProject.extra["iosApp"]}/fixtures")
+    systemProperty("homatic.pluginResources", "${rootProject.extra["iosApp"]}/HANative/Plugins/Resources")
 }

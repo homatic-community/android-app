@@ -62,7 +62,7 @@ android {
             isIncludeAndroidResources = true
             all {
                 it.systemProperty("user.timezone", "Europe/Budapest")
-                it.systemProperty("homatic.fixtures", rootProject.file("../ios-app/fixtures").absolutePath)
+                it.systemProperty("homatic.fixtures", "${rootProject.extra["iosApp"]}/fixtures")
                 it.systemProperty("robolectric.pixelCopyRenderMode", "hardware")
                 it.environment("HA_NOW", "2026-12-01T09:41:00Z")
             }

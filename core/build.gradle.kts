@@ -19,11 +19,12 @@ dependencies {
 
 tasks.test {
     useJUnitPlatform()
+    if (project.hasProperty("homatic.live")) systemProperty("homatic.live", "1")
     // Same pins as the iOS test scheme: fixed clock, Budapest, Hungarian.
     systemProperty("user.timezone", "Europe/Budapest")
     systemProperty("user.language", "hu")
     environment("HA_NOW", "2026-12-01T09:41:00Z")
     // Shared assets are read straight from the sibling iOS checkout, never copied.
-    systemProperty("homatic.fixtures", rootProject.file("../ios-app/fixtures").absolutePath)
-    systemProperty("homatic.pluginResources", rootProject.file("../ios-app/HANative/Plugins/Resources").absolutePath)
+    systemProperty("homatic.fixtures", "${rootProject.extra["iosApp"]}/fixtures")
+    systemProperty("homatic.pluginResources", "${rootProject.extra["iosApp"]}/HANative/Plugins/Resources")
 }
