@@ -37,6 +37,7 @@ import com.istvanmakary.homatic.ui.common.ConnectionIndicator
 import com.istvanmakary.homatic.ui.common.ErrorToast
 import com.istvanmakary.homatic.ui.common.LoadingView
 import com.istvanmakary.homatic.ui.dashboard.DashboardScreen
+import com.istvanmakary.homatic.ui.feedback.FeedbackOffer
 import com.istvanmakary.homatic.ui.icons.MdiIcon
 import com.istvanmakary.homatic.ui.profile.ProfileHost
 import com.istvanmakary.homatic.ui.theme.AppBackground
@@ -96,6 +97,7 @@ fun RootScreen(store: HAStore, settings: AppSettings, onSignOut: () -> Unit, onO
                             else -> ProfileContent(others, ::open, onSignOut, settings)
                         }
                         ConnectionIndicator(Modifier.align(Alignment.TopCenter).padding(top = 8.dp))
+                        FeedbackOffer({ store.connection.haVersion }, Modifier.align(Alignment.TopCenter))
                         ErrorToast(Modifier.align(Alignment.BottomCenter).padding(bottom = 12.dp))
                     }
                 }
