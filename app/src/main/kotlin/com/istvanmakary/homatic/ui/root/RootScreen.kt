@@ -44,7 +44,7 @@ import com.istvanmakary.homatic.ui.theme.LocalPalette
 import com.istvanmakary.homatic.ui.theme.Theme
 
 /** The Music screen (phase 4) plugs in here; the Profile tab is [ProfileHost] (it pushes its own settings pages). */
-var MusicScreenContent: @Composable () -> Unit = { Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Text(tr("Music")) } }
+var MusicScreenContent: @Composable () -> Unit = { com.istvanmakary.homatic.ui.music.MusicRoot() }
 var ProfileContent: @Composable (others: List<DashboardInfo>, onOpen: (DashboardInfo) -> Unit, onSignOut: () -> Unit, settings: AppSettings) -> Unit =
     { others, onOpen, onSignOut, settings -> ProfileHost(others, onOpen, onSignOut, settings) }
 

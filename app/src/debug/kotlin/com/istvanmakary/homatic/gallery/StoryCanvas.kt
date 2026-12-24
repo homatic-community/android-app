@@ -58,7 +58,9 @@ import com.istvanmakary.homatic.ui.common.LoadingView
 import com.istvanmakary.homatic.ui.common.PillKind
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.draw.clip
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -72,7 +74,7 @@ import com.istvanmakary.homatic.ui.theme.AppBackground
 import com.istvanmakary.homatic.ui.theme.HomaticTheme
 
 /** Kinds the Android gallery renders so far (the rest are skipped until their phase lands). */
-val renderableKinds = setOf("card", "view", "connection", "loading", "strategy", "onboarding", "moreInfo", "profile")
+val renderableKinds = setOf("card", "view", "connection", "loading", "strategy", "onboarding", "moreInfo", "profile", "music")
 
 /** One story variant on the app background, `width` dp wide (iOS `StoryCanvas`). */
 @Composable
@@ -100,6 +102,10 @@ fun StoryCanvas(story: Story, store: HAStore, width: Double, dark: Boolean) {
                     }
                     "onboarding" -> OnboardingStoryScreen(story.id, width)
                     "profile" -> ProfileStoryScreen(story.id, store, width)
+                    // A whole screen: no section padding, the screen's own height, rounded like the iOS canvas.
+                    "music" -> MusicGallery.preset(story.id)?.let { preset ->
+                        Box(Modifier.fillMaxWidth().height(preset.height.dp).clip(RoundedCornerShape(12.dp))) { MusicStoryScreen(preset) }
+                    }
                     "strategy" -> Box(Modifier.fillMaxWidth().height((story.kind["height"].double ?: 800.0).dp).padding(12.dp)) {
                         val view = remember(store) {
                             runCatching { DashboardStrategy.resolve(story.config, store.entityIDs.value, { store.entity(it).value }, store::isSecondary)["views"][0] }

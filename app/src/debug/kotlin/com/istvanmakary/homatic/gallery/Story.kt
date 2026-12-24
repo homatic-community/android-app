@@ -42,6 +42,7 @@ data class Story(
     fun mock(v: Variant): MockBackend {
         val m = when (kindType) {
             "view" -> MockBackend.fromFixture(MockBackend.loadFixture(kind["fixture"].string ?: "demo"))
+            "music" -> MockBackend(states = v.states, registry = MusicGallery.registry).also { it.musicAssistant = MusicGallery.api }
             else -> MockBackend(
                 states = v.states,
                 registry = raw["registry"].array.orEmpty(),
@@ -66,6 +67,7 @@ data class Story(
         val s = HAStore(c)
         s.start()
         withTimeout(10_000) { s.epoch.first { it > 0 } }
+        MusicGallery.preset(id)?.let { com.istvanmakary.homatic.core.music.MusicModel.of(s).preset(it.selected, it.hidden) }
         raw["slow"].array?.let { l -> s.presetSlow(l.mapNotNull { it.string }.toSet()) }
         raw["toast"]?.let { t -> s.showToast(ActionError(t["title"].string ?: "", t["message"].string ?: "", autoDismiss = false)) }
         return s
