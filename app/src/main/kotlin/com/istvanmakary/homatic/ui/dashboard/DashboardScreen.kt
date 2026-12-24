@@ -54,8 +54,8 @@ import kotlinx.coroutines.launch
 /** Presents the more-info sheet for an entity; set by the more-info port (phase 2). */
 var MoreInfoPresenter: @Composable (entityID: String, icon: String?, onDismiss: () -> Unit) -> Unit = { _, _, _ -> }
 
-/** Presents a Bubble pop-up; set by the custom-cards port. */
-var PopupPresenter: @Composable (hash: String, onDismiss: () -> Unit) -> Unit = { _, _ -> }
+/** Presents a Bubble pop-up as a bottom sheet (iOS `PopupSheet`). */
+var PopupPresenter: @Composable (hash: String, onDismiss: () -> Unit) -> Unit = { h, d -> com.istvanmakary.homatic.ui.cards.PopupSheet(h, d) }
 
 /**
  * One dashboard (iOS `DashboardScreen`): loads its config on every (re)connect / saved change, resolves strategies,
@@ -112,7 +112,9 @@ fun DashboardScreen(dashboard: DashboardInfo, onOpenDashboard: (DashboardInfo) -
     }
 
     val views = config["views"].array.orEmpty()
-    CompositionLocalProvider(LocalDashboard provides ctx) {
+    // The energy cards' period (energy-date-selection moves it) – per dashboard, like iOS `DashboardContext.energy`.
+    val energy = remember(dashboard.id) { com.istvanmakary.homatic.ui.cards.EnergyPeriodState() }
+    CompositionLocalProvider(LocalDashboard provides ctx, com.istvanmakary.homatic.ui.cards.LocalEnergyPeriod provides energy) {
         BoxWithConstraints(Modifier.fillMaxSize()) {
             val width = maxWidth.value.toDouble()
             CompositionLocalProvider(LocalScreenWidth provides width) {
