@@ -379,8 +379,30 @@ class HAStore(val connection: HAConnection) {
     fun showToast(error: ActionError) { _toast.value = error }
 }
 
-/** Sidebar order: listed panels by their position, unlisted after them in server order, hidden ones last. */
+/**
+ * Dashboard order. [sort]: the HA sidebar's (frontend user data "sidebar"): listed panels by their position, unlisted
+ * after them in server order, hidden ones last. [apply] / [tabs]: the app's own order (kept on the device only, HA
+ * isn't touched); empty = the HA sidebar order.
+ */
 object DashboardOrder {
+    /** The bottom bar's size (iOS `RootView.maxDashboardTabs`). */
+    const val MAX_TABS = 4
+
+    /** The saved order's stored form: one dashboard id per line. */
+    fun ids(raw: String): List<String> = raw.split('\n').filter { it.isNotEmpty() }
+
+    /** Saved ids first in their order; new / unknown dashboards after them, in HA order. */
+    fun apply(dashboards: List<DashboardInfo>, raw: String): List<DashboardInfo> {
+        val saved = ids(raw)
+        if (saved.isEmpty()) return dashboards
+        val rank = HashMap<String, Int>()
+        saved.forEachIndexed { i, id -> rank.putIfAbsent(id, i) }
+        return dashboards.withIndex().sortedWith(compareBy({ rank[it.value.id] ?: Int.MAX_VALUE }, { it.index })).map { it.value }
+    }
+
+    /** Bottom bar: the first few dashboards that are shown in the HA sidebar. */
+    fun tabs(ordered: List<DashboardInfo>, max: Int = MAX_TABS): List<DashboardInfo> = ordered.filter { it.showInSidebar }.take(max)
+
     fun sort(list: List<DashboardInfo>, order: List<String>, hidden: Set<String>): List<DashboardInfo> {
         val marked = list.map { d -> if ((d.urlPath ?: "lovelace") in hidden) d.copy(showInSidebar = false) else d }
         fun rank(d: DashboardInfo): Int = if (!d.showInSidebar) 10_000 else order.indexOf(d.urlPath ?: "lovelace").let { if (it < 0) 1_000 else it }
