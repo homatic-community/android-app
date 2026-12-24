@@ -13,3 +13,4 @@ keystore.properties
 app/google-services.json
 # Fixtures pushed for HA_FIXTURE debugging never live in the repo
 /fixtures-local/
+.claude/
