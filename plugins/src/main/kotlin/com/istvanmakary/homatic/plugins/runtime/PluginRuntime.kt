@@ -20,6 +20,13 @@ class PluginRuntime {
     private val busy = AtomicInteger()
     /** Called (on the JS thread) when an owner hung; the host disables it and tells the user. */
     @Volatile var onHung: (String) -> Unit = {}
+    private val hungListeners = java.util.concurrent.CopyOnWriteArrayList<(String) -> Unit>()
+
+    /** Like [onHung], for several hosts at once (one `PluginHost` per HA server); close the result to stop listening. */
+    fun addHungListener(listener: (String) -> Unit): AutoCloseable {
+        hungListeners += listener
+        return AutoCloseable { hungListeners -= listener }
+    }
 
     private val thread = Thread(null, ::loop, "homatic.js", 8L shl 20).apply { isDaemon = true; start() }
 
@@ -53,6 +60,7 @@ class PluginRuntime {
                 hung += e.owner
                 AppLog.metrics.error("plugin ${e.owner.substringBefore('#')} blocked the JS thread: disabled")
                 runCatching { onHung(e.owner) }
+                hungListeners.forEach { l -> runCatching { l(e.owner) } }
             } catch (e: Throwable) {
                 AppLog.metrics.error("plugin job for ${job.owner.substringBefore('#')} failed: ${e::class.simpleName}")
             } finally {
