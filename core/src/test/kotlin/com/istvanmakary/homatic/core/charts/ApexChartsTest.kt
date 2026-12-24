@@ -217,6 +217,14 @@ class ApexHeaderTest {
         assertEquals("–", s.headerStates(emptyMap(), { it }, { null }).first().value)
     }
 
+    @Test fun hungarianNumbersGroupFromFiveDigits() {
+        withLocale("hu") {
+            assertEquals("5866", ApexSpec.fractionText(5866.0, 0))
+            assertEquals("10\u00a0000", ApexSpec.fractionText(10000.0, 0))
+            assertEquals("1,90", ApexSpec.fractionText(1.9, 2))
+        }
+    }
+
     @Test fun valueText() {
         withLocale("en") {
             assertEquals("2,318", ApexSpec.valueText(2318.3, null))

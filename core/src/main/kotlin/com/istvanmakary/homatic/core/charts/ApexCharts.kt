@@ -349,8 +349,12 @@ class ApexSpec(c: JSON) {
             val f = NumberFormat.getNumberInstance(locale)
             f.minimumFractionDigits = digits
             f.maximumFractionDigits = digits
+            // CLDR "minimum grouping digits 2" (Hungarian, Spanish, Polish...): 1000 stays "1000", 10000 is "10 000".
+            if (locale.language in MIN2_GROUPING && abs(v) < 10_000) f.isGroupingUsed = false
             return f.format(v)
         }
+
+        private val MIN2_GROUPING = setOf("hu", "es", "pl", "pt", "bg", "hr", "lv", "sk", "et", "ru", "uk")
 
         /**
          * Fetches the statistics of every series (one request per period / type pair) and shapes them: sorted by time,
