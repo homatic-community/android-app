@@ -59,7 +59,7 @@ class MainActivity : ComponentActivity() {
                 )
                 onDispose {}
             }
-            HomaticTheme(dark = isDark) {
+            HomaticTheme(dark = isDark) { com.istvanmakary.homatic.ui.profile.ProvideTextSize {
                 val c = credentials
                 if (debug?.fixture != null || (c != null && (settings.onboardingDone || debug != null))) {
                     val store = handedOver ?: remember(c?.auth?.id, debug) { makeStore(c, debug) }
@@ -81,7 +81,7 @@ class MainActivity : ComponentActivity() {
                     }
                 }
             }
-        }
+        } }
     }
 
     override fun onResume() {

@@ -11,5 +11,32 @@
   },
   "HA → Profile → Security → Long-lived access tokens. The token is stored in the Android Keystore, only on this device.": {
     "hu": "HA → Profil → Biztonság → Hosszú élettartamú hozzáférési tokenek. A token az Android Keystore-ban tárolódik, és csak ezen a készüléken."
+  },
+  "On this phone": {
+    "hu": "Ezen a telefonon"
+  },
+  "Open system settings": {
+    "hu": "Rendszerbeállítások megnyitása"
+  },
+  "A smaller size fits more on the dashboard. System follows the Android font size.": {
+    "hu": "Kisebb mérettel több fér el a dashboardon. A Rendszer az Android betűméretét követi."
+  },
+  "On other Wi-Fi networks and on cellular the remote address is used. Android only reveals the Wi-Fi name with location access.": {
+    "hu": "Más Wi-Fi-hálózaton és mobilneten a távoli címet használja. A Wi-Fi nevét az Android csak helyhozzáféréssel adja ki."
+  },
+  "Only if your server or its reverse proxy asks for one. Sent only to your Home Assistant, only when it asks; the key stays in the Android system credential store on this device.": {
+    "hu": "Csak ha a szervered vagy a reverse proxyja kér ilyet. Csak a Home Assistantodnak megy, és csak ha kéri; a kulcs az Android rendszer-tanúsítványtárában marad ezen az eszközön."
+  },
+  "Choose an installed certificate…": {
+    "hu": "Telepített tanúsítvány kiválasztása…"
+  },
+  "Location access is needed for the Wi-Fi name. Allow it in the system settings.": {
+    "hu": "A Wi-Fi nevéhez helyhozzáférés kell. Engedélyezd a rendszerbeállításokban."
+  },
+  "Set Location to “Allow all the time” in the system settings, otherwise arrivals and departures are only seen while the app is open.": {
+    "hu": "Állítsd a Helyzetet „Mindig engedélyezett” értékre a rendszerbeállításokban, különben az érkezést és az indulást csak megnyitott appnál látja."
+  },
+  "A language just for this app needs Android 13 or newer. Change the system language in the Android settings.": {
+    "hu": "Az app saját nyelvéhez Android 13 vagy újabb kell. A rendszernyelvet az Android beállításaiban válthatod."
   }
 }

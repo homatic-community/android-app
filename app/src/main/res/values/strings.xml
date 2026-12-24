@@ -28,9 +28,11 @@
     <string name="s_30_days" formatted="false">30 days</string>
     <string name="s_7_days" formatted="false">7 days</string>
     <string name="a_community_plugin_can_show_this_card" formatted="false">A community plugin can show this card</string>
+    <string name="a_language_just_for_this_app_needs_android_13_or_2ba556" formatted="false">A language just for this app needs Android 13 or newer. Change the system language in the Android settings.</string>
     <string name="a_native_home_assistant_app" formatted="false">A native Home Assistant app.</string>
     <string name="a_sensor_s_value_or_a_device_s_state_tap_to_open_1ad253" formatted="false">A sensor\'s value or a device\'s state. Tap to open it in Homatic.</string>
     <string name="a_server_that_asks_for_it_can_t_be_reached_witho_909565" formatted="false">A server that asks for it can\'t be reached without it.</string>
+    <string name="a_smaller_size_fits_more_on_the_dashboard_system_bb7847" formatted="false">A smaller size fits more on the dashboard. System follows the Android font size.</string>
     <string name="a_smaller_size_fits_more_on_the_dashboard_system_c93702" formatted="false">A smaller size fits more on the dashboard. System follows the iOS text size.</string>
     <string name="a_tap_opens_the_right_entity" formatted="false">A tap opens the right entity</string>
     <string name="a_template_can_show_any_entity_you_name_in_it" formatted="false">A template can show any entity you name in it</string>
@@ -97,6 +99,7 @@
     <string name="check_for_updates" formatted="false">Check for updates</string>
     <string name="checking" formatted="false">Checking…</string>
     <string name="choose_a_speaker" formatted="false">Choose a speaker</string>
+    <string name="choose_an_installed_certificate" formatted="false">Choose an installed certificate…</string>
     <string name="choose_devices" formatted="false">Choose devices</string>
     <string name="clear" formatted="false">Clear</string>
     <string name="client_certificate_mtls" formatted="false">Client certificate (mTLS)</string>
@@ -285,6 +288,7 @@
     <string name="local_at_home" formatted="false">Local at home</string>
     <string name="location" formatted="false">Location</string>
     <string name="location_access_is_needed_for_the_wi_fi_name_set_31dd8f" formatted="false">Location access is needed for the Wi-Fi name: Settings → Home → Location → While Using the App.</string>
+    <string name="location_access_is_needed_for_the_wi_fi_name_all_502f2c" formatted="false">Location access is needed for the Wi-Fi name. Allow it in the system settings.</string>
     <string name="location_access_is_off_for_homatic" formatted="false">Location access is off for Homatic.</string>
     <string name="location_is_turned_off_for_homatic_in_ios_settin_15872d" formatted="false">Location is turned off for Homatic in iOS Settings.</string>
     <string name="lock" formatted="false">Lock</string>
@@ -370,13 +374,16 @@
     <string name="offline_last_known_state" formatted="false">Offline – last known state</string>
     <string name="ok" formatted="false">OK</string>
     <string name="on" formatted="false">On</string>
+    <string name="on_other_wi_fi_networks_and_on_cellular_the_remo_2fa976" formatted="false">On other Wi-Fi networks and on cellular the remote address is used. Android only reveals the Wi-Fi name with location access.</string>
     <string name="on_other_wi_fi_networks_and_on_cellular_the_remo_c193c1" formatted="false">On other Wi-Fi networks and on cellular the remote address is used. iOS only reveals the Wi-Fi name with location access.</string>
     <string name="on_this_iphone" formatted="false">On this iPhone</string>
+    <string name="on_this_phone" formatted="false">On this phone</string>
     <string name="on_time" formatted="false">On time</string>
     <string name="on_time_per_day" formatted="false">On time per day</string>
     <string name="on_your_home_network" formatted="false">On your home network</string>
     <string name="only_if_your_server_or_its_reverse_proxy_asks_fo_c0c60c" formatted="false">Only if your server or its reverse proxy asks for one (.p12 / .pfx). Sent only to your Home Assistant; then the sign-in page opens in the app.</string>
     <string name="only_if_your_server_or_its_reverse_proxy_asks_fo_88e9f1" formatted="false">Only if your server or its reverse proxy asks for one. Sent only to your Home Assistant, only when it asks; kept in the Keychain on this device.</string>
+    <string name="only_if_your_server_or_its_reverse_proxy_asks_fo_d3bf49" formatted="false">Only if your server or its reverse proxy asks for one. Sent only to your Home Assistant, only when it asks; the key stays in the Android system credential store on this device.</string>
     <string name="only_speakers_that_support_grouping_are_shown_he_0bd107" formatted="false">Only speakers that support grouping are shown here.</string>
     <string name="only_what_is_turned_on_here_can_be_used_with_sir_bd3700" formatted="false">Only what is turned on here can be used with Siri, Shortcuts, widgets and Control Center, e.g. “Turn on Living room light in Homatic”. Stored only on this device; nothing changes in HA.</string>
     <string name="open" formatted="false">Open</string>
@@ -386,6 +393,7 @@
     <string name="open_ios_settings" formatted="false">Open iOS Settings</string>
     <string name="open_or_close" formatted="false">Open or Close</string>
     <string name="open_or_unlock" formatted="false">Open or Unlock</string>
+    <string name="open_system_settings" formatted="false">Open system settings</string>
     <string name="opening_x">Opening %1$s.</string>
     <string name="option" formatted="false">Option</string>
     <string name="optional" formatted="false">Optional</string>
@@ -497,6 +505,7 @@
     <string name="server_settings" formatted="false">Server settings</string>
     <string name="service" formatted="false">Service</string>
     <string name="set_home_assistant_s_home_location_to_show_the_r_2aef19" formatted="false">Set Home Assistant\'s home location to show the radar</string>
+    <string name="set_location_to_allow_all_the_time_in_the_system_bd053c" formatted="false">Set Location to “Allow all the time” in the system settings, otherwise arrivals and departures are only seen while the app is open.</string>
     <string name="set_location_to_always_in_ios_settings_otherwise_13438d" formatted="false">Set Location to “Always” in iOS Settings, otherwise arrivals and departures are only seen while the app is open.</string>
     <string name="settings" formatted="false">Settings</string>
     <string name="several_sensors_or_devices_at_a_glance_tap_one_t_ee8778" formatted="false">Several sensors or devices at a glance. Tap one to open it in Homatic.</string>
