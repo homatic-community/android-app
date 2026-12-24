@@ -23,8 +23,8 @@ import com.istvanmakary.homatic.ui.LocalStore
 import com.istvanmakary.homatic.ui.cards.CardView
 import kotlin.math.roundToInt
 
-/** Whether a tile config has inline features (set by the tile-features port; until then none). */
-var hasInlineFeatures: (JSON) -> Boolean = { false }
+/** Whether a tile config has inline features (iOS `TileFeatures.list(c)` not empty). */
+var hasInlineFeatures: (JSON) -> Boolean = { com.istvanmakary.homatic.core.cards.TileFeatures.list(it).isNotEmpty() }
 
 /** One Lovelace view: header, badges, then sections or masonry cards (iOS `ViewRenderer`). */
 @Composable
