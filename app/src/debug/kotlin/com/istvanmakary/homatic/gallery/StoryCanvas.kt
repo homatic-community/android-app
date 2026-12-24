@@ -186,7 +186,6 @@ private val reports = mapOf(
 
 /**
  * The iOS `ProfileStory` catalog: the Profile tab or one of its pages per story id, with the iOS presets and heights.
- * Diagnostics and the feedback survey are not on Android yet (their ids render empty and are not recorded).
  */
 @Composable
 fun ProfileStoryScreen(id: String, store: HAStore, width: Double) {
@@ -198,6 +197,10 @@ fun ProfileStoryScreen(id: String, store: HAStore, width: Double) {
         "profil-szerver-kliens-tanusitvany", "profil-szerver-lejart-kliens-tanusitvany" -> 1300
         "profil-helyzet-bekapcsolva" -> 500
         "profil-helyzet-csak-hasznalat-kozben" -> 560
+        "profil-visszajelzes-ures", "profil-visszajelzes-kitoltve", "profil-visszajelzes-kuldes" -> 1000
+        "profil-visszajelzes-hiba" -> 1080
+        "profil-visszajelzes-elkuldve" -> 300
+        "profil-visszajelzes-banner" -> 160
         else -> 844
     }
     val cert = { expired: Boolean ->
@@ -227,6 +230,25 @@ fun ProfileStoryScreen(id: String, store: HAStore, width: Double) {
             "profil-helyzet-kikapcsolva" -> LocationPage(LocationState(), {}, null)
             "profil-helyzet-bekapcsolva" -> LocationPage(LocationState(true, LocationPermission.Always, tracker, zones, Clock.now().minusSeconds(125)), {}, null)
             "profil-helyzet-csak-hasznalat-kozben" -> LocationPage(LocationState(true, LocationPermission.WhileUsing, tracker, zones), {}, null)
+            "profil-diagnosztika" -> com.istvanmakary.homatic.ui.diagnostics.DiagnosticsScreen(
+                preset = com.istvanmakary.homatic.ui.diagnostics.DiagnosticsPreset(
+                    com.istvanmakary.homatic.ui.diagnostics.previewLines, com.istvanmakary.homatic.ui.diagnostics.previewReports))
+            "profil-visszajelzes-ures", "profil-visszajelzes-kitoltve", "profil-visszajelzes-kuldes", "profil-visszajelzes-hiba",
+            "profil-visszajelzes-elkuldve" -> {
+                val filled = com.istvanmakary.homatic.ui.feedback.FeedbackPreset(4, "Gyors, és a kamerák végre azonnal betöltenek.",
+                    "Hiányzik a naptár kártya.", 8, "teszt@example.com", true)
+                val preset = when (id) {
+                    "profil-visszajelzes-ures" -> com.istvanmakary.homatic.ui.feedback.FeedbackPreset()
+                    "profil-visszajelzes-kuldes" -> filled.copy(phase = com.istvanmakary.homatic.ui.feedback.FeedbackPhase.Sending)
+                    "profil-visszajelzes-hiba" -> filled.copy(phase = com.istvanmakary.homatic.ui.feedback.FeedbackPhase.Failed(tr("The server is not responding")))
+                    "profil-visszajelzes-elkuldve" -> filled.copy(phase = com.istvanmakary.homatic.ui.feedback.FeedbackPhase.Sent)
+                    else -> filled
+                }
+                com.istvanmakary.homatic.ui.feedback.FeedbackScreen(com.istvanmakary.homatic.core.feedback.FeedbackSchedule.Trigger.Profile, preset = preset)
+            }
+            "profil-visszajelzes-banner" -> Box(Modifier.fillMaxWidth().padding(16.dp)) {
+                com.istvanmakary.homatic.ui.feedback.FeedbackBanner(onOpen = {}, onDismiss = {}, autoHide = false)
+            }
             "profil-ha-beallitasok-betoltes" -> ProfilePage(tr("Home Assistant settings"), null, scrolls = false, padded = false) {
                 Box(Modifier.weight(1f)) { HASettingsScreen(preview = true) }
             }

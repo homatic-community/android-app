@@ -8,6 +8,13 @@ plugins {
 }
 
 // Upload key lives outside git (like ios-app Secrets.plist); release builds are unsigned without it.
+// TelemetryDeck App ID: -Ptelemetrydeck.appId, else the same git-ignored HANative/Secrets.plist the iOS app reads
+// (same app, signals carry platform=Android). Blank → nothing is sent. Never committed.
+val telemetryAppId: String = providers.gradleProperty("telemetrydeck.appId").orNull ?: run {
+    val plist = file("${rootProject.extra["iosApp"]}/HANative/Secrets.plist")
+    if (!plist.exists()) "" else Regex("<key>TelemetryDeckAppID</key>\\s*<string>([^<]*)</string>").find(plist.readText())?.groupValues?.get(1) ?: ""
+}
+
 val keystoreProps = Properties().apply {
     val f = rootProject.file("keystore.properties")
     if (f.exists()) f.inputStream().use { load(it) }
@@ -42,12 +49,14 @@ android {
         debug {
             applicationIdSuffix = ".debug"
             buildConfigField("boolean", "DEBUG_TOOLS", "true")
+            buildConfigField("String", "TELEMETRYDECK_APP_ID", "\"$telemetryAppId\"")
         }
         release {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             buildConfigField("boolean", "DEBUG_TOOLS", "false")
+            buildConfigField("String", "TELEMETRYDECK_APP_ID", "\"$telemetryAppId\"")
             signingConfigs.findByName("upload")?.let { signingConfig = it }
         }
     }

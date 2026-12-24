@@ -138,6 +138,8 @@
     <string name="couldn_t_send_x">Nem sikerült elküldeni: %1$s</string>
     <string name="cover_open" formatted="false">Nyit</string>
     <string name="covers_and_gates" formatted="false">Redőnyök és kapuk</string>
+    <string name="crash_and_exit_reports" formatted="false">Összeomlás- és kilépésjelentések</string>
+    <string name="crashes_anrs_and_unexpected_exits_collected_from_adc6a9" formatted="false">Összeomlások, ANR-ek és váratlan kilépések: az Android adja meg őket az app indulásakor, illetve az app saját összeomlásnaplója. Ezen a telefonon maradnak, amíg meg nem osztasz egyet; a kikapcsolás törli őket.</string>
     <string name="crashes_hangs_launch_time_and_battery_use_collec_43af44" formatted="false">Összeomlások, lefagyások, indítási idő és akkumulátorhasználat – az iOS nagyjából naponta egyszer gyűjti. A telefonon maradnak, amíg meg nem osztasz egyet; kikapcsoláskor törlődnek.</string>
     <string name="current_network" formatted="false">Jelenlegi hálózat</string>
     <string name="custom_bypass" formatted="false">Egyéni kiiktatás</string>
@@ -172,6 +174,7 @@
     <string name="drying_x">Szárítás %1$s</string>
     <string name="drying_time" formatted="false">Szárítás</string>
     <string name="email" formatted="false">Email</string>
+    <string name="email_only_if_we_may_write_back_sent_along_app_a_159e32" formatted="false">E-mail csak akkor, ha válaszolhatunk. Vele megy: az app és az Android verziója, a készülék típusa, a nyelv, a Home Assistant verziója – semmi, ami az otthonodat azonosítaná.</string>
     <string name="email_only_if_we_may_write_back_sent_along_app_a_b6bf92" formatted="false">Emailt csak akkor adj meg, ha visszaírhatunk. Mellé megy: app- és iOS-verzió, eszköztípus, nyelv, Home Assistant verzió – semmi, ami az otthonodra utal.</string>
     <string name="empty" formatted="false">Üres</string>
     <string name="enable_push_notifications" formatted="false">Push értesítések engedélyezése</string>
@@ -185,6 +188,7 @@
     <string name="error_report" formatted="false">Hibariport</string>
     <string name="errors_only" formatted="false">Csak hibák</string>
     <string name="event" formatted="false">Esemény</string>
+    <string name="exit_summary" formatted="false">Kilépési összegzés</string>
     <string name="expired_x">Lejárt: %1$s</string>
     <string name="expires_x">Lejár: %1$s</string>
     <string name="extra_large" formatted="false">Nagyon nagy</string>
@@ -509,6 +513,7 @@
     <string name="set_location_to_always_in_ios_settings_otherwise_13438d" formatted="false">Állítsd a Helyzetet „Mindig”-re az iOS Beállításokban, különben az érkezést és az indulást csak nyitott appnál látja.</string>
     <string name="settings" formatted="false">Beállítások</string>
     <string name="several_sensors_or_devices_at_a_glance_tap_one_t_ee8778" formatted="false">Több szenzor vagy eszköz egy pillantásra. Koppintásra megnyílik a Homaticban.</string>
+    <string name="share" formatted="false">Megosztás</string>
     <string name="show_a_weather_radar_map" formatted="false">Időjárási radartérkép megjelenítése</string>
     <string name="show_more" formatted="false">Továbbiak</string>
     <string name="show_speakers" formatted="false">Hangszórók mutatása</string>

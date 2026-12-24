@@ -138,6 +138,8 @@
     <string name="couldn_t_send_x">Couldn\'t send: %1$s</string>
     <string name="cover_open" formatted="false">Open</string>
     <string name="covers_and_gates" formatted="false">Covers and gates</string>
+    <string name="crash_and_exit_reports" formatted="false">Crash and exit reports</string>
+    <string name="crashes_anrs_and_unexpected_exits_collected_from_adc6a9" formatted="false">Crashes, ANRs and unexpected exits, collected from Android when the app starts and from the app\'s own crash log. They stay on this phone until you share one; turning this off deletes them.</string>
     <string name="crashes_hangs_launch_time_and_battery_use_collec_43af44" formatted="false">Crashes, hangs, launch time and battery use, collected by iOS about once a day. They stay on this phone until you share one; turning this off deletes them.</string>
     <string name="current_network" formatted="false">Current network</string>
     <string name="custom_bypass" formatted="false">Custom bypass</string>
@@ -172,6 +174,7 @@
     <string name="drying_x">Drying %1$s</string>
     <string name="drying_time" formatted="false">Drying time</string>
     <string name="email" formatted="false">Email</string>
+    <string name="email_only_if_we_may_write_back_sent_along_app_a_159e32" formatted="false">Email only if we may write back. Sent along: app and Android version, device model, language, Home Assistant version – nothing that names your home.</string>
     <string name="email_only_if_we_may_write_back_sent_along_app_a_b6bf92" formatted="false">Email only if we may write back. Sent along: app and iOS version, device model, language, Home Assistant version – nothing that names your home.</string>
     <string name="empty" formatted="false">Empty</string>
     <string name="enable_push_notifications" formatted="false">Enable push notifications</string>
@@ -185,6 +188,7 @@
     <string name="error_report" formatted="false">Error report</string>
     <string name="errors_only" formatted="false">Errors only</string>
     <string name="event" formatted="false">Event</string>
+    <string name="exit_summary" formatted="false">Exit summary</string>
     <string name="expired_x">Expired %1$s</string>
     <string name="expires_x">Expires %1$s</string>
     <string name="extra_large" formatted="false">Extra large</string>
@@ -509,6 +513,7 @@
     <string name="set_location_to_always_in_ios_settings_otherwise_13438d" formatted="false">Set Location to “Always” in iOS Settings, otherwise arrivals and departures are only seen while the app is open.</string>
     <string name="settings" formatted="false">Settings</string>
     <string name="several_sensors_or_devices_at_a_glance_tap_one_t_ee8778" formatted="false">Several sensors or devices at a glance. Tap one to open it in Homatic.</string>
+    <string name="share" formatted="false">Share</string>
     <string name="show_a_weather_radar_map" formatted="false">Show a weather radar map</string>
     <string name="show_more" formatted="false">Show more</string>
     <string name="show_speakers" formatted="false">Show speakers</string>

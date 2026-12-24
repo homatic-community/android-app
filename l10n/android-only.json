@@ -38,5 +38,20 @@
   },
   "A language just for this app needs Android 13 or newer. Change the system language in the Android settings.": {
     "hu": "Az app saját nyelvéhez Android 13 vagy újabb kell. A rendszernyelvet az Android beállításaiban válthatod."
+  },
+  "Share": {
+    "hu": "Megosztás"
+  },
+  "Crash and exit reports": {
+    "hu": "Összeomlás- és kilépésjelentések"
+  },
+  "Exit summary": {
+    "hu": "Kilépési összegzés"
+  },
+  "Crashes, ANRs and unexpected exits, collected from Android when the app starts and from the app's own crash log. They stay on this phone until you share one; turning this off deletes them.": {
+    "hu": "Összeomlások, ANR-ek és váratlan kilépések: az Android adja meg őket az app indulásakor, illetve az app saját összeomlásnaplója. Ezen a telefonon maradnak, amíg meg nem osztasz egyet; a kikapcsolás törli őket."
+  },
+  "Email only if we may write back. Sent along: app and Android version, device model, language, Home Assistant version – nothing that names your home.": {
+    "hu": "E-mail csak akkor, ha válaszolhatunk. Vele megy: az app és az Android verziója, a készülék típusa, a nyelv, a Home Assistant verziója – semmi, ami az otthonodat azonosítaná."
   }
 }

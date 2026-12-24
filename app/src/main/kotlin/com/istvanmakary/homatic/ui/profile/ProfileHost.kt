@@ -117,6 +117,9 @@ fun ProfileHost(others: List<DashboardInfo>, onOpen: (DashboardInfo) -> Unit, on
                 androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.weight(1f)) { HASettingsScreen() }
             } else LaunchedEffect(Unit) { page = null }
         }
+        ProfilePageId.Diagnostics -> com.istvanmakary.homatic.ui.diagnostics.DiagnosticsScreen(onBack = back)
+        ProfilePageId.Feedback -> com.istvanmakary.homatic.ui.feedback.FeedbackScreen(
+            com.istvanmakary.homatic.core.feedback.FeedbackSchedule.Trigger.Profile, haVersion = store.connection.haVersion, onClose = back)
         ProfilePageId.Notifications -> NotificationsPage(notifications, { ProfileHooks.onNotifications(context, it) }, back)
         ProfilePageId.Location -> LocationPage(location, { ProfileHooks.onLocation(context, it) }, back)
         ProfilePageId.Appearance -> AppearancePage(settings.appearance, prefs.textSize, settings::chooseAppearance, prefs::chooseTextSize, back)

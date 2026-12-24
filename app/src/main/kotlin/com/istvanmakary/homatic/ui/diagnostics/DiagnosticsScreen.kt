@@ -197,7 +197,7 @@ private fun SwitchRow(title: String, on: Boolean, onChange: (Boolean) -> Unit) {
 @Composable
 private fun Note(text: String) = Text(text, Modifier.padding(top = 4.dp), style = Typo.caption, color = LocalPalette.current.secondary, textAlign = TextAlign.Start)
 
-private val previewLines = run {
+internal val previewLines = run {
     val start = Instant.parse("2026-12-01T09:41:00Z")
     listOf(
         0.0 to ("connection" to "connecting local 192.168.1.243 (route picked in 412 ms)"),
@@ -211,7 +211,7 @@ private val previewLines = run {
     }
 }
 
-private val previewReports = listOf(
+internal val previewReports = listOf(
     ExitReports.Report(File("/tmp/diagnostics-1.json"), ExitReports.Kind.diagnostics, 0, 1_765_700_000_000, "1 crash, 2 hang"),
     ExitReports.Report(File("/tmp/metrics-1.json"), ExitReports.Kind.metrics, 0, 1_765_700_000_000, "0.1.0 · exits: 1 abnormal, 0 memory, 0 ANR"),
 )

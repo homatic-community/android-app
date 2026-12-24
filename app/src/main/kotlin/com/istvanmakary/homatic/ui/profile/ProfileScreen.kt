@@ -37,7 +37,7 @@ import com.istvanmakary.homatic.ui.theme.Theme
 import com.istvanmakary.homatic.ui.icons.MdiIcon
 
 /** Where a Profile row leads (the pushed pages of the tab). */
-enum class ProfilePageId { Server, HASettings, Notifications, Location, Appearance, Language, TabBar }
+enum class ProfilePageId { Server, HASettings, Notifications, Location, Appearance, Language, TabBar, Diagnostics, Feedback }
 
 /** What the "On this phone" and "App" rows show on their right (device state the Profile tab doesn't own). */
 data class ProfileSummary(
@@ -108,6 +108,11 @@ fun ProfileScreen(
             ProfileRow(tr("Language"), icon = "translate", value = summary.language, chevron = true, onClick = { onOpenPage(ProfilePageId.Language) })
             RowDivider(inset = true)
             ProfileRow(tr("Tab bar"), icon = "dock-bottom", chevron = true, onClick = { onOpenPage(ProfilePageId.TabBar) })
+        }
+        ProfileSection {
+            ProfileRow(tr("Diagnostics"), icon = "stethoscope", chevron = true, onClick = { onOpenPage(ProfilePageId.Diagnostics) })
+            RowDivider(inset = true)
+            ProfileRow(tr("Feedback"), icon = "message-text-outline", chevron = true, onClick = { onOpenPage(ProfilePageId.Feedback) })
         }
         ProfileSection(footer = "Homatic ${summary.version}") {
             ProfileRow(tr("Sign out"), titleColor = Destructive, onClick = onSignOut)

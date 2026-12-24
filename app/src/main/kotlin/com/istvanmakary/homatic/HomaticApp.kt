@@ -32,6 +32,11 @@ class HomaticApp : Application() {
         network = NetworkMonitor(this).also { it.start() }
         clientCertificates = ClientCertificates(this).also { it.apply() }
         HAQuickClient.credentialStore = credentials
+        // JVM screenshot tests (Robolectric) run this too: they never send usage signals.
+        val underTest = android.os.Build.FINGERPRINT == "robolectric"
+        com.istvanmakary.homatic.telemetry.TelemetryDeck.start(this, if (underTest) "" else BuildConfig.TELEMETRYDECK_APP_ID, scope, BuildConfig.DEBUG_TOOLS)
+        com.istvanmakary.homatic.telemetry.TelemetryDeck.setServer(credentials.load())
+        if (!underTest) com.istvanmakary.homatic.telemetry.ExitReportCollector.start(this, scope)
         // Plugin runtime prelude + primitive schema: shipped in the APK assets (synced from the pinned iOS resources).
         com.istvanmakary.homatic.plugins.render.PluginResources.source = { name ->
             runCatching { assets.open("plugins/$name").use { it.readBytes().decodeToString() } }.getOrNull()

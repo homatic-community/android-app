@@ -69,12 +69,15 @@ class MainActivity : ComponentActivity() {
                         app.scope.launch { store.connection.signOut() }
                         if (debug == null) app.credentials.clear()
                         settings.onboardingDone = false
+                        com.istvanmakary.homatic.ui.feedback.SharedScheduleStore.reset(this@MainActivity)
+                        com.istvanmakary.homatic.telemetry.TelemetryDeck.setServer(null)
                         handedOver = null
                         credentials = null
                     }, onOpenUrl = ::openUrl)
                 } else {
                     OnboardingScreen(credentials = c, settings = settings) { signedIn, s ->
                         app.credentials.save(signedIn)
+                        com.istvanmakary.homatic.telemetry.TelemetryDeck.setServer(signedIn)
                         settings.onboardingDone = true
                         handedOver = s
                         credentials = signedIn
