@@ -55,6 +55,7 @@
     <string name="always" formatted="false">Mindig</string>
     <string name="always_see_x">Mindig látja: %1$s</string>
     <string name="always_used_on_any_network" formatted="false">Mindig ezt használja, bármilyen hálózaton.</string>
+    <string name="android_only_reveals_the_wi_fi_name_with_it" formatted="false">Az Android csak így adja ki a Wi-Fi nevét</string>
     <string name="anonymous_usage_statistics" formatted="false">Névtelen használati statisztika</string>
     <string name="answer_without_opening_the_app" formatted="false">Válaszolj az app megnyitása nélkül</string>
     <string name="app" formatted="false">Alkalmazás</string>
@@ -211,6 +212,7 @@
     <string name="get_the_state_of_entity" formatted="false">${entity} állapota</string>
     <string name="grid" formatted="false">Hálózat</string>
     <string name="grouping" formatted="false">Csoportosítás</string>
+    <string name="ha_profile_security_long_lived_access_tokens_the_bb1102" formatted="false">HA → Profil → Biztonság → Hosszú élettartamú hozzáférési tokenek. A token az Android Keystore-ban tárolódik, és csak ezen a készüléken.</string>
     <string name="ha_profile_security_long_lived_access_tokens_the_a62ea8" formatted="false">HA → Profil → Biztonság → Hosszú élettartamú hozzáférési tokenek. A token a Keychainben tárolódik, és csak ezen a készüléken.</string>
     <string name="heating" formatted="false">Fűt</string>
     <string name="heating_x">Fűtés %1$s</string>
@@ -359,6 +361,7 @@
     <string name="nothing_to_do" formatted="false">Nincs teendő</string>
     <string name="notifications" formatted="false">Értesítések</string>
     <string name="notifications_are_turned_off_for_homatic_in_ios_2e8b7d" formatted="false">Az iOS Beállításokban ki vannak kapcsolva a Homatic értesítései.</string>
+    <string name="notifications_are_turned_off_for_homatic_in_the_1f8714" formatted="false">A rendszerbeállításokban ki vannak kapcsolva a Homatic értesítései.</string>
     <string name="notifications_don_t_work_in_debug_builds_install_5ebb8f" formatted="false">Debug buildben nincsenek értesítések – telepítsd a TestFlight buildet.</string>
     <string name="now" formatted="false">most</string>
     <string name="now_e3b820" formatted="false">Most</string>

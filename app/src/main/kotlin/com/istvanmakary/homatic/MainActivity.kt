@@ -26,7 +26,7 @@ import com.istvanmakary.homatic.core.mock.MockBackend
 import com.istvanmakary.homatic.core.mock.MockImages
 import com.istvanmakary.homatic.platform.LoginBroker
 import com.istvanmakary.homatic.ui.root.RootScreen
-import com.istvanmakary.homatic.ui.root.SignInScreen
+import com.istvanmakary.homatic.ui.onboarding.OnboardingScreen
 import com.istvanmakary.homatic.ui.theme.HomaticTheme
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import java.io.File
@@ -42,6 +42,8 @@ class MainActivity : ComponentActivity() {
         setContent {
             val settings = remember { AppSettings(this) }
             var credentials by remember { mutableStateOf(debug?.credentials ?: app.credentials.load()) }
+            // The store the onboarding signed in and loaded with: taken over, so the app doesn't connect twice.
+            var handedOver by remember { mutableStateOf<HAStore?>(null) }
             val dark = when (settings.appearance) {
                 AppSettings.Appearance.dark -> true
                 AppSettings.Appearance.light -> false
@@ -60,19 +62,21 @@ class MainActivity : ComponentActivity() {
             HomaticTheme(dark = isDark) {
                 val c = credentials
                 if (debug?.fixture != null || (c != null && (settings.onboardingDone || debug != null))) {
-                    val store = remember(c?.auth?.id, debug) { makeStore(c, debug) }
+                    val store = handedOver ?: remember(c?.auth?.id, debug) { makeStore(c, debug) }
                     Lifecycle(store)
                     RootScreen(store, settings, onSignOut = {
                         // Revoke the refresh token on the server; outlives this screen.
                         app.scope.launch { store.connection.signOut() }
                         if (debug == null) app.credentials.clear()
                         settings.onboardingDone = false
+                        handedOver = null
                         credentials = null
                     }, onOpenUrl = ::openUrl)
                 } else {
-                    SignInScreen { signedIn ->
+                    OnboardingScreen(credentials = c, settings = settings) { signedIn, s ->
                         app.credentials.save(signedIn)
                         settings.onboardingDone = true
+                        handedOver = s
                         credentials = signedIn
                     }
                 }

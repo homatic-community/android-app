@@ -1,4 +1,15 @@
 {
   "$comment": "Android-only UI texts (no iOS counterpart). Key = English text; merged into strings.xml by scripts/xcstrings-to-android.mjs.",
-  "Confirm it's you": { "hu": "Erősítsd meg, hogy te vagy" }
+  "Confirm it's you": {
+    "hu": "Erősítsd meg, hogy te vagy"
+  },
+  "Android only reveals the Wi-Fi name with it": {
+    "hu": "Az Android csak így adja ki a Wi-Fi nevét"
+  },
+  "Notifications are turned off for Homatic in the system settings.": {
+    "hu": "A rendszerbeállításokban ki vannak kapcsolva a Homatic értesítései."
+  },
+  "HA → Profile → Security → Long-lived access tokens. The token is stored in the Android Keystore, only on this device.": {
+    "hu": "HA → Profil → Biztonság → Hosszú élettartamú hozzáférési tokenek. A token az Android Keystore-ban tárolódik, és csak ezen a készüléken."
+  }
 }
