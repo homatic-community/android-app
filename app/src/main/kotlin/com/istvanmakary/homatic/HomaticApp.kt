@@ -32,6 +32,11 @@ class HomaticApp : Application() {
         network = NetworkMonitor(this).also { it.start() }
         clientCertificates = ClientCertificates(this).also { it.apply() }
         HAQuickClient.credentialStore = credentials
+        // Plugin runtime prelude + primitive schema: shipped in the APK assets (synced from the pinned iOS resources).
+        com.istvanmakary.homatic.plugins.render.PluginResources.source = { name ->
+            runCatching { assets.open("plugins/$name").use { it.readBytes().decodeToString() } }.getOrNull()
+        }
+        com.istvanmakary.homatic.plugins.registry.RegistryChannel.debugChannels = BuildConfig.DEBUG_TOOLS
         HAQuickClient.currentPath = { network.snapshot() }
         HAQuickClient.currentSSID = { network.currentSSID() }
     }
