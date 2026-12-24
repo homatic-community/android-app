@@ -48,7 +48,8 @@ object ImageLoader {
     fun loadLocal(url: String, maxPx: Int): Bitmap? {
         if (!url.startsWith("file:")) return null
         memory.get(key(url, maxPx))?.let { return it }
-        val path = url.removePrefix("file://").removePrefix("file:")
+        // A cache-busting query (`?t=…`) isn't part of a local file's path.
+        val path = url.removePrefix("file://").removePrefix("file:").substringBefore("?")
         return decode(File(path).takeIf { it.exists() }?.readBytes() ?: return null, maxPx)?.also { memory.put(key(url, maxPx), it) }
     }
 

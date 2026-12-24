@@ -10,6 +10,7 @@ import com.istvanmakary.homatic.core.double
 import com.istvanmakary.homatic.core.get
 import com.istvanmakary.homatic.core.long
 import com.istvanmakary.homatic.core.mock.MockBackend
+import com.istvanmakary.homatic.core.mock.MockImages
 import com.istvanmakary.homatic.core.obj
 import com.istvanmakary.homatic.core.parseJson
 import com.istvanmakary.homatic.core.string
@@ -71,6 +72,22 @@ data class Story(
     }
 
     companion object {
+        /** iOS exports its mock pictures as simulator `file://…/mock-*.png` paths: point them at this side's [MockImages]. */
+        fun localPictures(j: JSON): JSON = when (j) {
+            is kotlinx.serialization.json.JsonObject -> kotlinx.serialization.json.JsonObject(j.mapValues { localPictures(it.value) })
+            is kotlinx.serialization.json.JsonArray -> kotlinx.serialization.json.JsonArray(j.map(::localPictures))
+            is kotlinx.serialization.json.JsonPrimitive -> {
+                val s = if (j.isString) j.content else null
+                when {
+                    s == null || !s.startsWith("file://") -> j
+                    s.endsWith("/mock-picture.png") -> kotlinx.serialization.json.JsonPrimitive(MockImages.placeholder)
+                    s.endsWith("/mock-landscape-v1.png") -> kotlinx.serialization.json.JsonPrimitive(MockImages.landscape)
+                    s.endsWith("/mock-floorplan-v1.png") -> kotlinx.serialization.json.JsonPrimitive(MockImages.floorPlan)
+                    else -> j
+                }
+            }
+        }
+
         fun load(file: File): List<Story> = parseJson(file.readText())["stories"].array.orEmpty().map { s ->
             Story(
                 id = s["id"].string ?: "",
@@ -78,7 +95,7 @@ data class Story(
                 title = s["title"].string ?: "",
                 config = s["config"] ?: kotlinx.serialization.json.JsonNull,
                 variants = s["variants"].array.orEmpty().map { v ->
-                    Variant(v["name"].string ?: "", v["shot"].string ?: "", v["states"].obj.orEmpty())
+                    Variant(v["name"].string ?: "", v["shot"].string ?: "", v["states"].obj.orEmpty().mapValues { localPictures(it.value) })
                 },
                 widths = s["widths"].array.orEmpty().mapNotNull { it.double }.ifEmpty { listOf(390.0) },
                 kind = s["kind"] ?: kotlinx.serialization.json.JsonObject(emptyMap()),
