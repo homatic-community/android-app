@@ -54,6 +54,27 @@ class ClientCertificates(private val context: Context) {
             chain?.firstOrNull()?.let { Info(commonName(it), it.notAfter.toInstant()) }
         }.getOrNull()
 
+    /**
+     * Key + chain for a WebView client-certificate request (`ClientCertRequest.proceed`). Blocking (KeyChain): call off
+     * the main thread. Null without a certificate.
+     */
+    fun keyAndChain(): Pair<PrivateKey, Array<X509Certificate>>? = runCatching {
+        when (prefs.getString(KEY_SOURCE, null)) {
+            SOURCE_KEYCHAIN -> prefs.getString(KEY_ALIAS, null)?.let { a ->
+                val key = KeyChain.getPrivateKey(context, a) ?: return@let null
+                val chain = KeyChain.getCertificateChain(context, a) ?: return@let null
+                key to chain
+            }
+            SOURCE_KEYSTORE -> {
+                val ks = keystore()
+                val key = ks.getKey(KEYSTORE_ALIAS, null) as? PrivateKey
+                val chain = ks.getCertificateChain(KEYSTORE_ALIAS)?.map { it as X509Certificate }?.toTypedArray()
+                if (key != null && chain != null) key to chain else null
+            }
+            else -> null
+        }
+    }.getOrNull()
+
     /** System picker (installed user certificates). Result arrives on a binder thread; [onDone] gets the info or null. */
     fun chooseFromSystem(activity: Activity, host: String?, port: Int, onDone: (Info?) -> Unit) {
         KeyChain.choosePrivateKeyAlias(activity, { alias ->
