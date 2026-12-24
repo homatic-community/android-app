@@ -20,7 +20,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
+import com.istvanmakary.homatic.core.bool
 import com.istvanmakary.homatic.core.double
+import com.istvanmakary.homatic.ui.moreinfo.MoreInfoContent
 import com.istvanmakary.homatic.core.get
 import com.istvanmakary.homatic.core.string
 import com.istvanmakary.homatic.core.lovelace.DashboardStrategy
@@ -44,15 +46,25 @@ import com.istvanmakary.homatic.ui.theme.AppBackground
 import com.istvanmakary.homatic.ui.theme.HomaticTheme
 
 /** Kinds the Android gallery renders so far (the rest are skipped until their phase lands). */
-val renderableKinds = setOf("card", "view", "connection", "loading", "strategy", "onboarding")
+val renderableKinds = setOf("card", "view", "connection", "loading", "strategy", "onboarding", "moreInfo")
 
 /** One story variant on the app background, `width` dp wide (iOS `StoryCanvas`). */
 @Composable
 fun StoryCanvas(story: Story, store: HAStore, width: Double, dark: Boolean) {
     HomaticTheme(dark = dark) {
         CompositionLocalProvider(LocalStore provides store, LocalScreenWidth provides width) {
-            CompositionLocalProvider(com.istvanmakary.homatic.ui.LocalStillFrames provides true) { AppBackground(Modifier.width(width.dp)) {
+            // A sideways more-info sheet is `height` wide and `width` tall (iOS StoryCanvas swaps them).
+            val landscape = story.kindType == "moreInfo" && story.kind["landscape"].bool == true
+            val canvasWidth = if (landscape) story.kind["height"].double ?: 760.0 else width
+            CompositionLocalProvider(com.istvanmakary.homatic.ui.LocalStillFrames provides true) { AppBackground(Modifier.width(canvasWidth.dp)) {
                 when (story.kindType) {
+                    // The sheet's content at its detent size, not the modal.
+                    "moreInfo" -> {
+                        val h = story.kind["height"].double ?: 760.0
+                        Box(Modifier.width(canvasWidth.dp).height((if (landscape) width else h).dp)) {
+                            MoreInfoContent(story.config["entity"].string ?: "", story.config["icon"].string)
+                        }
+                    }
                     // Whole screens / strips: their own height, no section padding (iOS StoryCanvas).
                     "connection" -> Box(Modifier.fillMaxWidth().height(64.dp), contentAlignment = Alignment.Center) {
                         ConnectionPill(if (story.kind["pill"].string == "connecting") PillKind.connecting else PillKind.offline)

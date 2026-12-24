@@ -1,0 +1,185 @@
+package com.istvanmakary.homatic.ui.moreinfo
+
+import android.content.res.Configuration
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.Text
+import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import com.istvanmakary.homatic.core.Entity
+import com.istvanmakary.homatic.core.charts.EntityRef
+import com.istvanmakary.homatic.core.charts.StatsRange
+import com.istvanmakary.homatic.core.format.Format
+import com.istvanmakary.homatic.core.moreinfo.EntityLogbook
+import com.istvanmakary.homatic.core.moreinfo.MoreInfo
+import com.istvanmakary.homatic.core.tr
+import com.istvanmakary.homatic.ui.LocalActionPending
+import com.istvanmakary.homatic.ui.LocalStore
+import com.istvanmakary.homatic.ui.camera.CameraFeed
+import com.istvanmakary.homatic.ui.cards.TileIcon
+import com.istvanmakary.homatic.ui.charts.ClimateHistoryChart
+import com.istvanmakary.homatic.ui.charts.HistoryChart
+import com.istvanmakary.homatic.ui.entityState
+import com.istvanmakary.homatic.ui.icons.MdiIcon
+import com.istvanmakary.homatic.ui.statistics.StatisticsDialog
+import com.istvanmakary.homatic.ui.theme.LocalPalette
+import com.istvanmakary.homatic.ui.theme.color
+
+/**
+ * The more-info sheet (iOS `MoreInfoSheet` in a sheet): half height, drag up for full. A camera in landscape is just
+ * the picture, edge to edge, in a full-screen dialog. Wire with
+ * `MoreInfoPresenter = { id, icon, dismiss -> MoreInfoSheet(id, icon, dismiss) }`.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun MoreInfoSheet(entityID: String, icon: String?, onDismiss: () -> Unit) {
+    val e by entityState(entityID)
+    val landscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
+    if (e.domain == "camera" && landscape) {
+        Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
+            MoreInfoContent(entityID, icon, Modifier.fillMaxSize())
+        }
+    } else {
+        ModalBottomSheet(
+            onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = false),
+            containerColor = groupedColors().page,
+        ) {
+            MoreInfoContent(entityID, icon, Modifier.fillMaxHeight())
+        }
+    }
+}
+
+/**
+ * The sheet's content, without the modal: title, state header, the domain's controls, history, logbook, attributes.
+ * A camera in a short, wide box (a phone turned sideways) shows only its picture.
+ */
+@Composable
+fun MoreInfoContent(entityID: String, icon: String?, modifier: Modifier = Modifier) {
+    val e by entityState(entityID)
+    val colors = groupedColors()
+    BoxWithConstraints(modifier.fillMaxWidth().background(colors.page)) {
+        if (e.domain == "camera" && maxWidth > maxHeight && maxHeight < 500.dp) {
+            Box(Modifier.fillMaxSize().background(Color.Black)) { CameraFeed(e.id, contain = true, live = true, modifier = Modifier.fillMaxSize()) }
+        } else {
+            Details(e, icon)
+        }
+    }
+}
+
+@Composable
+private fun Details(e: Entity, icon: String?) {
+    val store = LocalStore.current
+    val palette = LocalPalette.current
+    val epoch by store.epoch.collectAsState()
+    val slow by store.slow.collectAsState()
+    val logbook = remember(e.id) { LogbookModel() }
+    var statistics by remember { mutableStateOf(false) }
+    // Reload on every new state (and reconnect) so the newest change shows up at the top.
+    LaunchedEffect(MoreInfo.logbookKey(e, epoch)) {
+        if (MoreInfo.showsLogbook(e)) logbook.load(store, e.id, EntityLogbook.HOURS)
+    }
+    CompositionLocalProvider(LocalActionPending provides (e.id in slow)) {
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).navigationBarsPadding()) {
+            Box(Modifier.fillMaxWidth().height(110.dp), contentAlignment = Alignment.Center) {
+                Text(e.name, style = ListText.nav, color = palette.primary, maxLines = 1, modifier = Modifier.padding(horizontal = 64.dp))
+            }
+            if (e.domain == "camera") CameraHeader(e) else StateHeader(e, icon)
+            MoreInfoControls(e)
+            val link: @Composable SectionScope.() -> Unit = { row(dividerInset = 56.dp) { StatisticsLink { statistics = true } } }
+            when (MoreInfo.historySection(e)) {
+                MoreInfo.HistorySection.CLIMATE -> ListSection(header = tr("History (24 hours)")) {
+                    row { ClimateHistoryChart(e.id, 24.0, Modifier.padding(vertical = 4.dp), humidity = e.domain == "humidifier") }
+                    link()
+                }
+                MoreInfo.HistorySection.LINE -> ListSection(header = tr("History (24 hours)")) {
+                    row { HistoryChart(listOf(EntityRef(e.id, null)), 24.0, Modifier.padding(vertical = 4.dp)) }
+                    link()
+                }
+                MoreInfo.HistorySection.STATISTICS_ONLY -> ListSection { link() }
+                MoreInfo.HistorySection.NONE -> {}
+            }
+            if (MoreInfo.showsLogbook(e)) EntityLogbookSections(e, logbook)
+            // (iOS: "Follow in Live Activity" here; Android has no Live Activities.)
+            ListSection(header = tr("Attributes")) {
+                for ((k, v) in MoreInfo.attributeRows(e)) row { ValueRow(k, v) }
+                row { ValueRow(tr("Entity"), e.id) }
+            }
+            Spacer(Modifier.height(40.dp))
+        }
+    }
+    if (statistics) StatisticsDialog(null, listOf(EntityRef(e.id, null)), StatsRange.DAY) { statistics = false }
+}
+
+/** Icon disc, state text and "last changed". */
+@Composable
+private fun StateHeader(e: Entity, icon: String?) {
+    val palette = LocalPalette.current
+    Column(Modifier.fillMaxWidth().padding(top = 27.dp, bottom = 14.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        TileIcon(icon, e, Format.stateColor(e)?.color, size = 64.dp)
+        Text(Format.tileSecondary(e), style = ListText.title2, color = palette.primary)
+        Text(tr("Last changed: %@", Format.relative(e.lastChanged)), style = ListText.caption, color = palette.secondary)
+    }
+}
+
+/** The live picture with the hint to turn the phone for full screen. */
+@Composable
+private fun CameraHeader(e: Entity) {
+    val palette = LocalPalette.current
+    Column(Modifier.fillMaxWidth().padding(horizontal = ListMargin).padding(top = 12.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(RoundedCornerShape(12.dp)).background(Color.Black)) {
+            CameraFeed(e.id, contain = true, live = true, modifier = Modifier.fillMaxSize())
+        }
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            MdiIcon("mdi:phone-rotate-landscape", palette.secondary, 20.dp)
+            Text(tr("Turn the phone for full screen"), style = ListText.caption, color = palette.secondary)
+        }
+    }
+}
+
+/** "Statistics >" row opening the statistics screen. */
+@Composable
+private fun StatisticsLink(onClick: () -> Unit) {
+    val palette = LocalPalette.current
+    Row(
+        Modifier.fillMaxWidth().height(52.dp).clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onClick),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        MdiIcon("mdi:chart-line-variant", groupedColors().tint, 24.dp)
+        Text(tr("Statistics"), style = ListText.body, color = palette.primary, modifier = Modifier.weight(1f))
+        MdiIcon("mdi:chevron-right", palette.tertiary, 22.dp)
+    }
+}
