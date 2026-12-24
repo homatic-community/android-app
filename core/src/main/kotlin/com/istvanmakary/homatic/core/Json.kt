@@ -103,7 +103,8 @@ fun swiftDouble(s: String): Double? {
     return when (s.lowercase().trimStart('+', '-')) {
         "inf", "infinity" -> if (s.startsWith("-")) Double.NEGATIVE_INFINITY else Double.POSITIVE_INFINITY
         "nan" -> Double.NaN
-        else -> s.toDoubleOrNull()
+        // Java wants a binary exponent on hex floats ("0x10p0"); Swift doesn't.
+        else -> (if (s.contains('x', ignoreCase = true) && !s.contains('p', ignoreCase = true)) s + "p0" else s).toDoubleOrNull()
     }
 }
 
