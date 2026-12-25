@@ -5,6 +5,9 @@ import android.net.Uri
 import android.os.Bundle
 import android.webkit.ClientCertRequest
 import android.webkit.CookieManager
+import android.webkit.SslErrorHandler
+import android.net.http.SslError
+import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
 import android.webkit.WebStorage
 import android.webkit.WebView
@@ -25,6 +28,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.lifecycleScope
 import com.istvanmakary.homatic.HomaticApp
+import com.istvanmakary.homatic.core.ClientCertificate
 import com.istvanmakary.homatic.core.Credentials
 import com.istvanmakary.homatic.core.tr
 import com.istvanmakary.homatic.ui.theme.AppBackground
@@ -78,6 +82,17 @@ class InAppLoginActivity : ComponentActivity() {
                                         return u.scheme != "https" && u.scheme != "http"
                                     }
 
+                                    /** A main-frame load error ends the login with the error on the sign-in screen (iOS didFailProvisionalNavigation). */
+                                    override fun onReceivedError(view: WebView, request: WebResourceRequest, error: WebResourceError) {
+                                        if (!request.isForMainFrame) return
+                                        failLogin(error.description?.toString() ?: tr("Couldn't load"))
+                                    }
+
+                                    override fun onReceivedSslError(view: WebView, handler: SslErrorHandler, error: SslError) {
+                                        handler.cancel()
+                                        failLogin(tr("Couldn't load"))
+                                    }
+
                                     /** The client certificate goes to the login host only. */
                                     override fun onReceivedClientCertRequest(view: WebView, request: ClientCertRequest) {
                                         if (request.host != host) { request.cancel(); return }
@@ -94,6 +109,14 @@ class InAppLoginActivity : ComponentActivity() {
                 }
             }
         }
+    }
+
+    private fun failLogin(text: String) {
+        if (delivered) return
+        delivered = true
+        // The text may say why a server wanted a certificate it didn't get (iOS ClientCertificate.explain).
+        LoginBroker.fail(java.io.IOException(ClientCertificate.explain(java.io.IOException(text)) ?: text))
+        finish()
     }
 
     override fun onDestroy() {

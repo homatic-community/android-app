@@ -20,7 +20,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -108,6 +110,14 @@ private fun HAFrontendView(base: HttpUrl, connection: HAConnection, onLoaded: ()
     val scope = rememberCoroutineScope()
     val origin = remember(base) { originOf(base) }
     val holder = remember { arrayOfNulls<WebView>(1) }
+    // The bridge is the only way the page gets its token: without it HA would show its own login page (not the app's session).
+    val supported = remember {
+        WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER) && WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)
+    }
+    LaunchedEffect(supported) { if (!supported) onError(tr("This device's WebView is too old for the Home Assistant settings. Update Android System WebView.")) }
+    // System back walks the page history first (iOS: the web view's back gesture), then leaves the screen.
+    var canGoBack by remember { mutableStateOf(false) }
+    BackHandler(enabled = canGoBack) { holder[0]?.goBack() }
     DisposableEffect(Unit) {
         onDispose {
             holder[0]?.let { w -> w.stopLoading(); w.destroy() }
@@ -130,8 +140,7 @@ private fun HAFrontendView(base: HttpUrl, connection: HAConnection, onLoaded: ()
                 javaScriptCanOpenWindowsAutomatically = false
                 safeBrowsingEnabled = true
             }
-            if (WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER) &&
-                WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) {
+            if (supported) {
                 WebViewCompat.addDocumentStartJavaScript(this, BRIDGE_JS, setOf(origin))
                 WebViewCompat.addWebMessageListener(this, BRIDGE, setOf(origin)) { _, message, sourceOrigin, isMainFrame, reply ->
                     // Answers only to the HA page itself, never to an iframe or another site.
@@ -152,6 +161,8 @@ private fun HAFrontendView(base: HttpUrl, connection: HAConnection, onLoaded: ()
 
                 override fun onPageFinished(view: WebView, url: String) = onLoaded()
 
+                override fun doUpdateVisitedHistory(view: WebView, url: String?, isReload: Boolean) { canGoBack = view.canGoBack() }
+
                 override fun onReceivedError(view: WebView, request: WebResourceRequest, error: WebResourceError) {
                     if (request.isForMainFrame) onError(error.description?.toString() ?: tr("Couldn't load"))
                 }
@@ -165,12 +176,12 @@ private fun HAFrontendView(base: HttpUrl, connection: HAConnection, onLoaded: ()
                     }
                 }
             }
-            loadUrl(frontendURL(base, "/config"))
+            if (supported) loadUrl(frontendURL(base, "/config"))
         }
     }, update = { w ->
         // Local ↔ remote switch: continue on the new address, same page.
         val current = w.url?.toHttpUrlOrNull()
-        if (current != null && !(current.scheme == base.scheme && current.host == base.host && current.port == base.port)) {
+        if (supported && current != null && !(current.scheme == base.scheme && current.host == base.host && current.port == base.port)) {
             val path = current.encodedPath.takeIf { it.startsWith("/config") } ?: "/config"
             w.loadUrl(frontendURL(base, path))
         }

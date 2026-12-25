@@ -14,3 +14,7 @@ app/google-services.json
 # Fixtures pushed for HA_FIXTURE debugging never live in the repo
 /fixtures-local/
 .claude/
+
+# JVM crash dumps (Gradle / Robolectric)
+hs_err_pid*.log
+replay_pid*.log

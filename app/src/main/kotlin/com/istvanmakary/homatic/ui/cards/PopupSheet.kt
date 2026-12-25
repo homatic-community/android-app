@@ -32,7 +32,7 @@ fun PopupSheet(hash: String, onDismiss: () -> Unit) {
     val palette = LocalPalette.current
     val popup = LocalDashboard.current.popups[hash]
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = false)) {
-        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).navigationBarsPadding().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        com.istvanmakary.homatic.ui.common.ToastAbove { Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).navigationBarsPadding().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             popup?.get("name").string?.takeIf { it.isNotEmpty() }?.let {
                 Text(it, style = Typo.cardTitle, color = palette.primary, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(bottom = 4.dp))
             }
@@ -42,6 +42,6 @@ fun PopupSheet(hash: String, onDismiss: () -> Unit) {
                 Text(hash, style = Typo.caption, color = palette.secondary, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
             }
             popup?.get("cards").array.orEmpty().forEach { CardView(it) }
-        }
+        } }
     }
 }

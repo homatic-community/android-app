@@ -216,11 +216,12 @@ enum class PushPermission { NotAsked, On, Denied }
  * (Android 13+ `POST_NOTIFICATIONS`). Refused → a way to the system settings. Registering the phone in HA comes later.
  */
 @Composable
-fun OnboardingPushStep(nav: OnboardingNav, state: PushPermission, onEnable: () -> Unit = {}, onOpenSettings: () -> Unit = {}, error: String? = null) {
+fun OnboardingPushStep(nav: OnboardingNav, state: PushPermission, onEnable: () -> Unit = {}, onOpenSettings: () -> Unit = {}, error: String? = null,
+                       onLater: () -> Unit = nav.next) {
     val palette = LocalPalette.current
     OnboardingPage(nav, primary = if (state == PushPermission.NotAsked) tr("Enable push notifications") else tr("Continue"),
         action = { if (state == PushPermission.NotAsked) onEnable() else nav.next() },
-        later = if (state == PushPermission.NotAsked) nav.next else null) {
+        later = if (state == PushPermission.NotAsked) onLater else null) {
         PhoneMockup(Modifier.padding(top = 4.dp))
         OnboardingTitle(tr("Notifications"), tr("Your automations reach you even when the app is closed."))
         Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {

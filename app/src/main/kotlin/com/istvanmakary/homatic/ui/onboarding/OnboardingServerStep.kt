@@ -36,7 +36,13 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.istvanmakary.homatic.core.ClientCertificate
 import com.istvanmakary.homatic.core.Credentials
+import com.istvanmakary.homatic.core.Telemetry
+import com.istvanmakary.homatic.ui.profile.CertificateState
+import com.istvanmakary.homatic.ui.profile.ClientCertificateRow
+import com.istvanmakary.homatic.ui.profile.rememberCertificateState
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import com.istvanmakary.homatic.core.DemoServer
 import com.istvanmakary.homatic.core.HAAuth
 import com.istvanmakary.homatic.core.HAError
@@ -76,6 +82,8 @@ fun OnboardingServerStep(
     error: String? = null,
     vpn: Boolean = false,
     local: String? = null,
+    /** Catalog: shown instead of the device's client certificate. */
+    certificate: CertificateState? = null,
 ) {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -88,11 +96,16 @@ fun OnboardingServerStep(
     var testing by remember { mutableStateOf(false) }
     var demoSigningIn by remember { mutableStateOf(false) }
     var errorText by remember { mutableStateOf(error) }
+    // mTLS (iOS `ClientCertificateRow` in a disclosure): a set certificate opens it; sign-in then uses the in-app login.
+    val host = (remote.ifBlank { localText }).toHttpUrlOrNull()
+    val cert = certificate ?: rememberCertificateState(host?.host, host?.port ?: 443) {}
+    var showCertificate by remember { mutableStateOf(cert.info != null) }
 
     /** Browser login (Custom Tab) on the remote address, else on the local one if it answers like HA. Null: cancelled. */
     suspend fun login(c: Credentials): Credentials? = LoginBroker.signIn(ctx, c)
 
-    fun fail(e: Throwable) { errorText = e.message ?: e.toString() }
+    fun fail(e: Throwable) { errorText = ClientCertificate.explain(e) ?: e.message ?: e.toString() }
+    fun failureKind(e: Throwable) = if (e is ServerAddress.Invalid) "invalidAddress" else Telemetry.kind(e)
 
     fun signIn() {
         errorText = null
@@ -100,8 +113,17 @@ fun OnboardingServerStep(
         scope.launch {
             try {
                 val c = ServerAddress.validate(localText, remote, Credentials.Auth.LongLived(""), vpn = vpnOn)
-                login(c)?.let(onSignedIn)
-            } catch (e: Exception) { fail(e) } finally { signingIn = false }
+                Telemetry.signal("Onboarding.signIn", mapOf("method" to "login", "result" to "started", "local" to (c.localURL != null).toString(),
+                    "remote" to (c.remoteURL != null).toString(), "vpn" to vpnOn.toString()))
+                val signedIn = login(c)
+                if (signedIn != null) {
+                    Telemetry.signal("Onboarding.signIn", mapOf("method" to "login", "result" to "ok"))
+                    onSignedIn(signedIn)
+                } else Telemetry.signal("Onboarding.signIn", mapOf("method" to "login", "result" to "cancelled"))
+            } catch (e: CancellationException) { throw e } catch (e: Exception) {
+                fail(e)
+                Telemetry.signal("Onboarding.signIn", mapOf("method" to "login", "result" to "failed", "kind" to failureKind(e)))
+            } finally { signingIn = false }
         }
     }
 
@@ -112,10 +134,23 @@ fun OnboardingServerStep(
         localText = ""; vpnOn = false; remote = DemoServer.url.toString().trimEnd('/')
         scope.launch {
             val c = Credentials(remoteURL = DemoServer.url, auth = Credentials.Auth.LongLived(""))
+            Telemetry.signal("Onboarding.signIn", mapOf("method" to "demo", "result" to "started"))
             try {
-                onSignedIn(c.copy(auth = HAAuth.demoLogin()))
+                val signedIn = c.copy(auth = HAAuth.demoLogin())
+                Telemetry.signal("Onboarding.signIn", mapOf("method" to "demo", "result" to "ok"))
+                onSignedIn(signedIn)
             } catch (e: CancellationException) { throw e } catch (e: Exception) {
-                try { login(c)?.let(onSignedIn) } catch (e2: Exception) { fail(e2) }
+                Telemetry.signal("Onboarding.signIn", mapOf("method" to "demo", "result" to "browserFallback", "kind" to Telemetry.kind(e)))
+                try {
+                    val signedIn = login(c)
+                    if (signedIn != null) {
+                        Telemetry.signal("Onboarding.signIn", mapOf("method" to "demo", "result" to "ok"))
+                        onSignedIn(signedIn)
+                    } else Telemetry.signal("Onboarding.signIn", mapOf("method" to "demo", "result" to "cancelled"))
+                } catch (e2: CancellationException) { throw e2 } catch (e2: Exception) {
+                    fail(e2)
+                    Telemetry.signal("Onboarding.signIn", mapOf("method" to "demo", "result" to "failed", "kind" to Telemetry.kind(e2)))
+                }
             } finally { demoSigningIn = false }
         }
     }
@@ -127,10 +162,23 @@ fun OnboardingServerStep(
         scope.launch {
             try {
                 val tok = token.trim()
-                val c = ServerAddress.validate(localText, remote, Credentials.Auth.LongLived(tok), vpn = vpnOn)
-                probe(c.remoteURL ?: c.localURL!!, tok, if (c.remoteURL == null) 5_000 else 10_000)
+                val c = try { ServerAddress.validate(localText, remote, Credentials.Auth.LongLived(tok), vpn = vpnOn) } catch (e: ServerAddress.Invalid) {
+                    fail(e)
+                    Telemetry.signal("Onboarding.signIn", mapOf("method" to "token", "result" to "failed", "kind" to "invalidAddress"))
+                    return@launch
+                }
+                Telemetry.signal("Onboarding.signIn", mapOf("method" to "token", "result" to "started", "local" to (c.localURL != null).toString(),
+                    "remote" to (c.remoteURL != null).toString(), "vpn" to vpnOn.toString()))
+                try {
+                    probe(c.remoteURL ?: c.localURL!!, tok, if (c.remoteURL == null) 5_000 else 10_000)
+                } catch (e: CancellationException) { throw e } catch (e: Exception) {
+                    fail(e)
+                    Telemetry.signal("Onboarding.signIn", mapOf("method" to "token", "result" to "failed", "kind" to Telemetry.kind(e)))
+                    return@launch
+                }
+                Telemetry.signal("Onboarding.signIn", mapOf("method" to "token", "result" to "ok"))
                 onSignedIn(c)
-            } catch (e: CancellationException) { throw e } catch (e: Exception) { fail(e) } finally { testing = false }
+            } finally { testing = false }
         }
     }
 
@@ -146,6 +194,7 @@ fun OnboardingServerStep(
             demoBusy = demoSigningIn, busyElsewhere = signingIn || testing || demoSigningIn, onDemo = ::tryDemo,
             token = token, onToken = { token = it }, showToken = showToken, onShowToken = { showToken = it },
             testing = testing, canConnect = token.isNotEmpty() && !testing && !signingIn && !demoSigningIn, onConnect = ::testToken,
+            certificate = cert, showCertificate = showCertificate, onShowCertificate = { showCertificate = it },
         )
     }
 }
@@ -157,6 +206,7 @@ private fun Form(
     demoBusy: Boolean, busyElsewhere: Boolean, onDemo: () -> Unit,
     token: String, onToken: (String) -> Unit, showToken: Boolean, onShowToken: (Boolean) -> Unit,
     testing: Boolean, canConnect: Boolean, onConnect: () -> Unit,
+    certificate: CertificateState, showCertificate: Boolean, onShowCertificate: (Boolean) -> Unit,
 ) {
     val palette = LocalPalette.current
     OnboardingCard {
@@ -209,6 +259,13 @@ private fun Form(
             OutlinedButton(onConnect, enabled = canConnect) {
                 if (testing) CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp) else Text(tr("Connect"))
             }
+        }
+    }
+    Disclosure(tr("Client certificate (mTLS)"), showCertificate, onShowCertificate) {
+        Column(Modifier.fillMaxWidth().padding(top = 10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            ClientCertificateRow(certificate)
+            Text(tr("Only if your server or its reverse proxy asks for one (.p12 / .pfx). Sent only to your Home Assistant; then the sign-in page opens in the app."),
+                style = Typo.caption, color = palette.secondary)
         }
     }
 }

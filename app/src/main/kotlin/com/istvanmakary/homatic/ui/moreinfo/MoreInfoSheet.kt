@@ -71,14 +71,14 @@ fun MoreInfoSheet(entityID: String, icon: String?, onDismiss: () -> Unit) {
     val landscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
     if (e.domain == "camera" && landscape) {
         Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
-            MoreInfoContent(entityID, icon, Modifier.fillMaxSize())
+            com.istvanmakary.homatic.ui.common.ToastAbove(Modifier.fillMaxSize()) { MoreInfoContent(entityID, icon, Modifier.fillMaxSize()) }
         }
     } else {
         ModalBottomSheet(
             onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = false),
             containerColor = groupedColors().page,
         ) {
-            MoreInfoContent(entityID, icon, Modifier.fillMaxHeight())
+            com.istvanmakary.homatic.ui.common.ToastAbove(Modifier.fillMaxHeight()) { MoreInfoContent(entityID, icon, Modifier.fillMaxHeight()) }
         }
     }
 }

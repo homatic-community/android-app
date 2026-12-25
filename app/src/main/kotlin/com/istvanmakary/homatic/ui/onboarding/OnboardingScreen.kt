@@ -45,6 +45,9 @@ import com.istvanmakary.homatic.core.onboarding.Onboarding
 import com.istvanmakary.homatic.core.onboarding.OnboardingMove
 import com.istvanmakary.homatic.core.onboarding.OnboardingStep
 import com.istvanmakary.homatic.core.tr
+import com.istvanmakary.homatic.core.Telemetry
+import com.istvanmakary.homatic.core.get
+import com.istvanmakary.homatic.core.string
 import com.istvanmakary.homatic.ui.cards.CardSupport
 import com.istvanmakary.homatic.ui.common.LoadingView
 import kotlinx.coroutines.Dispatchers
@@ -73,6 +76,30 @@ fun OnboardingScreen(credentials: Credentials?, settings: AppSettings, onFinishe
     val entityIDs by remember(s) { s?.entityIDs ?: MutableStateFlow(emptyList()) }.collectAsState()
     val connection by remember(s) { s?.connection?.status ?: MutableStateFlow<HAConnection.Status>(HAConnection.Status.Disconnected) }.collectAsState()
     val loaded = epoch > 0
+    val startedAt = remember { System.currentTimeMillis() }
+    var signedInAt by remember { mutableStateOf<Long?>(null) }
+    // Telemetry (iOS OnboardingView): the same signals, no names or addresses.
+    LaunchedEffect(Unit) { Telemetry.once("Onboarding.started", "onboarding.started", mapOf("resumed" to (credentials != null).toString())) }
+    var lastStep by remember { mutableStateOf(step) }
+    LaunchedEffect(step) {
+        if (step != lastStep) Telemetry.signal("Onboarding.step", mapOf("step" to step.name.lowercase()))
+        lastStep = step
+    }
+    LaunchedEffect(loaded) {
+        val st = s ?: return@LaunchedEffect
+        if (!loaded) return@LaunchedEffect
+        Telemetry.signal("Onboarding.homeLoaded", mapOf("entities" to Telemetry.bucket(st.entityIDs.value.size),
+            "dashboards" to Telemetry.bucket(st.dashboards.value.size), "music" to st.music.value.available.toString()),
+            signedInAt?.let { (System.currentTimeMillis() - it) / 1000.0 })
+    }
+    LaunchedEffect(reports) {
+        val r = reports ?: return@LaunchedEffect
+        val total = r.values.sumOf { it.total }
+        val supported = r.values.sumOf { it.supported }
+        val percent = if (total == 0) 100 else supported * 100 / total
+        Telemetry.signal("Onboarding.compatibility", mapOf("coverage" to (percent / 10 * 10).toString(), "cards" to Telemetry.bucket(total),
+            "viaPlugin" to Telemetry.bucket(r.values.sumOf { it.viaPlugin.values.sum() })), percent.toDouble())
+    }
     val steps = Onboarding.visibleSteps(loaded, music.available, step, s?.credentials?.viaVPN == true)
 
     LaunchedEffect(s) {
@@ -87,7 +114,13 @@ fun OnboardingScreen(credentials: Credentials?, settings: AppSettings, onFinishe
         if (reports == null) reports = com.istvanmakary.homatic.ui.plugins.loadCompatibilityReports(s, ctx)
     }
 
-    fun finish() { s?.let { onFinished(it.credentials, it) } }
+    fun finish() {
+        s?.let {
+            Telemetry.signal("Onboarding.completed", mapOf("push" to PushManager.of(ctx).isOn.toString(),
+                "homeWiFi" to Telemetry.bucket(it.credentials.homeSSIDs.size)), (System.currentTimeMillis() - startedAt) / 1000.0)
+            onFinished(it.credentials, it)
+        }
+    }
     fun next() {
         when (val m = Onboarding.next(steps, step, loaded)) {
             is OnboardingMove.To -> step = m.step
@@ -99,7 +132,10 @@ fun OnboardingScreen(credentials: Credentials?, settings: AppSettings, onFinishe
     BackHandler(enabled = !welcome && back != null) { back?.invoke() }
 
     if (welcome) {
-        OnboardingWelcome(pages = steps.size + 1) { welcome = false }
+        OnboardingWelcome(pages = steps.size + 1) {
+            Telemetry.signal("Onboarding.step", mapOf("step" to "server"))
+            welcome = false
+        }
         return
     }
     val nav = OnboardingNav(steps, step, ::next, back)
@@ -107,10 +143,12 @@ fun OnboardingScreen(credentials: Credentials?, settings: AppSettings, onFinishe
         OnboardingStep.Server -> OnboardingServerStep(nav, serverStatus(s, connection, loaded, entityIDs.size, dashboards.size), onSignedIn = { c ->
             // Saved at once: closing the app mid-onboarding resumes with the connection.
             app.credentials.save(c)
+            signedInAt = System.currentTimeMillis()
             reports = null
             store = makeStore(app, c)
         })
         OnboardingStep.Wifi -> LiveWifiStep(nav, s?.credentials?.homeSSIDs.orEmpty()) { ssids ->
+            Telemetry.signal("Onboarding.wifi", mapOf("networks" to Telemetry.bucket(ssids.size)))
             if (s != null && ssids != s.credentials.homeSSIDs) s.connection.update(s.credentials.copy(homeSSIDs = ssids))
         }
         OnboardingStep.Push -> LivePushStep(nav, s)
@@ -165,6 +203,7 @@ private fun LiveWifiStep(nav: OnboardingNav, saved: List<String>, onSave: (List<
         reading = false
     }
     OnboardingWifiStep(nav, saved, granted, denied, current, reading,
+        onLater = { Telemetry.signal("Onboarding.skipped", mapOf("step" to "wifi")); nav.next() },
         onRequest = { launcher.launch(Manifest.permission.ACCESS_FINE_LOCATION) },
         onOpenSettings = { ctx.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", ctx.packageName, null)).newTask()) },
         onSave = onSave)
@@ -188,7 +227,8 @@ private fun LivePushStep(nav: OnboardingNav, store: HAStore?) {
     var permitted by rememberNotificationsOn(ctx)
     var denied by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
-    val enable = { scope.launch { push.enable(store?.user?.value?.name.orEmpty()) }; Unit }
+    // The device is named after the HA user: asked now (auth/current_user, capped at 3 s like iOS), not from a maybe-empty store value.
+    val enable = { scope.launch { push.enable(currentUserName(store)) }; Unit }
     val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
         permitted = ok
         denied = !ok
@@ -197,11 +237,20 @@ private fun LivePushStep(nav: OnboardingNav, store: HAStore?) {
     val current = remember(version, permitted) { push.state() }
     val state = if (current.isOn) PushPermission.On else if (denied) PushPermission.Denied else PushPermission.NotAsked
     OnboardingPushStep(nav, state,
+        onLater = { Telemetry.signal("Onboarding.skipped", mapOf("step" to "push")); nav.next() },
         onEnable = { if (!permitted && Build.VERSION.SDK_INT >= 33) launcher.launch(Manifest.permission.POST_NOTIFICATIONS) else if (!permitted) denied = true else enable() },
         onOpenSettings = {
             ctx.startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, ctx.packageName).newTask())
         },
         error = current.error)
+}
+
+/** The signed-in HA user's display name; empty if it doesn't arrive within 3 s. */
+private suspend fun currentUserName(store: HAStore?): String {
+    val c = store?.connection ?: return ""
+    return runCatching {
+        c.command(kotlinx.serialization.json.buildJsonObject { put("type", kotlinx.serialization.json.JsonPrimitive("auth/current_user")) }, 3_000)["name"].string
+    }.getOrNull().orEmpty().ifEmpty { store.user.value.name }
 }
 
 private fun Intent.newTask() = apply { addFlags(Intent.FLAG_ACTIVITY_NEW_TASK) }

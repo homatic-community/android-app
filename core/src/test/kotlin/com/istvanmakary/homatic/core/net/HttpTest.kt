@@ -117,6 +117,23 @@ class HttpTest {
         assertNotNull(ClientCertificate.explain(java.io.IOException("connection reset")))
         Unit
     }
+
+    @Test fun cleartextOnlyToLocalAddresses() {
+        listOf("localhost", "foo.local", "10.1.2.3", "172.16.0.1", "172.31.255.1", "192.168.1.5", "169.254.3.4", "127.0.0.1", "[::1]", "[fe80::1]", "[fd12:3456::1]")
+            .forEach { assertTrue(com.istvanmakary.homatic.core.LocalCleartextOnly.isLocalHost(it.trim('[', ']')), it) }
+        listOf("example.com", "8.8.8.8", "172.32.0.1", "172.15.0.1", "192.169.1.1", "11.0.0.1", "localhost.evil.com", "evil.local.example.com", "[2001:db8::1]")
+            .forEach { assertFalse(com.istvanmakary.homatic.core.LocalCleartextOnly.isLocalHost(it.trim('[', ']')), it) }
+    }
+
+    @Test fun plainClientRefusesPublicCleartext() {
+        assertThrows<java.io.IOException> { Http.plain.newCall(Request.Builder().url("http://example.com/x").build()).execute() }
+        assertThrows<java.io.IOException> { Http.plain.newCall(Request.Builder().url("http://8.8.8.8/x").build()).execute() }
+    }
+
+    @Test fun plainClientRefusesRedirectToPublicCleartext() {
+        a.enqueue(redirect(302, "http://example.com/x"))
+        assertThrows<java.io.IOException> { Http.plain.newCall(Request.Builder().url(a.url("/")).build()).execute() }
+    }
 }
 
 /** `HAQuickClient`'s read cap: a hostile or broken server can't make a widget / notification load an unbounded body. */

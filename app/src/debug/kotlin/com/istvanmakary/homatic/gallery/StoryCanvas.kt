@@ -144,7 +144,9 @@ private fun Page(id: String) {
     val server = nav(OnboardingStep.Server)
     when (id) {
         "onboarding-udvozles" -> OnboardingWelcome(pages = 6) {}
-        "onboarding-szerver-ures", "onboarding-szerver-kliens-tanusitvany" -> OnboardingServerStep(server, null, none)
+        "onboarding-szerver-ures" -> OnboardingServerStep(server, null, none)
+        "onboarding-szerver-kliens-tanusitvany" -> OnboardingServerStep(server, null, none,
+            certificate = CertificateState(ClientCertificates.Info("homatic-iphone", Instant.ofEpochSecond(1_830_297_600))))
         "onboarding-szerver-hibaval" -> OnboardingServerStep(server, null, none, error = tr("The local address doesn't answer as Home Assistant"))
         "onboarding-szerver-vpn" -> OnboardingServerStep(server, null, none, vpn = true, local = "http://192.168.1.10:8123")
         "onboarding-szerver-vpn-local-cimmel" -> OnboardingServerStep(server, null, none, vpn = true, local = "http://homeassistant.local:8123")

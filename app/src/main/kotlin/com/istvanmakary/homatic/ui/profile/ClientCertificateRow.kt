@@ -31,6 +31,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.istvanmakary.homatic.HomaticApp
 import com.istvanmakary.homatic.core.Clock
+import com.istvanmakary.homatic.core.Telemetry
 import com.istvanmakary.homatic.core.profile.CertificateExpiry
 import com.istvanmakary.homatic.core.tr
 import com.istvanmakary.homatic.platform.ClientCertificates
@@ -71,20 +72,23 @@ class CertificateState(
         try {
             info = withContext(Dispatchers.IO) { certs.install(data, password) }
             error = null
+            Telemetry.signal("Settings.clientCertificate", mapOf("action" to "imported"))
             onChange()
         } catch (e: Exception) {
             error = e.message ?: e.toString()
+            Telemetry.signal("Settings.clientCertificate", mapOf("action" to "failed", "kind" to Telemetry.kind(e)))
         }
     }
 
     fun remove() {
         certificates?.remove()
         info = null
+        Telemetry.signal("Settings.clientCertificate", mapOf("action" to "removed"))
         onChange()
     }
 
     fun picked(info: ClientCertificates.Info?) {
-        if (info != null) { this.info = info; error = null; onChange() }
+        if (info != null) { this.info = info; error = null; Telemetry.signal("Settings.clientCertificate", mapOf("action" to "imported")); onChange() }
     }
 }
 

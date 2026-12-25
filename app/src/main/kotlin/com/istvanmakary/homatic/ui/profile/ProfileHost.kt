@@ -35,6 +35,7 @@ import com.istvanmakary.homatic.core.onboarding.Onboarding
 import com.istvanmakary.homatic.core.profile.AppLanguage
 import com.istvanmakary.homatic.core.profile.ConnectionText
 import com.istvanmakary.homatic.core.tr
+import com.istvanmakary.homatic.core.Telemetry
 import com.istvanmakary.homatic.location.LocationTracker
 import com.istvanmakary.homatic.push.PushManager
 import com.istvanmakary.homatic.ui.LocalStore
@@ -90,32 +91,7 @@ fun ProfileHost(others: List<DashboardInfo>, onOpen: (DashboardInfo) -> Unit, on
             ProfileSummary(notifications.isOn, location.enabled, settings.appearance.title(), language.title, versionName(context)),
             onOpen, { page = it.name }, onSignOut,
         )
-        ProfilePageId.Server -> {
-            val credentials by store.connection.credentialsFlow.collectAsState()
-            val status by store.connection.status.collectAsState()
-            val route by store.connection.route.collectAsState()
-            val log by store.connection.log.collectAsState()
-            val entities by store.entityIDs.collectAsState()
-            val base by store.connection.baseURL.collectAsState()
-            val certificate = rememberCertificateState(base?.host, base?.port ?: 443) { store.connection.restart() }
-            val wifiPermission = remember { arrayOfNulls<CompletableDeferred<Boolean>>(1) }
-            val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok -> wifiPermission[0]?.complete(ok) }
-            ServerSettingsPage(
-                credentials, ConnectionText.full(status, route), entities.size, log, certificate, back,
-                onSave = { store.connection.update(it) },
-                onAddWifi = {
-                    if (ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
-                        val d = CompletableDeferred<Boolean>().also { wifiPermission[0] = it }
-                        launcher.launch(Manifest.permission.ACCESS_FINE_LOCATION)
-                        if (!d.await()) return@ServerSettingsPage Result.failure(Exception(
-                            tr("Location access is needed for the Wi-Fi name. Allow it in the system settings.")))
-                    }
-                    val ssid = withContext(Dispatchers.IO) { store.connection.currentSSID?.invoke() }
-                    if (ssid != null) Result.success(ssid)
-                    else Result.failure(Exception(tr("Couldn't read the Wi-Fi name. Are you on Wi-Fi?")))
-                },
-            )
-        }
+        ProfilePageId.Server -> ServerSettingsHost(back)
         ProfilePageId.HASettings -> {
             // Admins only: the row isn't shown to others, and a stale saved page falls back to the list.
             val user by store.user.collectAsState()
@@ -129,18 +105,54 @@ fun ProfileHost(others: List<DashboardInfo>, onOpen: (DashboardInfo) -> Unit, on
         ProfilePageId.Notifications -> NotificationsPage(notifications, rememberNotificationActions(), back)
         ProfilePageId.Location -> LocationPage(location, rememberLocationActions(), back)
         ProfilePageId.Exposure -> ExposureScreen(back)
-        ProfilePageId.Appearance -> AppearancePage(settings.appearance, prefs.textSize, settings::chooseAppearance, prefs::chooseTextSize, back)
-        ProfilePageId.Language -> LanguagePage(language, Build.VERSION.SDK_INT >= 33, { setLanguage(context, it) },
+        ProfilePageId.Appearance -> AppearancePage(settings.appearance, prefs.textSize, { Telemetry.signal("Settings.appearance", mapOf("value" to it.name)); settings.chooseAppearance(it) },
+            { Telemetry.signal("Settings.textSize", mapOf("value" to it.raw.ifEmpty { "system" })); prefs.chooseTextSize(it) }, back)
+        ProfilePageId.Language -> LanguagePage(language, Build.VERSION.SDK_INT >= 33, { Telemetry.signal("Settings.language", mapOf("value" to it.tag)); setLanguage(context, it) },
             { context.startActivity(Intent(Settings.ACTION_LOCALE_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }, back)
         ProfilePageId.TabBar -> {
             val dashboards by store.dashboards.collectAsState()
             var reports by remember { mutableStateOf<Map<String, DashboardCompatibility.Report>?>(null) }
             val epoch by store.epoch.collectAsState()
             LaunchedEffect(epoch) { reports = com.istvanmakary.homatic.ui.plugins.loadCompatibilityReports(store, context) }
-            DashboardOrderPage(dashboards, settings.dashboardOrder, reports, { settings.dashboardOrder = it }, back)
+            DashboardOrderPage(dashboards, settings.dashboardOrder, reports, { Telemetry.signal("Settings.dashboardOrder", mapOf("action" to if (it.isEmpty()) "reset" else "move")); settings.dashboardOrder = it }, back)
         }
         ProfilePageId.CommunityExtensions -> com.istvanmakary.homatic.ui.plugins.CommunityExtensionsPage(back)
     }
+}
+
+/** Profile → Server; also opened from the failed-connect loading screen (iOS `ServerSettingsView` in a sheet). */
+@Composable
+fun ServerSettingsHost(back: () -> Unit) {
+    val context = LocalContext.current
+    val store = LocalStore.current
+        val credentials by store.connection.credentialsFlow.collectAsState()
+        val status by store.connection.status.collectAsState()
+        val route by store.connection.route.collectAsState()
+        val log by store.connection.log.collectAsState()
+        val entities by store.entityIDs.collectAsState()
+        val base by store.connection.baseURL.collectAsState()
+        val certificate = rememberCertificateState(base?.host, base?.port ?: 443) { store.connection.restart() }
+        val wifiPermission = remember { arrayOfNulls<CompletableDeferred<Boolean>>(1) }
+        val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok -> wifiPermission[0]?.complete(ok) }
+        ServerSettingsPage(
+            credentials, ConnectionText.full(status, route), entities.size, log, certificate, back,
+            onSave = {
+                    Telemetry.signal("Settings.server", mapOf("local" to (it.localURL != null).toString(), "remote" to (it.remoteURL != null).toString(),
+                        "homeWiFi" to Telemetry.bucket(it.homeSSIDs.size), "vpn" to it.viaVPN.toString()))
+                    store.connection.update(it)
+                },
+            onAddWifi = {
+                if (ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
+                    val d = CompletableDeferred<Boolean>().also { wifiPermission[0] = it }
+                    launcher.launch(Manifest.permission.ACCESS_FINE_LOCATION)
+                    if (!d.await()) return@ServerSettingsPage Result.failure(Exception(
+                        tr("Location access is needed for the Wi-Fi name. Allow it in the system settings.")))
+                }
+                val ssid = withContext(Dispatchers.IO) { store.connection.currentSSID?.invoke() }
+                if (ssid != null) { Telemetry.signal("Settings.addCurrentWiFi"); Result.success(ssid) }
+                else Result.failure(Exception(tr("Couldn't read the Wi-Fi name. Are you on Wi-Fi?")))
+            },
+        )
 }
 
 /** Bumps every time the app comes back to the foreground / screen (permission changes in system settings). */

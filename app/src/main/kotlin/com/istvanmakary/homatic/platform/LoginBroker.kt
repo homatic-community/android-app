@@ -45,7 +45,8 @@ object LoginBroker {
             if (context !is Activity) i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             context.startActivity(i)
         } else {
-            CustomTabsIntent.Builder().setShowTitle(true).build().launchUrl(context, url)
+            // Ephemeral (iOS prefersEphemeralWebBrowserSession): no cookies or history kept, where the browser supports it.
+            CustomTabsIntent.Builder().setShowTitle(true).setEphemeralBrowsingEnabled(true).build().launchUrl(context, url)
         }
         val callback = d.await()
         return pending.complete(callback)
@@ -56,6 +57,9 @@ object LoginBroker {
         if (uri.scheme != "homatic" || uri.host != "auth") return
         synchronized(this) { waiting?.complete(uri.toString()); waiting = null }
     }
+
+    /** The login page failed to load (in-app login): the waiting login ends with this error, shown on the sign-in screen. */
+    fun fail(error: Throwable) = synchronized(this) { waiting?.completeExceptionally(error); waiting = null }
 
     /** The user came back without finishing (Custom Tab closed): the login fails as cancelled. */
     fun cancel() = synchronized(this) { waiting?.cancel(); waiting = null }

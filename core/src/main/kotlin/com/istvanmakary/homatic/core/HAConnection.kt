@@ -149,6 +149,7 @@ class HAConnection(
         store?.save(c)
         if (c.auth != credentials.auth) auth = HAAuth(c.auth)
         _credentials.value = c
+        if (_needsLogin.value) return@launch // iOS restart() guard: nothing to reconnect until the user signs in again
         stopped = false
         localFailedAt = null
         reconnectNow()
@@ -256,7 +257,7 @@ class HAConnection(
             try {
                 a.accessToken(url).also { note("token ready in ${monoMillis() - started} ms") }
             } catch (e: Throwable) {
-                if (e !is CancellationException) note("token failed after ${monoMillis() - started} ms: ${e.message}")
+                if (e !is CancellationException) note("token failed after ${monoMillis() - started} ms: ${Telemetry.describe(e, url.host)}")
                 throw e
             }
         }
@@ -420,7 +421,7 @@ class HAConnection(
         failAll(error)
         _busy.value = null
         if (stopped) return
-        note("dropped (${wasRoute ?: "?"}): ${error.message ?: error::class.simpleName}")
+        note("dropped (${wasRoute ?: "?"}): ${Telemetry.describe(error, _baseURL.value?.host)}")
         val phase = appPhase()
         val kind = Telemetry.kind(error)
         Telemetry.once("Connection.dropped", "dropped.$kind.$phase", mapOf("route" to (wasRoute?.name ?: "-"), "kind" to kind, "phase" to phase))
@@ -557,7 +558,7 @@ class HAConnection(
     suspend fun callService(domain: String, service: String, entityID: String? = null, data: Map<String, JSON> = emptyMap()) {
         try { command(serviceMessage(domain, service, entityID, data)) }
         catch (e: CancellationException) { throw e }
-        catch (e: Throwable) { AppLog.actions.error("$domain.$service on ${entityID ?: "-"} failed: ${e.message}") }
+        catch (e: Throwable) { AppLog.actions.error("$domain.$service on ${entityID ?: "-"} failed: ${Telemetry.describe(e)}") }
     }
 
     /**

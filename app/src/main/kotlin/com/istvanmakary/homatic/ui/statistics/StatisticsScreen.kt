@@ -79,7 +79,7 @@ import kotlin.math.abs
 @Composable
 fun StatisticsDialog(title: String?, entities: List<EntityRef>, range: StatsRange = StatsRange.DAY, onDismiss: () -> Unit) {
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-        StatisticsScreen(title, entities, range, Modifier.fillMaxSize(), onClose = onDismiss)
+        com.istvanmakary.homatic.ui.common.ToastAbove(Modifier.fillMaxSize()) { StatisticsScreen(title, entities, range, Modifier.fillMaxSize(), onClose = onDismiss) }
     }
 }
 

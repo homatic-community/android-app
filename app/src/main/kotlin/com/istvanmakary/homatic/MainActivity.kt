@@ -109,7 +109,9 @@ class MainActivity : ComponentActivity() {
 
     private fun readDeepLink(intent: android.content.Intent?) {
         if (intent?.action != android.content.Intent.ACTION_VIEW) return
-        intent.dataString?.let(DeepLink::entityID)?.let { deepLinkEntity = it }
+        val entity = intent.dataString?.let(DeepLink::entityID)
+        com.istvanmakary.homatic.core.Telemetry.signal("App.deepLink", mapOf("entity" to (entity != null).toString()))
+        entity?.let { deepLinkEntity = it }
     }
 
     override fun onResume() {

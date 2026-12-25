@@ -6,6 +6,11 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.activity.compose.BackHandler
+import androidx.compose.material3.IconButton
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import com.istvanmakary.homatic.core.Telemetry
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
@@ -67,6 +72,17 @@ fun RootScreen(store: HAStore, settings: AppSettings, onSignOut: () -> Unit, onO
     val ordered = DashboardOrder.apply(dashboards, settings.dashboardOrder)
     val tabs = DashboardOrder.tabs(ordered)
     val others = ordered.filter { d -> tabs.none { it.id == d.id } }
+    var showServerSettings by remember { mutableStateOf(false) }
+    // Once per launch: the home's shape as buckets (iOS App.home).
+    val epoch by store.epoch.collectAsState()
+    LaunchedEffect(epoch) {
+        if (epoch <= 0) return@LaunchedEffect
+        Telemetry.once("App.home", "app.home", mapOf("entities" to Telemetry.bucket(store.entityIDs.value.size),
+            "dashboards" to Telemetry.bucket(store.dashboards.value.size), "music" to store.music.value.available.toString(),
+            "route" to (store.connection.route.value?.name ?: "-")))
+    }
+    // A dashboard pushed from Profile: system back returns to the list (iOS NavigationStack).
+    BackHandler(enabled = tab == PROFILE && pushed != null) { pushed = null }
     fun open(d: DashboardInfo) {
         settings.lastDashboard = d.id
         if (tabs.any { it.id == d.id }) { tab = d.id; pushed = null } else { tab = PROFILE; pushed = d }
@@ -80,9 +96,16 @@ fun RootScreen(store: HAStore, settings: AppSettings, onSignOut: () -> Unit, onO
         AppBackground(Modifier.fillMaxSize()) {
             when {
                 needsLogin -> ReloginScreen(store.credentials, onSignedInAgain, onSignOut)
+                dashboards.isEmpty() && showServerSettings -> {
+                    BackHandler { showServerSettings = false }
+                    com.istvanmakary.homatic.ui.profile.ServerSettingsHost { showServerSettings = false }
+                }
                 dashboards.isEmpty() -> Column(Modifier.fillMaxSize().padding(horizontal = 32.dp), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
                     LoadingView(statusText(status))
-                    if (connectFailed) TextButton(onSignOut, Modifier.padding(top = 16.dp)) { Text(tr("Sign out"), color = Color(0xFFFF453A)) }
+                    if (connectFailed) {
+                        OutlinedButton({ showServerSettings = true }, Modifier.padding(top = 16.dp)) { Text(tr("Server settings")) }
+                        TextButton(onSignOut, Modifier.padding(top = 4.dp)) { Text(tr("Sign out"), color = Color(0xFFFF453A)) }
+                    }
                 }
                 else -> Scaffold(
                     containerColor = Color.Transparent,
@@ -92,12 +115,18 @@ fun RootScreen(store: HAStore, settings: AppSettings, onSignOut: () -> Unit, onO
                         val d = if (tab == PROFILE) pushed else tabs.firstOrNull { it.id == tab }
                         when {
                             d?.kind == DashboardInfo.Kind.music -> MusicScreenContent()
-                            d != null -> DashboardScreen(d, ::open, isRoot = tab != PROFILE, onOpenUrl = onOpenUrl)
+                            d != null -> {
+                                DashboardScreen(d, ::open, isRoot = tab != PROFILE, onOpenUrl = onOpenUrl)
+                                // Pushed from Profile: a back arrow in the title bar (the title bar itself is the dashboard's).
+                                if (tab == PROFILE) IconButton({ pushed = null }, Modifier.align(Alignment.TopStart)) {
+                                    MdiIcon("mdi:arrow-left", LocalPalette.current.primary, 24.dp, Modifier.semantics { contentDescription = tr("Back") })
+                                }
+                            }
                             else -> ProfileContent(others, ::open, onSignOut, settings)
                         }
                         ConnectionIndicator(Modifier.align(Alignment.TopCenter).padding(top = 8.dp))
                         FeedbackOffer({ store.connection.haVersion }, Modifier.align(Alignment.TopCenter))
-                        ErrorToast(Modifier.align(Alignment.BottomCenter).padding(bottom = 12.dp))
+                        if (!com.istvanmakary.homatic.ui.common.ToastHosts.sheetOpen) ErrorToast(Modifier.align(Alignment.BottomCenter).padding(bottom = 12.dp))
                     }
                 }
             }
@@ -155,7 +184,7 @@ private fun ReloginScreen(credentials: com.istvanmakary.homatic.core.Credentials
                     try {
                         com.istvanmakary.homatic.platform.LoginBroker.signIn(ctx, credentials)?.let(onSignedIn)
                     } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) {
-                        error = e.message ?: e.toString()
+                        error = com.istvanmakary.homatic.core.ClientCertificate.explain(e) ?: e.message ?: e.toString()
                     } finally { signingIn = false }
                 }
             },

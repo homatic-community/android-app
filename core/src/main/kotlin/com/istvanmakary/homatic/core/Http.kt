@@ -22,9 +22,12 @@ object Http {
     @Volatile private var keyManager: X509KeyManager? = null
     @Volatile private var haClient: OkHttpClient? = null
 
-    val plain: OkHttpClient by lazy {
+    private val base: OkHttpClient by lazy {
         OkHttpClient.Builder().connectTimeout(10, TimeUnit.SECONDS).readTimeout(20, TimeUnit.SECONDS).build()
     }
+
+    /** Everything that isn't the HA server: plain http only toward local addresses (iOS ATS NSAllowsLocalNetworking). */
+    val plain: OkHttpClient by lazy { base.newBuilder().addNetworkInterceptor(LocalCleartextOnly).build() } // network interceptor: also sees every redirect hop
 
     val ha: OkHttpClient
         get() = haClient ?: synchronized(this) { haClient ?: build(keyManager).also { haClient = it } }
@@ -36,7 +39,7 @@ object Http {
     }
 
     private fun build(km: X509KeyManager?): OkHttpClient {
-        val b = plain.newBuilder()
+        val b = base.newBuilder()
             .followRedirects(false).followSslRedirects(false)
             .addInterceptor(SameOriginRedirects)
             .pingInterval(0, TimeUnit.SECONDS)
@@ -52,6 +55,38 @@ object Http {
 
     fun sameOrigin(a: HttpUrl, b: HttpUrl): Boolean =
         a.scheme.equals(b.scheme, true) && a.host.equals(b.host, true) && a.port == b.port
+}
+
+/**
+ * Refuses cleartext http unless the host is a private / link-local / loopback IP, `*.local` or `localhost`. The HA client
+ * is exempt (the user's own server may be any LAN name); every other client must not send anything unencrypted
+ * to the internet. Throws before a connection is opened.
+ */
+object LocalCleartextOnly : Interceptor {
+    override fun intercept(chain: Interceptor.Chain): Response {
+        val url = chain.request().url
+        if (!url.isHttps && !isLocalHost(url.host)) throw java.io.IOException("Cleartext http is only allowed to local addresses")
+        return chain.proceed(chain.request())
+    }
+
+    fun isLocalHost(host: String): Boolean {
+        val h = host.trim('[', ']').trimEnd('.').lowercase()
+        if (h == "localhost" || h.endsWith(".localhost") || h.endsWith(".local")) return true
+        val v4 = h.split('.')
+        if (v4.size == 4 && v4.all { p -> p.isNotEmpty() && p.length <= 3 && p.all { it.isDigit() } }) {
+            val o = v4.map { it.toInt() }
+            if (o.any { it > 255 }) return false
+            return o[0] == 10 || o[0] == 127 || (o[0] == 172 && o[1] in 16..31) || (o[0] == 192 && o[1] == 168) || (o[0] == 169 && o[1] == 254)
+        }
+        if (':' in h && h.all { it.isLetterOrDigit() || it == ':' || it == '.' || it == '%' }) {
+            val bytes = runCatching { java.net.InetAddress.getByName(h.substringBefore('%')).address }.getOrNull() ?: return false
+            if (bytes.size == 4) return isLocalHost(bytes.joinToString(".") { (it.toInt() and 0xff).toString() })
+            val b0 = bytes[0].toInt() and 0xff; val b1 = bytes[1].toInt() and 0xff
+            val loop = bytes.take(15).all { it.toInt() == 0 } && bytes[15].toInt() == 1
+            return loop || (b0 == 0xfe && (b1 and 0xc0) == 0x80) || (b0 and 0xfe) == 0xfc
+        }
+        return false
+    }
 }
 
 /** Follows up to 5 redirects, only to the same scheme + host + port; a cross-origin redirect is returned as is. */

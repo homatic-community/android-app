@@ -66,6 +66,26 @@ object Telemetry {
         if (sentOnce.add(key)) signal(name, params, value)
     }
 
+    /** 0, 1-9, 10-99, 100-499, 500-999, 1000+: counts that don't fingerprint a home (iOS `Telemetry.bucket`). */
+    fun bucket(n: Int): String = when {
+        n <= 0 -> "0"
+        n < 10 -> "1-9"
+        n < 100 -> "10-99"
+        n < 500 -> "100-499"
+        n < 1000 -> "500-999"
+        else -> "1000+"
+    }
+
+    /**
+     * For log lines: the error kind plus the host only. Exception messages from the network stack carry `ip:port` or
+     * URLs (iOS logs localizedDescription, which has none), so they never reach the log; HA's own errors (no URLs) do.
+     */
+    fun describe(t: Throwable, host: String? = null): String = when (t) {
+        is HAError -> t.message ?: t.kind
+        is HAAuth.Failure -> kind(t)
+        else -> kind(t) + (host?.let { " ($it)" } ?: "")
+    }
+
     /** Short error kind for signals: never the message (it can carry hosts). */
     fun kind(t: Throwable): String = when (t) {
         is HAError -> t.kind

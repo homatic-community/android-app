@@ -104,7 +104,10 @@ object HAQuickClient {
         return try {
             send(path, method, body, base, route, a, maxBytes)
         } catch (e: Failure.Http) {
-            if (e.code != 401) throw e
+            if (e.code != 401) {
+                routeLock.withLock { lastRoute = null } // any non-401 failure: pick the route again next time
+                throw e
+            }
             val remote = c.remoteURL
             if (route == HARoute.local && remote != null) {
                 // Another HA on the "local" address (someone else's network): ours is the remote one.
