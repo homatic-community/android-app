@@ -11,6 +11,8 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
+import com.istvanmakary.homatic.ui.common.SheetMotion
+import com.istvanmakary.homatic.ui.common.sheetStretch
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
@@ -31,7 +33,8 @@ import com.istvanmakary.homatic.ui.theme.Typo
 fun PopupSheet(hash: String, onDismiss: () -> Unit) {
     val palette = LocalPalette.current
     val popup = LocalDashboard.current.popups[hash]
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = false),
+    val sheet = rememberModalBottomSheetState(skipPartiallyExpanded = false)
+    SheetMotion { ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheet, modifier = Modifier.sheetStretch(sheet),
         containerColor = com.istvanmakary.homatic.ui.common.translucentSheetColor()) {
         com.istvanmakary.homatic.ui.common.BlurBehindSheet()
         com.istvanmakary.homatic.ui.common.ToastAbove { Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).navigationBarsPadding().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -45,5 +48,5 @@ fun PopupSheet(hash: String, onDismiss: () -> Unit) {
             }
             popup?.get("cards").array.orEmpty().forEach { CardView(it) }
         } }
-    }
+    } }
 }

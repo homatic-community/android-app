@@ -58,6 +58,8 @@ import com.istvanmakary.homatic.ui.camera.CameraFeed
 import com.istvanmakary.homatic.ui.cards.TileIcon
 import com.istvanmakary.homatic.ui.charts.ClimateHistoryChart
 import com.istvanmakary.homatic.ui.charts.HistoryChart
+import com.istvanmakary.homatic.ui.common.SheetMotion
+import com.istvanmakary.homatic.ui.common.sheetStretch
 import com.istvanmakary.homatic.ui.entityState
 import com.istvanmakary.homatic.ui.icons.MdiIcon
 import com.istvanmakary.homatic.ui.statistics.StatisticsDialog
@@ -65,7 +67,8 @@ import com.istvanmakary.homatic.ui.theme.LocalPalette
 import com.istvanmakary.homatic.ui.theme.color
 
 /**
- * The more-info sheet (iOS `MoreInfoSheet` in a sheet): half height, drag up for full. A camera in landscape is just
+ * The more-info sheet (iOS `MoreInfoSheet` in a sheet): half height, drag up for full; opens on a spring and stretches
+ * when pulled past full height. A camera in landscape is just
  * the picture, edge to edge, in a full-screen dialog. Wire with
  * `MoreInfoPresenter = { id, icon, dismiss -> MoreInfoSheet(id, icon, dismiss) }`.
  */
@@ -79,12 +82,15 @@ fun MoreInfoSheet(entityID: String, icon: String?, onDismiss: () -> Unit) {
             com.istvanmakary.homatic.ui.common.ToastAbove(Modifier.fillMaxSize()) { MoreInfoContent(entityID, icon, Modifier.fillMaxSize()) }
         }
     } else {
-        ModalBottomSheet(
-            onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = false),
-            containerColor = com.istvanmakary.homatic.ui.common.translucentSheetColor(),
-        ) {
-            com.istvanmakary.homatic.ui.common.BlurBehindSheet()
-            com.istvanmakary.homatic.ui.common.ToastAbove(Modifier.fillMaxHeight()) { MoreInfoContent(entityID, icon, Modifier.fillMaxHeight(), pageBackground = false) }
+        val sheet = rememberModalBottomSheetState(skipPartiallyExpanded = false)
+        SheetMotion {
+            ModalBottomSheet(
+                onDismissRequest = onDismiss, sheetState = sheet, modifier = Modifier.sheetStretch(sheet),
+                containerColor = com.istvanmakary.homatic.ui.common.translucentSheetColor(),
+            ) {
+                com.istvanmakary.homatic.ui.common.BlurBehindSheet()
+                com.istvanmakary.homatic.ui.common.ToastAbove(Modifier.fillMaxHeight()) { MoreInfoContent(entityID, icon, Modifier.fillMaxHeight(), pageBackground = false) }
+            }
         }
     }
 }
