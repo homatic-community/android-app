@@ -108,7 +108,7 @@ fun TileCard(config: JSON) {
         // On / off things toggle on tap (hold = details); locks, covers, gates keep more-info so a stray tap opens nothing.
         val tapToggles = e != null && e.domain in listOf("light", "switch", "input_boolean", "fan")
         ActionArea(config, id, Modifier.fillMaxWidth().glass(LocalPalette.current, tint = tint), if (tapToggles) "toggle" else "more-info") {
-            Box(Modifier.padding(10.dp), contentAlignment = Alignment.Center) { TileHeader(config, e, id, stateColor?.color, vertical, null, source) }
+            Box(Modifier.padding(10.dp), contentAlignment = Alignment.Center) { TileHeader(config, e, id, stateColor?.color, vertical, null, source) } // centred in a square cell
         }
         return
     }

@@ -8,6 +8,7 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
+import androidx.compose.ui.layout.layout
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.Composable
@@ -57,8 +58,13 @@ fun ActionArea(
     val icon = config["icon"].string
     val double = config["double_tap_action"]
     CompositionLocalProvider(LocalActionPending provides (source in slow)) {
+        // A fixed height (grid row, square cell) reaches the content so it can fill and centre in it; a loose minimum or any
+        // width minimum never does, so nothing else stretches.
         Box(
-            modifier.combinedClickable(
+            modifier.layout { m, c ->
+                val p = m.measure(c.copy(minWidth = 0, minHeight = if (c.minHeight == c.maxHeight) c.minHeight else 0))
+                layout(maxOf(p.width, c.minWidth), maxOf(p.height, c.minHeight)) { p.place(0, 0) }
+            }.combinedClickable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null,
                 onClick = { runAction(config["tap_action"], defaultTap, entityID, icon, source, store, ctx) },
@@ -70,7 +76,7 @@ fun ActionArea(
                     { runAction(double, "none", entityID, icon, source, store, ctx) }
                 } else null,
             ),
-            propagateMinConstraints = false,
+            propagateMinConstraints = true,
         ) { content() }
     }
 }
