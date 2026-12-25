@@ -1,5 +1,6 @@
 package com.istvanmakary.homatic.ui.images
 
+import androidx.compose.runtime.collectAsState
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
@@ -116,6 +117,10 @@ fun HAImage(
 ) {
     val context = LocalContext.current
     val store = LocalStore.current
+    // Server-relative pictures (`/api/image/serve/…` person pictures, `/local/…`) are resolved against the current route
+    // here, so every caller can pass HA's attribute as it is (they silently failed to load before).
+    val baseURL by store.connection.baseURL.collectAsState()
+    val url = remember(url, baseURL) { url?.let { if (it.startsWith("/")) store.connection.absolute(it) else it } }
     BoxWithConstraints(modifier) {
         val density = LocalDensity.current
         val maxPx = with(density) { maxOf(if (constraints.hasBoundedWidth) maxWidth.roundToPx() else 0, if (constraints.hasBoundedHeight) maxHeight.roundToPx() else 0) }
