@@ -5,6 +5,8 @@ Music Assistant, community plugins, widgets / tiles / controls / shortcuts, loca
 security > load/render speed > local↔remote switch speed > native feel.
 
 ## Parity rule
+- **iOS is the reference.** Features are built in `ios-app` first and ported here; when behaviour differs, Android
+  changes to match iOS.
 - **Features and behaviour: identical to iOS.** Same features, logic, edge cases and data handling (sign-out, plugins,
   routing, widgets…). The shared parity vectors (`ios-app/fixtures/parity`) and story ids keep them in step.
 - **UI: native to the platform.** Android uses Material / Android components and idioms (switches, progress
