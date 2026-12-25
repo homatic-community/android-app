@@ -95,7 +95,7 @@ class HomaticControlsService : ControlsProviderService() {
             action is BooleanAction -> if (action.newState) EntityService.turnOn(domain) else EntityService.turnOff(domain)
             else -> null
         }
-        if (call == null || (domain in WidgetDomains.guarded && Build.VERSION.SDK_INT < 31)) { consumer.accept(ControlAction.RESPONSE_FAIL); return }
+        if (call == null || (domain in WidgetDomains.guarded && Build.VERSION.SDK_INT < GUARDED_MIN_SDK)) { consumer.accept(ControlAction.RESPONSE_FAIL); return }
         scope.launch {
             try {
                 HAQuickClient.callService(call, controlId)
@@ -122,9 +122,12 @@ class HomaticControlsService : ControlsProviderService() {
         /** Asks the open controls panel for fresh states (no-op when it isn't open). */
         fun refresh() { if (Build.VERSION.SDK_INT >= 30) live?.refreshSubscribed() }
 
+        private const val GUARDED_MIN_SDK = 33
+
         private fun supportedDomains(): Set<String> {
             val d = setOf("light", "switch", "input_boolean", "fan", "climate", "scene", "script", "button", "input_button")
-            return if (Build.VERSION.SDK_INT >= 31) d + WidgetDomains.guarded else d
+            // Locks / covers / gates only where the panel can demand device auth (setAuthRequired, API 33): never openable unauthenticated.
+            return if (Build.VERSION.SDK_INT >= GUARDED_MIN_SDK) d + WidgetDomains.guarded else d
         }
 
         private fun deviceType(item: WidgetItem): Int = when (item.domain) {
@@ -170,7 +173,7 @@ class HomaticControlsService : ControlsProviderService() {
                 },
             )
             b.setStatusText(item.valueText)
-            if (Build.VERSION.SDK_INT >= 33 && item.isGuarded) b.setAuthRequired(true)
+            if (Build.VERSION.SDK_INT >= GUARDED_MIN_SDK && item.isGuarded) b.setAuthRequired(true)
             if (usable) {
                 b.setControlTemplate(
                     if (item.isAction) StatelessTemplate(item.id)
