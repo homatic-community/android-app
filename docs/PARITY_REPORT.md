@@ -11,7 +11,7 @@ Still open:
   on purpose (security first); the gap is on iOS.
 - Entity-row toggle touch area 96×44 dp (iOS 96×48 behind a 44 pt row).
 - Platform limits: widget refresh 30 min, 4 Quick Settings tiles, no Siri "get state" equivalent.
-- The native-UI items at the end (partly done: ripples and button roles on cards, music and plugins).
+- Native UI: done 2026-12-25 (main 1319619) – Material 3 colour scheme, top app bars, list items, M3 sliders/switches/segmented buttons/chips/search bar, snackbar, navigation bar, Glance widgets on Material You. Brand kept on purpose: app background gradient, dashboard glass cards, onboarding step indicator / phone mockup, loading splash.
 
 ## Behaviour gaps
 
