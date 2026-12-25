@@ -29,6 +29,10 @@ class ActionTrampolineActivity : FragmentActivity() {
         val entityID = intent.getStringExtra(EXTRA_ENTITY)?.takeIf { ENTITY.matches(it) } ?: return finish()
         val kind = intent.getStringExtra(EXTRA_KIND) ?: KIND_TOGGLE
         lifecycleScope.launch {
+            // Only entities the user turned on for widgets / tiles / shortcuts (a stale widget can't act on one taken off).
+            if (!com.istvanmakary.homatic.widgets.Phone.of(this@ActionTrampolineActivity).isExposed(entityID)) {
+                fail(tr("%@ isn't turned on. You can turn it on in Homatic: Profile → Assistant, widgets & shortcuts.", entityID)); return@launch
+            }
             val state = runCatching { HAQuickClient.state(entityID) }.getOrNull()
             if (state == null) { fail(tr("%@ isn't available in Home Assistant.", entityID)); return@launch }
             val call = when (kind) {
@@ -36,8 +40,8 @@ class ActionTrampolineActivity : FragmentActivity() {
                 KIND_OFF -> EntityService.turnOff(state.domain)
                 else -> EntityService.toggle(state.domain, state.state)
             } ?: run { fail(tr("%@ can't do that.", state.name)); return@launch }
-            if (EntityService.isSensitive(call, state.state)) authenticate(state.name) { run(call, entityID, state.name) }
-            else run(call, entityID, state.name)
+            if (EntityService.isSensitive(call, state.state)) authenticate(state.name) { run(call, entityID, state.name, state.state) }
+            else run(call, entityID, state.name, state.state)
         }
     }
 
@@ -56,10 +60,18 @@ class ActionTrampolineActivity : FragmentActivity() {
         )
     }
 
-    private fun run(call: EntityService.Call, entityID: String, name: String) {
+    private fun run(call: EntityService.Call, entityID: String, name: String, current: String) {
         lifecycleScope.launch {
             try {
                 HAQuickClient.callService(call, entityID)
+                // Widgets show the expected state at once instead of waiting for their next refresh.
+                val on = when (call.service) {
+                    "turn_on", "open_cover", "unlock", "open" -> true
+                    "turn_off", "close_cover", "lock" -> false
+                    else -> current !in setOf("on", "open", "opening", "unlocked")
+                }
+                com.istvanmakary.homatic.widgets.PhoneIntegrations.afterAction(this@ActionTrampolineActivity, entityID,
+                    com.istvanmakary.homatic.core.exposure.WidgetStateCache.optimisticState(call.domain, on))
                 Telemetry.signal("Shortcut.ran", mapOf("domain" to call.domain, "source" to (intent.getStringExtra(EXTRA_SOURCE) ?: "-")))
                 finish()
             } catch (e: Exception) {

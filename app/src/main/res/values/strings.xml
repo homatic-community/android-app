@@ -6,6 +6,7 @@
     <string name="x_is_x">%1$s is %2$s.</string>
     <string name="x_isn_t_available_in_home_assistant">%1$s isn\'t available in Home Assistant.</string>
     <string name="x_isn_t_turned_on_for_siri_you_can_turn_it_on_in_daf600">%1$s isn\'t turned on for Siri. You can turn it on in Homatic: Profile → Siri, Widgets &amp; Shortcuts.</string>
+    <string name="x_isn_t_turned_on_you_can_turn_it_on_in_homatic_ce0bdc">%1$s isn\'t turned on. You can turn it on in Homatic: Profile → Assistant, widgets &amp; shortcuts.</string>
     <string name="x_isn_t_turned_on_you_can_turn_it_on_in_homatic_4e4523">%1$s isn\'t turned on. You can turn it on in Homatic: Profile → Siri, Widgets &amp; Shortcuts.</string>
     <string name="x_x">%1$d / %2$d</string>
     <string name="x_entities_x_dashboards">%1$d entities · %2$d dashboards</string>
@@ -72,6 +73,7 @@
     <string name="artists_albums_tracks" formatted="false">Artists, albums, tracks</string>
     <string name="artists_albums_tracks_playlists_and_radio_in_the_429c00" formatted="false">Artists, albums, tracks, playlists and radio – in the library and from providers.</string>
     <string name="ask_zigbee2mqtt_for_the_zigbee_network_map_devic_90d009" formatted="false">Ask Zigbee2MQTT for the Zigbee network map (devices, links and signal quality).</string>
+    <string name="assistant_widgets_shortcuts" formatted="false">Assistant, widgets &amp; shortcuts</string>
     <string name="at_least_one_address_is_required" formatted="false">At least one address is required</string>
     <string name="attach_diagnostic_log" formatted="false">Attach diagnostic log</string>
     <string name="attributes" formatted="false">Attributes</string>
@@ -206,6 +208,8 @@
     <string name="filter" formatted="false">Filter</string>
     <string name="finish" formatted="false">Finish</string>
     <string name="follow_in_live_activity" formatted="false">Follow in Live Activity</string>
+    <string name="follow_in_notification" formatted="false">Follow in notification</string>
+    <string name="followed_devices" formatted="false">Followed devices</string>
     <string name="forgotten_albums" formatted="false">Forgotten albums</string>
     <string name="forgotten_artists" formatted="false">Forgotten artists</string>
     <string name="forgotten_tracks" formatted="false">Forgotten tracks</string>
@@ -295,6 +299,7 @@
     <string name="location_access_is_needed_for_the_wi_fi_name_all_502f2c" formatted="false">Location access is needed for the Wi-Fi name. Allow it in the system settings.</string>
     <string name="location_access_is_off_for_homatic" formatted="false">Location access is off for Homatic.</string>
     <string name="location_is_turned_off_for_homatic_in_ios_settin_15872d" formatted="false">Location is turned off for Homatic in iOS Settings.</string>
+    <string name="location_is_turned_off_for_homatic_in_the_system_414416" formatted="false">Location is turned off for Homatic in the system settings.</string>
     <string name="lock" formatted="false">Lock</string>
     <string name="lock_or_cover" formatted="false">Lock or cover</string>
     <string name="locked" formatted="false">Locked</string>
@@ -303,6 +308,7 @@
     <string name="logbook" formatted="false">Logbook</string>
     <string name="logbook_48_hours" formatted="false">Logbook (48 hours)</string>
     <string name="long_lived_access_token" formatted="false">Long-lived access token</string>
+    <string name="long_press_to_choose" formatted="false">Long-press to choose</string>
     <string name="low" formatted="false">Low</string>
     <string name="low_carbon_energy_consumed" formatted="false">Low-carbon energy consumed</string>
     <string name="manual" formatted="false">Manual</string>
@@ -365,6 +371,7 @@
     <string name="not_supported_x">Not supported: %1$s</string>
     <string name="not_turned_on" formatted="false">Not turned on</string>
     <string name="not_yet" formatted="false">Not yet</string>
+    <string name="nothing_is_turned_on_yet_turn_entities_on_in_hom_842c0f" formatted="false">Nothing is turned on yet. Turn entities on in Homatic: Profile → Assistant, widgets &amp; shortcuts.</string>
     <string name="nothing_playing" formatted="false">Nothing playing</string>
     <string name="nothing_to_do" formatted="false">Nothing to do</string>
     <string name="notifications" formatted="false">Notifications</string>
@@ -389,6 +396,7 @@
     <string name="only_if_your_server_or_its_reverse_proxy_asks_fo_88e9f1" formatted="false">Only if your server or its reverse proxy asks for one. Sent only to your Home Assistant, only when it asks; kept in the Keychain on this device.</string>
     <string name="only_if_your_server_or_its_reverse_proxy_asks_fo_d3bf49" formatted="false">Only if your server or its reverse proxy asks for one. Sent only to your Home Assistant, only when it asks; the key stays in the Android system credential store on this device.</string>
     <string name="only_speakers_that_support_grouping_are_shown_he_0bd107" formatted="false">Only speakers that support grouping are shown here.</string>
+    <string name="only_what_is_turned_on_here_can_be_used_by_the_a_a97050" formatted="false">Only what is turned on here can be used by the assistant, widgets, Quick Settings tiles, Device Controls and shortcuts. Stored only on this device; nothing changes in HA.</string>
     <string name="only_what_is_turned_on_here_can_be_used_with_sir_bd3700" formatted="false">Only what is turned on here can be used with Siri, Shortcuts, widgets and Control Center, e.g. “Turn on Living room light in Homatic”. Stored only on this device; nothing changes in HA.</string>
     <string name="open" formatted="false">Open</string>
     <string name="open_x">Open · %1$d%%</string>
@@ -518,6 +526,7 @@
     <string name="show_more" formatted="false">Show more</string>
     <string name="show_speakers" formatted="false">Show speakers</string>
     <string name="shows_x_card_s_on_this_dashboard">Shows %1$d card(s) on this dashboard</string>
+    <string name="shows_the_state_in_an_ongoing_notification_updat_fa13d3" formatted="false">Shows the state in an ongoing notification. Updates while Homatic is running.</string>
     <string name="shows_the_state_on_the_lock_screen_updates_while_9f3242" formatted="false">Shows the state on the lock screen. Updates while Homatic is open.</string>
     <string name="shrink_while_scrolling" formatted="false">Shrink while scrolling</string>
     <string name="shuffle" formatted="false">Shuffle</string>
@@ -616,6 +625,7 @@
     <string name="status" formatted="false">Status</string>
     <string name="step_x_of_x_x">Step %1$d of %2$d: %3$s</string>
     <string name="stop" formatted="false">Stop</string>
+    <string name="stop_following" formatted="false">Stop following</string>
     <string name="stop_live_activity" formatted="false">Stop Live Activity</string>
     <string name="straight_to_the_device" formatted="false">Straight to the device</string>
     <string name="summary" formatted="false">Summary</string>
@@ -623,6 +633,8 @@
     <string name="system" formatted="false">System</string>
     <string name="tab_bar" formatted="false">Tab bar</string>
     <string name="tab_bar_x_dashboards">Tab bar (%1$d dashboards)</string>
+    <string name="tap_the_widget_to_pick_a_device" formatted="false">Tap the widget to pick a device.</string>
+    <string name="tap_the_widget_to_pick_devices" formatted="false">Tap the widget to pick devices.</string>
     <string name="tap_to_run" formatted="false">Tap to run</string>
     <string name="target" formatted="false">Target</string>
     <string name="target_x_x">Target: %1$s %2$s</string>

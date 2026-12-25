@@ -53,5 +53,41 @@
   },
   "Email only if we may write back. Sent along: app and Android version, device model, language, Home Assistant version – nothing that names your home.": {
     "hu": "E-mail csak akkor, ha válaszolhatunk. Vele megy: az app és az Android verziója, a készülék típusa, a nyelv, a Home Assistant verziója – semmi, ami az otthonodat azonosítaná."
+  },
+  "%@ isn't turned on. You can turn it on in Homatic: Profile → Assistant, widgets & shortcuts.": {
+    "hu": "A(z) %@ nincs bekapcsolva. A Homaticban kapcsolhatod be: Profil → Asszisztens, widgetek és parancsikonok."
+  },
+  "Assistant, widgets & shortcuts": {
+    "hu": "Asszisztens, widgetek és parancsikonok"
+  },
+  "Only what is turned on here can be used by the assistant, widgets, Quick Settings tiles, Device Controls and shortcuts. Stored only on this device; nothing changes in HA.": {
+    "hu": "Csak az itt bekapcsoltakat érheti el az asszisztens, a widgetek, a Gyorsbeállítások csempék, az Eszközvezérlők és a parancsikonok. Csak ezen az eszközön tárolódik; a HA-ban semmi nem változik."
+  },
+  "Tap the widget to pick devices.": {
+    "hu": "Koppints a widgetre az eszközök kiválasztásához."
+  },
+  "Tap the widget to pick a device.": {
+    "hu": "Koppints a widgetre egy eszköz kiválasztásához."
+  },
+  "Nothing is turned on yet. Turn entities on in Homatic: Profile → Assistant, widgets & shortcuts.": {
+    "hu": "Még semmi nincs bekapcsolva. A Homaticban kapcsolhatod be: Profil → Asszisztens, widgetek és parancsikonok."
+  },
+  "Long-press to choose": {
+    "hu": "Hosszan nyomva választható"
+  },
+  "Followed devices": {
+    "hu": "Követett eszközök"
+  },
+  "Follow in notification": {
+    "hu": "Követés értesítésben"
+  },
+  "Stop following": {
+    "hu": "Követés leállítása"
+  },
+  "Shows the state in an ongoing notification. Updates while Homatic is running.": {
+    "hu": "Az állapotot egy folyamatos értesítésben mutatja. Amíg a Homatic fut, frissül."
+  },
+  "Location is turned off for Homatic in the system settings.": {
+    "hu": "A rendszerbeállításokban ki van kapcsolva a Homatic helyhozzáférése."
   }
 }

@@ -133,7 +133,11 @@ private fun Details(e: Entity, icon: String?) {
                 MoreInfo.HistorySection.NONE -> {}
             }
             if (MoreInfo.showsLogbook(e)) EntityLogbookSections(e, logbook)
-            // (iOS: "Follow in Live Activity" here; Android has no Live Activities.)
+            // iOS "Follow in Live Activity" → an ongoing notification. Existing entities only; not in gallery shots (Live
+            // Activities are off in the iOS gallery runs, so its baselines have no such section either).
+            if (e.exists && !com.istvanmakary.homatic.ui.LocalStillFrames.current) {
+                ListSection { row { com.istvanmakary.homatic.widgets.FollowRow(e) } }
+            }
             ListSection(header = tr("Attributes")) {
                 for ((k, v) in MoreInfo.attributeRows(e)) row { ValueRow(k, v) }
                 row { ValueRow(tr("Entity"), e.id) }

@@ -80,6 +80,7 @@ class MainActivity : ComponentActivity() {
                         settings.onboardingDone = false
                         com.istvanmakary.homatic.ui.feedback.SharedScheduleStore.reset(this@MainActivity)
                         com.istvanmakary.homatic.telemetry.TelemetryDeck.setServer(null)
+                        com.istvanmakary.homatic.widgets.PhoneIntegrations.signedOut(this@MainActivity)
                         handedOver = null
                         credentials = null
                     }, onOpenUrl = ::openUrl)
@@ -91,6 +92,7 @@ class MainActivity : ComponentActivity() {
                         app.credentials.save(signedIn)
                         com.istvanmakary.homatic.telemetry.TelemetryDeck.setServer(signedIn)
                         settings.onboardingDone = true
+                        com.istvanmakary.homatic.widgets.PhoneIntegrations.attach(app, s)
                         handedOver = s
                         PhoneIntegrations.attach(app, s)
                         credentials = signedIn
@@ -123,7 +125,7 @@ class MainActivity : ComponentActivity() {
         debug?.fixture?.let { connection.mock = it }
         connection.currentSSID = { app.network.currentSSID() }
         connection.appPhase = { if (lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) "active" else "background" }
-        return HAStore(connection).also { if (debug == null) PhoneIntegrations.attach(app, it) }
+        return HAStore(connection).also { if (debug == null) com.istvanmakary.homatic.widgets.PhoneIntegrations.attach(app, it) }.also { if (debug == null) PhoneIntegrations.attach(app, it) }
     }
 
     @Composable
