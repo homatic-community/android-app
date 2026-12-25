@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
@@ -292,7 +293,7 @@ fun GaugeCard(config: JSON) {
             Box(Modifier.height(94.dp), contentAlignment = Alignment.Center) {
                 val ring = listOf(Color(0xFF34C759), Color(0xFFFFCC00), Color(0xFFFF3B30))
                 val cardColor = if (palette.dark) Color(0xFF1B2339) else Color(0xFFF1F4FB)
-                Canvas(Modifier.size(105.dp)) {
+                Canvas(Modifier.requiredSize(105.dp)) { // square even though the box is shorter: the arc stays a circle under the dot
                     val w = 9.dp.toPx()
                     val inset = w / 2 + 2.dp.toPx()
                     val arc = Size(size.width - inset * 2, size.height - inset * 2)
