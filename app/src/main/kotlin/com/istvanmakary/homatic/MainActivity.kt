@@ -166,7 +166,9 @@ private class DebugLaunch(val credentials: Credentials?, val fixture: MockBacken
                 val dir = File(ctx.filesDir, "fixtures")
                 MockBackend.fixturesDirectory = dir
                 MockImages.dir = File(ctx.cacheDir, "mock-images").apply { mkdirs() }
-                MockBackend.fromFile(File(dir, "$name.json"), dir)
+                runCatching { MockBackend.fromFile(File(dir, "$name.json"), dir) }
+                    .onFailure { com.istvanmakary.homatic.core.AppLog.dashboard.error("HA_FIXTURE $name: ${it.message} (adb push it into files/fixtures first)") }
+                    .getOrNull()
             }
             return if (creds == null && fixture == null && dark == null) null else DebugLaunch(creds, fixture, dark)
         }
