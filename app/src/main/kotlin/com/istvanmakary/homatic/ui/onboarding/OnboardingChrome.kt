@@ -48,6 +48,7 @@ import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -89,6 +90,8 @@ fun OnboardingPage(
     later: (() -> Unit)? = null,
     /** false: the content scrolls by itself (a list) and gets the remaining height. */
     scrolls: Boolean = true,
+    /** An error right above the button, always in view (the content may scroll it away on small screens). */
+    message: String? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     OnboardingBackground(modifier.fillMaxSize()) {
@@ -117,6 +120,10 @@ fun OnboardingPage(
             }
             Column(Modifier.widthIn(max = 520.dp).fillMaxWidth().padding(start = 22.dp, end = 22.dp, top = 8.dp, bottom = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                message?.let {
+                    Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error, textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                        modifier = Modifier.padding(bottom = 8.dp).semantics { liveRegion = androidx.compose.ui.semantics.LiveRegionMode.Polite })
+                }
                 PrimaryButton(primary, action, busy = primaryBusy, enabled = !primaryDisabled && !primaryBusy)
                 if (later != null) {
                     TextButton(later) { Text(tr("Later")) }

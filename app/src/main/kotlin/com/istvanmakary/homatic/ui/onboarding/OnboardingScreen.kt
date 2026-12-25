@@ -242,7 +242,7 @@ private fun LivePushStep(nav: OnboardingNav, store: HAStore?) {
         onOpenSettings = {
             ctx.startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, ctx.packageName).newTask())
         },
-        error = current.error)
+        error = current.error, busy = current.busy)
 }
 
 /** The signed-in HA user's display name; empty if it doesn't arrive within 3 s. */

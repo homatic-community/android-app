@@ -217,10 +217,11 @@ enum class PushPermission { NotAsked, On, Denied }
  */
 @Composable
 fun OnboardingPushStep(nav: OnboardingNav, state: PushPermission, onEnable: () -> Unit = {}, onOpenSettings: () -> Unit = {}, error: String? = null,
-                       onLater: () -> Unit = nav.next) {
+                       onLater: () -> Unit = nav.next, busy: Boolean = false) {
     OnboardingPage(nav, primary = if (state == PushPermission.NotAsked) tr("Enable push notifications") else tr("Continue"),
         action = { if (state == PushPermission.NotAsked) onEnable() else nav.next() },
-        later = if (state == PushPermission.NotAsked) onLater else null) {
+        later = if (state == PushPermission.NotAsked) onLater else null,
+        primaryBusy = busy, message = if (state == PushPermission.NotAsked) error else null) {
         PhoneMockup(Modifier.padding(top = 4.dp))
         OnboardingTitle(tr("Notifications"), tr("Your automations reach you even when the app is closed."))
         Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -237,7 +238,6 @@ fun OnboardingPushStep(nav: OnboardingNav, state: PushPermission, onEnable: () -
             PushPermission.NotAsked -> Column(verticalArrangement = Arrangement.spacedBy(8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(tr("Adds this phone to Home Assistant as a device, so automations can send notifications to Homatic."),
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
-                error?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error, textAlign = TextAlign.Center) }
             }
         }
     }
