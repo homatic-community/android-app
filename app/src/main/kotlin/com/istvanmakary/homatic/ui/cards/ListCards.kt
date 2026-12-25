@@ -1,5 +1,7 @@
 package com.istvanmakary.homatic.ui.cards
 
+import com.istvanmakary.homatic.ui.common.toggled
+import com.istvanmakary.homatic.ui.common.confirm
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -152,7 +154,7 @@ private fun TodoRow(item: JSON, done: Boolean, entity: String, haptics: androidx
         Box(
             Modifier.width(26.dp).clickable(role = androidx.compose.ui.semantics.Role.Button) {
                 val uid = item["uid"].string ?: return@clickable
-                haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                haptics.confirm()
                 store.perform("todo", "update_item", entityID = entity, data = TodoLogic.toggleData(uid, done))
             },
             contentAlignment = Alignment.Center,
@@ -300,7 +302,7 @@ private fun AreaCard(config: JSON) {
                             val on = t.state == "on"
                             val tint = if (on) (Format.stateColor(t) ?: HAColor.amber).color else palette.secondary
                             Box(Modifier.clickable(role = androidx.compose.ui.semantics.Role.Button) {
-                                store.toggle(t); haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                                haptics.toggled(!on); store.toggle(t)
                             }) { GlyphCircle(Icons.mdiName(null, t), tint, 40.dp, filled = on) }
                         }
                     }

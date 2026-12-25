@@ -1,5 +1,6 @@
 package com.istvanmakary.homatic.ui.root
 
+import com.istvanmakary.homatic.ui.common.reject
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -65,6 +66,10 @@ var ProfileContent: @Composable (others: List<DashboardInfo>, onOpen: (Dashboard
 fun RootScreen(store: HAStore, settings: AppSettings, onSignOut: () -> Unit, onOpenUrl: (String) -> Unit, onSignedInAgain: (com.istvanmakary.homatic.core.Credentials) -> Unit = {}) {
     val dashboards by store.dashboards.collectAsState()
     val needsLogin by store.connection.needsLogin.collectAsState()
+    // A failed action buzzes once (iOS error notification), here and not in the toast, which several windows may show.
+    val failedToast by store.toast.collectAsState()
+    val rootHaptics = androidx.compose.ui.platform.LocalHapticFeedback.current
+    LaunchedEffect(failedToast?.id) { if (failedToast != null) rootHaptics.reject() }
     val status by store.connection.status.collectAsState()
     var connectFailed by remember { mutableStateOf(false) }
     LaunchedEffect(status) { if (status is HAConnection.Status.Failed) connectFailed = true }

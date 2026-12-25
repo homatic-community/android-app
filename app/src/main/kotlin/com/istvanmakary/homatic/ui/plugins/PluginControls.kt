@@ -1,5 +1,7 @@
 package com.istvanmakary.homatic.ui.plugins
 
+import com.istvanmakary.homatic.ui.common.tick
+import com.istvanmakary.homatic.ui.common.confirm
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -214,7 +216,7 @@ internal fun PluginSwipe(p: Map<String, JSON>, dispatch: PluginDispatch?, conten
                 onDragEnd = {
                     if (total.getDistance() >= 24.dp.toPx()) {
                         val dir = if (abs(total.x) > abs(total.y)) (if (total.x > 0) "right" else "left") else (if (total.y > 0) "down" else "up")
-                        haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                        haptics.confirm()
                         dispatch?.invoke(swipe, jsonOf("direction" to dir))
                     }
                 },
@@ -298,7 +300,7 @@ internal fun PluginSlider(p: Map<String, JSON>, dispatch: PluginDispatch?) {
                     val across = if (vertical) abs(acc.x) else abs(acc.y)
                     if (along > slop && along >= across) {
                         active = true; dragging = true
-                        haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                        haptics.tick()
                         move(valueAt(down.position), false)
                     } else if (across > slop * 1.5f && across > along) { cancelled = true }
                 }
@@ -403,7 +405,7 @@ internal fun PluginPicker(p: Map<String, JSON>, dispatch: PluginDispatch?) {
     val current = local ?: value
     val select = { v: String ->
         local = v
-        haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+        haptics.tick()
         p.cb("onChange")?.let { dispatch?.invoke(it, jsonOf("value" to v)) }
     }
     when (p["style"].string) {

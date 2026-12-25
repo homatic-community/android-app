@@ -1,5 +1,6 @@
 package com.istvanmakary.homatic.ui.cards
 
+import com.istvanmakary.homatic.ui.common.tick
 import com.istvanmakary.homatic.core.get
 import com.istvanmakary.homatic.core.string
 import com.istvanmakary.homatic.core.obj
@@ -134,7 +135,7 @@ fun FeatureSlider(entity: Entity, spec: SliderSpec, color: Color, state: SliderS
                 if (entity.isUnavailable) return@pointerInput
                 detectTapGestures(onTap = {
                     if (state.model.steppers) state.model.hideSteppers() else state.model.showSteppers()
-                    haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                    haptics.tick()
                     state.touch()
                 })
             }
@@ -183,7 +184,7 @@ private fun step(state: SliderState, spec: SliderSpec, entity: Entity, dir: Doub
     state.model.set((Math.round(v / spec.step) + dir) * spec.step)
     state.model.showSteppers()
     state.model.commit(0.5) { send(it) }
-    haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+    haptics.tick()
     state.touch()
 }
 

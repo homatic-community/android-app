@@ -1,5 +1,6 @@
 package com.istvanmakary.homatic.ui.music
 
+import com.istvanmakary.homatic.ui.common.confirm
 import android.content.Context
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -79,7 +80,7 @@ fun MusicProvider(store: HAStore, content: @Composable () -> Unit) {
     val context = LocalContext.current
     val model = remember(store) { MusicModel.of(store) { SharedMusicPrefs(context) } }
     val haptics = LocalHapticFeedback.current
-    SideEffect { model.onHaptic = { haptics.performHapticFeedback(HapticFeedbackType.LongPress) } }
+    SideEffect { model.onHaptic = { haptics.confirm() } }
     CompositionLocalProvider(LocalMusic provides model, content = content)
 }
 

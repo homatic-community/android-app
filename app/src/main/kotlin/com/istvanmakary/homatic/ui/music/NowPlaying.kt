@@ -1,5 +1,6 @@
 package com.istvanmakary.homatic.ui.music
 
+import com.istvanmakary.homatic.ui.common.confirm
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -191,7 +192,7 @@ private fun PlayPause(p: Entity) {
     val haptics = LocalHapticFeedback.current
     val scheme = MaterialTheme.colorScheme
     FilledIconButton({
-        haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+        haptics.confirm()
         m.control("media_play_pause", on = p.id)
     }, Modifier.size(64.dp), colors = IconButtonDefaults.filledIconButtonColors(containerColor = scheme.primary, contentColor = scheme.onPrimary)) {
         if (pending) {

@@ -1,5 +1,7 @@
 package com.istvanmakary.homatic.ui.dashboard
 
+import com.istvanmakary.homatic.ui.common.confirm
+import com.istvanmakary.homatic.ui.common.toggled
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -86,7 +88,7 @@ fun DashboardScreen(dashboard: DashboardInfo, onOpenDashboard: (DashboardInfo) -
     val ctx = remember(dashboard.id) { DashboardContext() }
     ctx.openUrl = onOpenUrl
     val haptics = androidx.compose.ui.platform.LocalHapticFeedback.current
-    ctx.haptic = { haptics.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.TextHandleMove) }
+    ctx.haptic = { on -> if (on == null) haptics.confirm() else haptics.toggled(on) }
     val epoch by store.epoch.collectAsState()
     val versions by store.configVersions.collectAsState()
     val path = dashboard.urlPath ?: "lovelace"

@@ -1,5 +1,7 @@
 package com.istvanmakary.homatic.ui.cards
 
+import com.istvanmakary.homatic.ui.common.tick
+import com.istvanmakary.homatic.ui.common.toggled
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -108,7 +110,7 @@ private fun LightCard(config: JSON) {
                 ) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Box(Modifier.clickable(role = androidx.compose.ui.semantics.Role.Button) {
-                            store.toggle(e); haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                            haptics.toggled(e.state != "on"); store.toggle(e)
                         }) { InfoIconBadge(Icons.mdiName(config["icon"].string, e), tint, 52.dp, on) }
                         Text(
                             if (on && dimmable) LightDial.percentText(brightness) else Format.stateText(e),
@@ -142,7 +144,7 @@ private fun TargetDialCard(config: JSON, dial: TargetDial) {
 
     fun change(v: Double) {
         target = v
-        haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+        haptics.tick()
         sendJob?.cancel()
         sendJob = scope.launch {
             delay((TargetDial.SEND_DELAY * 1000).toLong())
@@ -235,7 +237,7 @@ private fun HvacModeButton(e: Entity) {
 private fun PowerButton(e: Entity) {
     val store = LocalStore.current
     val haptics = LocalHapticFeedback.current
-    CircleButton(onClick = { store.toggle(e); haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove) }) {
+    CircleButton(onClick = { haptics.toggled(e.state != "on"); store.toggle(e) }) {
         MdiIcon("mdi:power", if (e.state == "on") HAColor.lightBlue.color else LocalPalette.current.secondary, 24.dp)
     }
 }

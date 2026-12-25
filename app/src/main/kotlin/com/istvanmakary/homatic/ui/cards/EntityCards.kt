@@ -1,5 +1,6 @@
 package com.istvanmakary.homatic.ui.cards
 
+import com.istvanmakary.homatic.ui.common.toggled
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -243,7 +244,7 @@ fun EntityRow(id: String, config: JSON) {
                 Box(
                     Modifier.size(width = 96.dp, height = 44.dp)
                         .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {
-                            store.toggle(e); haptics.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.TextHandleMove)
+                            haptics.toggled(e.state != "on"); store.toggle(e)
                         },
                     contentAlignment = Alignment.CenterEnd,
                 ) { Switch(checked = e.state == "on", onCheckedChange = { store.toggle(e) }) }

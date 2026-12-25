@@ -91,11 +91,11 @@ fun runAction(action: JSON?, defaultAction: String, entityID: String?, icon: Str
 private fun execute(plan: Actions.Plan, source: String, store: HAStore, ctx: DashboardContext) {
     when (plan) {
         Actions.Plan.None -> {}
-        is Actions.Plan.Toggle -> store.existingEntity(plan.entityID)?.let { store.toggle(it, source); ctx.haptic() }
+        is Actions.Plan.Toggle -> store.existingEntity(plan.entityID)?.let { ctx.haptic(it.state != "on"); store.toggle(it, source) }
         is Actions.Plan.MoreInfo -> { ctx.moreInfoIcon = plan.icon; ctx.moreInfoEntity = plan.entityID }
         is Actions.Plan.Popup -> ctx.presentedPopup = plan.hash
         is Actions.Plan.Navigate -> ctx.navigateToPath = plan.path
-        is Actions.Plan.CallService -> { store.perform(plan.domain, plan.service, data = plan.data, source = source, label = plan.label); ctx.haptic() }
+        is Actions.Plan.CallService -> { store.perform(plan.domain, plan.service, data = plan.data, source = source, label = plan.label); ctx.haptic(null) }
         is Actions.Plan.OpenUrl -> ctx.openUrl(plan.url)
     }
 }

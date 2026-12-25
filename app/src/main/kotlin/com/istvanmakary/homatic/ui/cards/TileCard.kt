@@ -1,5 +1,6 @@
 package com.istvanmakary.homatic.ui.cards
 
+import com.istvanmakary.homatic.ui.common.dragStart
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -153,7 +154,7 @@ fun TileCard(config: JSON) {
                             holdMoved = false
                             slider.model.adjusting = true
                             slider.touch()
-                            haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                            haptics.dragStart()
                         },
                         onDrag = { change, d ->
                             change.consume()

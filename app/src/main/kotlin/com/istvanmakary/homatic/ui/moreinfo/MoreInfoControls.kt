@@ -2,6 +2,8 @@
 
 package com.istvanmakary.homatic.ui.moreinfo
 
+import com.istvanmakary.homatic.ui.common.confirm
+import com.istvanmakary.homatic.ui.common.tick
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -326,7 +328,7 @@ private fun TargetStepper(e: Entity, domain: String, service: String, field: Str
     val color = if (spec.humidity) Color(0xFF03A9F4) else ChartPalette.color(1, dark)
     fun change(v: Double) {
         target = v
-        haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+        haptics.tick()
         job?.cancel()
         job = scope.launch {
             delay(700)
@@ -464,7 +466,7 @@ private fun AlarmControls(e: Entity) {
     fun send(service: String) {
         store.perform("alarm_control_panel", service, e.id, if (code.isEmpty()) emptyMap() else mapOf("code" to json(code)))
         code = ""
-        haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+        haptics.confirm()
     }
     ListSection {
         if (format != null) row { FieldRow(code, { code = it }, tr("Code"), password = true, keyboard = if (format == "number") KeyboardType.NumberPassword else KeyboardType.Password) }

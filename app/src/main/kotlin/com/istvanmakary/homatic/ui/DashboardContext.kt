@@ -21,8 +21,8 @@ class DashboardContext {
     var navigateToPath by mutableStateOf<String?>(null)
     /** `url` actions: opened in a Custom Tab by the screen. */
     var openUrl: (String) -> Unit = {}
-    /** Light tick after a toggle / service call (iOS `Actions.haptic()`); set by the screen, a no-op in tests. */
-    var haptic: () -> Unit = {}
+    /** Haptic after a tap toggle (`true`: turned on) / a service call (`null`) – iOS `Actions.haptic()`; set by the screen, a no-op in tests. */
+    var haptic: (turnedOn: Boolean?) -> Unit = {}
 
     data class PendingAction(val text: String, val run: () -> Unit)
 

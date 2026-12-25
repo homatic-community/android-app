@@ -1,5 +1,7 @@
 package com.istvanmakary.homatic.ui.cards
 
+import com.istvanmakary.homatic.ui.common.tick
+import com.istvanmakary.homatic.ui.common.confirm
 import android.annotation.SuppressLint
 import android.webkit.WebView
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -395,7 +397,7 @@ private fun AlarmPanelCard(config: JSON) {
         GlassButton(title, 36.dp, modifier, enabled = !e.isUnavailable) {
             store.perform("alarm_control_panel", service, e.id, if (code.isEmpty()) emptyMap() else mapOf("code" to com.istvanmakary.homatic.core.json(code)))
             code = ""
-            haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+            haptics.confirm()
         }
 
     Card {
@@ -418,7 +420,7 @@ private fun AlarmPanelCard(config: JSON) {
                             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                                 row.forEach { k ->
                                     GlassButton(k, 40.dp, Modifier.weight(1f), style = Typo.cardTitle.copy(fontSize = 20.sp, fontWeight = FontWeight.Medium)) {
-                                        haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                        haptics.tick()
                                         code = InfoCardsLogic.alarmKey(code, k)
                                     }
                                 }
