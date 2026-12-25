@@ -3,6 +3,7 @@ package com.istvanmakary.homatic
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.Modifier
 import androidx.compose.foundation.layout.Box
+import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import com.github.takahirom.roborazzi.captureRoboImage
@@ -39,13 +40,38 @@ import java.time.Instant
 class StoriesSnapshotTest(private val shot: String, private val dark: Boolean) {
     @get:Rule val compose = createComposeRule()
 
-    @Before fun pin() {
+    @Before fun pin() = StoryShots.pin()
+
+    @Test fun story() = StoryShots.capture(compose, shot, dark)
+
+    companion object {
+        private val fixtures = File(System.getProperty("homatic.fixtures"))
+        val stories: List<Story> by lazy { Story.load(File(fixtures, "stories.json")) }
+
+        @JvmStatic
+        @ParameterizedRobolectricTestRunner.Parameters(name = "{0} dark={1}")
+        fun params(): List<Array<Any>> {
+            MockBackend.fixturesDirectory = fixtures
+            val filter = System.getProperty("homatic.stories")?.takeIf { it.isNotBlank() }?.let(::Regex)
+            // Whole dashboards are taller than this window: DashboardStoriesSnapshotTest renders them in a tall one.
+            return stories.filter { it.kindType in renderableKinds && it.kindType != "view" }
+                .flatMap { s -> s.variants.map { it.shot } }
+                .filter { filter == null || filter.containsMatchIn(it) }
+                .flatMap { listOf(arrayOf<Any>(it, true), arrayOf<Any>(it, false)) }
+        }
+    }
+}
+
+/** The shared setup and capture of one story shot (both snapshot classes). */
+internal object StoryShots {
+    fun pin() {
         Clock.pinned = Instant.parse("2026-12-01T09:41:00Z")
         L10n.localizer = AndroidLocalizer(RuntimeEnvironment.getApplication())
         MockImages.dir = File(System.getProperty("java.io.tmpdir"), "homatic-mock-images").apply { mkdirs() }
     }
 
-    @Test fun story() {
+    fun capture(compose: ComposeContentTestRule, shot: String, dark: Boolean) {
+        val stories = StoriesSnapshotTest.stories
         val (story, variant) = stories.flatMap { s -> s.variants.map { s to it } }.first { it.second.shot == shot }
         val store = runBlocking { story.store(story.mock(variant)) }
         // Plugin stories (and dashboards with preinstalled plugins) set up their host first: installs, registry swaps, consent.
@@ -65,21 +91,5 @@ class StoriesSnapshotTest(private val shot: String, private val dark: Boolean) {
             compose.waitForIdle()
         }
         compose.onNodeWithTag("story").captureRoboImage(shot + (if (dark) "" else "~light") + ".png")
-    }
-
-    companion object {
-        private val fixtures = File(System.getProperty("homatic.fixtures"))
-        val stories: List<Story> by lazy { Story.load(File(fixtures, "stories.json")) }
-
-        @JvmStatic
-        @ParameterizedRobolectricTestRunner.Parameters(name = "{0} dark={1}")
-        fun params(): List<Array<Any>> {
-            MockBackend.fixturesDirectory = fixtures
-            val filter = System.getProperty("homatic.stories")?.takeIf { it.isNotBlank() }?.let(::Regex)
-            return stories.filter { it.kindType in renderableKinds }
-                .flatMap { s -> s.variants.map { it.shot } }
-                .filter { filter == null || filter.containsMatchIn(it) }
-                .flatMap { listOf(arrayOf<Any>(it, true), arrayOf<Any>(it, false)) }
-        }
     }
 }
