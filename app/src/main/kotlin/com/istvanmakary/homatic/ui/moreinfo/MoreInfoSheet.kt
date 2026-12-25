@@ -41,6 +41,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
@@ -117,10 +118,8 @@ private fun Details(e: Entity, icon: String?) {
     }
     CompositionLocalProvider(LocalActionPending provides (e.id in slow)) {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).navigationBarsPadding()) {
-            Box(Modifier.fillMaxWidth().height(110.dp), contentAlignment = Alignment.Center) {
-                Text(e.name, style = ListText.nav, color = MaterialTheme.colorScheme.onSurface, maxLines = 1, modifier = Modifier.padding(horizontal = 64.dp))
-            }
-            if (e.domain == "camera") CameraHeader(e) else StateHeader(e, icon)
+            StateHeader(e, icon)
+            if (e.domain == "camera") CameraHeader(e)
             MoreInfoControls(e)
             val link: @Composable SectionScope.() -> Unit = { item(dividerInset = 56.dp) { StatisticsLink { statistics = true } } }
             when (MoreInfo.historySection(e)) {
@@ -151,14 +150,20 @@ private fun Details(e: Entity, icon: String?) {
     if (statistics) StatisticsDialog(null, listOf(EntityRef(e.id, null)), StatsRange.DAY) { statistics = false }
 }
 
-/** Icon disc, state text and "last changed". */
+/** One Material header row: tonal icon circle, name, and below it the state text with "Last changed". */
 @Composable
 private fun StateHeader(e: Entity, icon: String?) {
-    val palette = LocalPalette.current
-    Column(Modifier.fillMaxWidth().padding(top = 27.dp, bottom = 14.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        TileIcon(icon, e, Format.stateColor(e)?.color, size = 64.dp)
-        Text(Format.tileSecondary(e), style = ListText.title2, color = MaterialTheme.colorScheme.onSurface)
-        Text(tr("Last changed: %@", Format.relative(e.lastChanged)), style = ListText.caption, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    Row(
+        Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 8.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        TileIcon(icon, e, Format.stateColor(e)?.color, size = 48.dp)
+        Column(Modifier.weight(1f)) {
+            Text(e.name, style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            val state = if (e.domain == "camera") "" else Format.tileSecondary(e)
+            val changed = tr("Last changed: %@", Format.relative(e.lastChanged))
+            Text(if (state.isEmpty()) changed else "$state · $changed", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        }
     }
 }
 

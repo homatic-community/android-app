@@ -22,6 +22,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.istvanmakary.homatic.core.Clock
 import com.istvanmakary.homatic.core.Entity
 import com.istvanmakary.homatic.core.HAStore
@@ -117,13 +118,9 @@ private fun LogbookRow(entity: Entity, entry: LogbookEntry) {
     ListItem(
         leadingContent = { EntityIcon(null, past, Format.stateColor(past)?.color ?: MaterialTheme.colorScheme.onSurfaceVariant, 24.dp) },
         headlineContent = { Text(EntityLogbook.what(entity, entry)) },
-        supportingContent = {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                MdiIcon(cause.icon, MaterialTheme.colorScheme.onSurfaceVariant, 14.dp)
-                Text(cause.text, maxLines = 2, overflow = TextOverflow.Ellipsis)
-            }
-        },
-        trailingContent = { Text(ChartText.time(TimeFormat.HOUR_MINUTE, entry.`when`), style = ListText.callout) },
+        // A plain Text (with the icon inline) keeps the ListItem two-line; a Row would make it the 88dp three-line variant.
+        supportingContent = { Text(cause.text, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+        trailingContent = { Text(ChartText.time(TimeFormat.HOUR_MINUTE, entry.`when`), style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum"), color = MaterialTheme.colorScheme.onSurfaceVariant) },
         colors = ListItemDefaults.colors(containerColor = Color.Transparent),
     )
 }

@@ -78,7 +78,7 @@ internal class SectionScope {
 internal fun ListSection(header: String? = null, footer: String? = null, content: @Composable SectionScope.() -> Unit) {
     val scope = SectionScope().also { it.content() }
     if (scope.rows.isEmpty()) return
-    if (header != null) SectionHeader(header) else androidx.compose.foundation.layout.Spacer(Modifier.padding(top = 12.dp))
+    if (header != null) SectionHeader(header) else androidx.compose.foundation.layout.Spacer(Modifier.padding(top = 16.dp))
     SectionCard(footer = footer) {
         scope.rows.forEachIndexed { i, r ->
             if (i > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant, modifier = Modifier.padding(start = r.dividerInset))
