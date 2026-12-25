@@ -56,6 +56,9 @@
             android:taskAffinity=""
             android:theme="@android:style/Theme.Translucent.NoTitleBar" />
 
+        <!-- mTLS sign-in: HA login page in an in-app WebView (the Custom Tab cannot present the client certificate). -->
+        <activity android:name=".platform.InAppLoginActivity" android:exported="false" android:theme="@style/Theme.Homatic" />
+
         <!-- OAuth return from Custom Tabs; the state/PKCE check is one-shot in HAAuth. -->
         <activity
             android:name=".AuthRedirectActivity"

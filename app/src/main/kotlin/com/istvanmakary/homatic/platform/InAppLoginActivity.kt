@@ -1,0 +1,115 @@
+package com.istvanmakary.homatic.platform
+
+import android.annotation.SuppressLint
+import android.net.Uri
+import android.os.Bundle
+import android.webkit.ClientCertRequest
+import android.webkit.CookieManager
+import android.webkit.WebResourceRequest
+import android.webkit.WebStorage
+import android.webkit.WebView
+import android.webkit.WebViewClient
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.viewinterop.AndroidView
+import androidx.lifecycle.lifecycleScope
+import com.istvanmakary.homatic.HomaticApp
+import com.istvanmakary.homatic.core.Credentials
+import com.istvanmakary.homatic.core.tr
+import com.istvanmakary.homatic.ui.theme.AppBackground
+import com.istvanmakary.homatic.ui.theme.HomaticTheme
+import com.istvanmakary.homatic.ui.theme.LocalPalette
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+
+/**
+ * mTLS sign-in (iOS `InAppLogin`): a Custom Tab can't present the app's client certificate, so with one set, HA's login
+ * page opens here instead – no website data kept, no script of ours on the page, the certificate only for the login
+ * host. It catches the `homatic://auth` redirect and hands it to [LoginBroker] like the redirect activity does. Not
+ * exported: only [LoginBroker] starts it.
+ */
+class InAppLoginActivity : ComponentActivity() {
+    private var delivered = false
+
+    @SuppressLint("SetJavaScriptEnabled")
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        val url = intent.getStringExtra(EXTRA_URL)?.let(Uri::parse)
+        val host = url?.host
+        if (url == null || host == null || url.scheme != "https" && url.scheme != "http") { finish(); return }
+        clearWebData()
+        val app = application as HomaticApp
+        setContent {
+            val appearance = com.istvanmakary.homatic.AppSettings(this).appearance
+            HomaticTheme(dark = appearance != com.istvanmakary.homatic.AppSettings.Appearance.light &&
+                (appearance == com.istvanmakary.homatic.AppSettings.Appearance.dark || androidx.compose.foundation.isSystemInDarkTheme())) {
+                AppBackground(Modifier.fillMaxSize()) {
+                    Column(Modifier.fillMaxSize().statusBarsPadding()) {
+                        Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                            TextButton({ finish() }) { Text(tr("Cancel")) }
+                            Text(host, color = LocalPalette.current.secondary, modifier = Modifier.padding(start = 8.dp))
+                        }
+                        AndroidView({ ctx ->
+                            WebView(ctx).apply {
+                                settings.javaScriptEnabled = true // HA's login page is a web app
+                                settings.domStorageEnabled = true
+                                webViewClient = object : WebViewClient() {
+                                    override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
+                                        val u = request.url
+                                        if (u.toString().startsWith(Credentials.REDIRECT)) {
+                                            delivered = true
+                                            LoginBroker.deliver(u)
+                                            finish()
+                                            return true
+                                        }
+                                        // Only the web: no intents or other schemes from the page.
+                                        return u.scheme != "https" && u.scheme != "http"
+                                    }
+
+                                    /** The client certificate goes to the login host only. */
+                                    override fun onReceivedClientCertRequest(view: WebView, request: ClientCertRequest) {
+                                        if (request.host != host) { request.cancel(); return }
+                                        lifecycleScope.launch {
+                                            val kc = withContext(Dispatchers.IO) { app.clientCertificates.keyAndChain() }
+                                            if (kc != null) request.proceed(kc.first, kc.second) else request.cancel()
+                                        }
+                                    }
+                                }
+                                loadUrl(url.toString())
+                            }
+                        }, Modifier.fillMaxSize())
+                    }
+                }
+            }
+        }
+    }
+
+    override fun onDestroy() {
+        // Closed without the redirect (Cancel, back): the waiting login fails as cancelled.
+        if (!delivered && isFinishing) LoginBroker.cancel()
+        clearWebData()
+        super.onDestroy()
+    }
+
+    /** Non-persistent like iOS's `.nonPersistent()` store: nothing of the login page outlives it. */
+    private fun clearWebData() {
+        CookieManager.getInstance().removeAllCookies(null)
+        WebStorage.getInstance().deleteAllData()
+    }
+
+    companion object {
+        const val EXTRA_URL = "url"
+    }
+}

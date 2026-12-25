@@ -1,10 +1,17 @@
 package com.istvanmakary.homatic.platform
 
+import android.app.Activity
 import android.content.Context
+import android.content.Intent
 import android.net.Uri
 import androidx.browser.customtabs.CustomTabsIntent
+import com.istvanmakary.homatic.HomaticApp
 import com.istvanmakary.homatic.core.Credentials
 import com.istvanmakary.homatic.core.HAAuth
+import com.istvanmakary.homatic.core.onboarding.ServerAddress
+import com.istvanmakary.homatic.core.HARoute
+import com.istvanmakary.homatic.core.tr
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import okhttp3.HttpUrl
 
@@ -16,11 +23,30 @@ import okhttp3.HttpUrl
 object LoginBroker {
     private var waiting: CompletableDeferred<String>? = null
 
+    /**
+     * Sign in on the server of `c` (iOS `LoginFlow.run`): the remote address, else the local one if it answers like HA.
+     * The credentials with the new token; null if the user closed the login page. Used by onboarding and re-login.
+     */
+    suspend fun signIn(context: Context, c: Credentials): Credentials? {
+        val base: HttpUrl = c.remoteURL
+            ?: c.localURL?.takeIf { HARoute.looksLikeHA(it, 5_000) }
+            ?: throw ServerAddress.Invalid(tr("The local address doesn't answer as Home Assistant"))
+        return try { c.copy(auth = login(context, base)) } catch (e: CancellationException) { null }
+    }
+
     suspend fun login(context: Context, base: HttpUrl): Credentials.Auth {
         val pending = HAAuth.beginLogin(base)
         val d = CompletableDeferred<String>()
         synchronized(this) { waiting?.cancel(); waiting = d }
-        CustomTabsIntent.Builder().setShowTitle(true).build().launchUrl(context, Uri.parse(pending.authorizeURL.toString()))
+        val url = Uri.parse(pending.authorizeURL.toString())
+        // mTLS: a Custom Tab can't present the app's client certificate (iOS opens InAppLogin then too).
+        if ((context.applicationContext as HomaticApp).clientCertificates.info != null) {
+            val i = Intent(context, InAppLoginActivity::class.java).putExtra(InAppLoginActivity.EXTRA_URL, url.toString())
+            if (context !is Activity) i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            context.startActivity(i)
+        } else {
+            CustomTabsIntent.Builder().setShowTitle(true).build().launchUrl(context, url)
+        }
         val callback = d.await()
         return pending.complete(callback)
     }

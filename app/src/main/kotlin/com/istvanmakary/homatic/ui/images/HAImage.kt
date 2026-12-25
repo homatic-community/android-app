@@ -44,6 +44,12 @@ object ImageLoader {
 
     fun cached(url: String, maxPx: Int): Bitmap? = memory.get(key(url, maxPx))
 
+    /** Sign-out: the old account's pictures (avatar, artwork) go from memory and disk (iOS `UserAvatar.clear`). */
+    fun clear(context: Context) {
+        memory.evictAll()
+        File(context.cacheDir, "cache/images").deleteRecursively()
+    }
+
     /** `file:` pictures (offline mock, gallery) decode at once: screenshots are deterministic. */
     fun loadLocal(url: String, maxPx: Int): Bitmap? {
         if (!url.startsWith("file:")) return null

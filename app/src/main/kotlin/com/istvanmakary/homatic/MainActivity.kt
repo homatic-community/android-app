@@ -73,17 +73,17 @@ class MainActivity : ComponentActivity() {
                     val store = handedOver ?: remember(c?.auth?.id, debug) { makeStore(c, debug) }
                     Lifecycle(store)
                     RootScreen(store, settings, onSignOut = {
-                        // Revoke the refresh token on the server; outlives this screen.
-                        app.scope.launch { store.connection.signOut() }
-                        PhoneIntegrations.signedOut(app)
-                        if (debug == null) app.credentials.clear()
-                        settings.onboardingDone = false
-                        com.istvanmakary.homatic.ui.feedback.SharedScheduleStore.reset(this@MainActivity)
-                        com.istvanmakary.homatic.telemetry.TelemetryDeck.setServer(null)
-                        com.istvanmakary.homatic.widgets.PhoneIntegrations.signedOut(this@MainActivity)
+                        if (store.connection.mock == null) {
+                            SignOut.run(this@MainActivity, store, settings, saveCredentials = debug == null)
+                            handedOver = null
+                            credentials = null
+                        }
+                    }, onOpenUrl = ::openUrl, onSignedInAgain = { c ->
+                        // Same server, new refresh token: a fresh store for it; everything else stays (iOS `onSignIn`).
+                        app.credentials.save(c)
                         handedOver = null
-                        credentials = null
-                    }, onOpenUrl = ::openUrl)
+                        credentials = c
+                    })
                     deepLinkEntity?.let { id ->
                         CompositionLocalProvider(LocalStore provides store) { MoreInfoPresenter(id, null) { deepLinkEntity = null } }
                     }
@@ -92,9 +92,8 @@ class MainActivity : ComponentActivity() {
                         app.credentials.save(signedIn)
                         com.istvanmakary.homatic.telemetry.TelemetryDeck.setServer(signedIn)
                         settings.onboardingDone = true
-                        com.istvanmakary.homatic.widgets.PhoneIntegrations.attach(app, s)
-                        handedOver = s
                         PhoneIntegrations.attach(app, s)
+                        handedOver = s
                         credentials = signedIn
                     }
                 }
@@ -125,7 +124,7 @@ class MainActivity : ComponentActivity() {
         debug?.fixture?.let { connection.mock = it }
         connection.currentSSID = { app.network.currentSSID() }
         connection.appPhase = { if (lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) "active" else "background" }
-        return HAStore(connection).also { if (debug == null) com.istvanmakary.homatic.widgets.PhoneIntegrations.attach(app, it) }.also { if (debug == null) PhoneIntegrations.attach(app, it) }
+        return HAStore(connection).also { if (debug == null) PhoneIntegrations.attach(app, it) }
     }
 
     @Composable

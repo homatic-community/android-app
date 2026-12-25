@@ -90,16 +90,7 @@ fun OnboardingServerStep(
     var errorText by remember { mutableStateOf(error) }
 
     /** Browser login (Custom Tab) on the remote address, else on the local one if it answers like HA. Null: cancelled. */
-    suspend fun login(c: Credentials): Credentials? {
-        val base: HttpUrl = c.remoteURL
-            ?: c.localURL?.takeIf { HARoute.looksLikeHA(it, 5_000) }
-            ?: throw ServerAddress.Invalid(tr("The local address doesn't answer as Home Assistant"))
-        return try {
-            c.copy(auth = LoginBroker.login(ctx, base))
-        } catch (e: CancellationException) {
-            null
-        }
-    }
+    suspend fun login(c: Credentials): Credentials? = LoginBroker.signIn(ctx, c)
 
     fun fail(e: Throwable) { errorText = e.message ?: e.toString() }
 

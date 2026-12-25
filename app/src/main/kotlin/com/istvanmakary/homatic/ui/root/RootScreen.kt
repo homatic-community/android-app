@@ -25,6 +25,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import kotlinx.coroutines.launch
+import androidx.compose.foundation.layout.size
 import androidx.compose.ui.unit.dp
 import com.istvanmakary.homatic.AppSettings
 import com.istvanmakary.homatic.core.DashboardInfo
@@ -54,7 +56,7 @@ var ProfileContent: @Composable (others: List<DashboardInfo>, onOpen: (Dashboard
  * the connection capsule over everything and the action snackbar.
  */
 @Composable
-fun RootScreen(store: HAStore, settings: AppSettings, onSignOut: () -> Unit, onOpenUrl: (String) -> Unit) {
+fun RootScreen(store: HAStore, settings: AppSettings, onSignOut: () -> Unit, onOpenUrl: (String) -> Unit, onSignedInAgain: (com.istvanmakary.homatic.core.Credentials) -> Unit = {}) {
     val dashboards by store.dashboards.collectAsState()
     val needsLogin by store.connection.needsLogin.collectAsState()
     val status by store.connection.status.collectAsState()
@@ -77,10 +79,7 @@ fun RootScreen(store: HAStore, settings: AppSettings, onSignOut: () -> Unit, onO
     CompositionLocalProvider(LocalStore provides store) {
         AppBackground(Modifier.fillMaxSize()) {
             when {
-                needsLogin -> Column(Modifier.fillMaxSize().padding(32.dp), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(tr("The session has expired. Please sign in again."), color = LocalPalette.current.primary)
-                    OutlinedButton(onSignOut, Modifier.padding(top = 16.dp)) { Text(tr("Sign in")) }
-                }
+                needsLogin -> ReloginScreen(store.credentials, onSignedInAgain, onSignOut)
                 dashboards.isEmpty() -> Column(Modifier.fillMaxSize().padding(horizontal = 32.dp), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
                     LoadingView(statusText(status))
                     if (connectFailed) TextButton(onSignOut, Modifier.padding(top = 16.dp)) { Text(tr("Sign out"), color = Color(0xFFFF453A)) }
@@ -131,3 +130,37 @@ private fun statusText(s: HAConnection.Status): String = when (s) {
 
 private const val PROFILE = "_profil"
 
+
+/**
+ * The refresh token was revoked in HA (iOS `ReloginView`): sign in again on the same addresses – the account's data,
+ * installed plugins and settings stay – or sign out.
+ */
+@Composable
+private fun ReloginScreen(credentials: com.istvanmakary.homatic.core.Credentials, onSignedIn: (com.istvanmakary.homatic.core.Credentials) -> Unit, onSignOut: () -> Unit) {
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    var signingIn by remember { mutableStateOf(false) }
+    var error by remember { mutableStateOf<String?>(null) }
+    val palette = LocalPalette.current
+    Column(Modifier.fillMaxSize().padding(horizontal = 32.dp), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
+        com.istvanmakary.homatic.ui.icons.MdiIcon("mdi:account-alert-outline", palette.secondary, 44.dp)
+        Text(tr("The session has expired. Please sign in again."), color = palette.primary, textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+            modifier = Modifier.padding(top = 14.dp))
+        error?.let { Text(it, color = Color(0xFFFF453A), style = com.istvanmakary.homatic.ui.theme.Typo.caption,
+            textAlign = androidx.compose.ui.text.style.TextAlign.Center, modifier = Modifier.padding(top = 8.dp)) }
+        androidx.compose.material3.Button(
+            onClick = {
+                error = null; signingIn = true
+                scope.launch {
+                    try {
+                        com.istvanmakary.homatic.platform.LoginBroker.signIn(ctx, credentials)?.let(onSignedIn)
+                    } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) {
+                        error = e.message ?: e.toString()
+                    } finally { signingIn = false }
+                }
+            },
+            enabled = !signingIn, modifier = Modifier.padding(top = 20.dp),
+        ) { if (signingIn) androidx.compose.material3.CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp, color = Color.White) else Text(tr("Sign in")) }
+        TextButton(onSignOut, Modifier.padding(top = 4.dp)) { Text(tr("Sign out"), color = Color(0xFFFF453A)) }
+    }
+}
