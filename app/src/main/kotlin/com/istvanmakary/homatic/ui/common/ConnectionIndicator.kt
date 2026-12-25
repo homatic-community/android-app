@@ -65,7 +65,7 @@ fun ConnectionPill(kind: PillKind) {
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         when (kind) {
             PillKind.connecting -> { PendingSpinner(16.dp); Text(tr("Connecting…"), style = Typo.badgeValue, color = palette.primary) }
-            PillKind.offline -> { MdiIcon("mdi:wifi-alert", Color(0xFFFF9F0A), 16.dp); Text(tr("Disconnected"), style = Typo.badgeValue, color = palette.primary) }
+            PillKind.offline -> { MdiIcon("mdi:wifi-alert", Color(0xFFFF9F0A), 20.dp, Modifier.padding(end = 2.dp)); Text(tr("Disconnected"), style = Typo.badgeValue, color = palette.primary) }
         }
     }
 }

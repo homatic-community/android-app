@@ -20,6 +20,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -188,7 +190,7 @@ private fun PlayPause(p: Entity) {
         m.control("media_play_pause", on = p.id)
     }, contentAlignment = Alignment.Center) {
         if (pending) {
-            if (LocalStillFrames.current) MdiIcon("mdi:loading", inverse, 30.dp) else CircularProgressIndicator(Modifier.size(30.dp), strokeWidth = 3.dp, color = inverse)
+            if (LocalStillFrames.current) com.istvanmakary.homatic.ui.cards.SpokeSpinner(30.dp, inverse) else CircularProgressIndicator(Modifier.size(30.dp), strokeWidth = 3.dp, color = inverse)
         } else MdiIcon(if (p.state == "playing") "mdi:pause" else "mdi:play", inverse, 36.dp)
     }
 }
@@ -283,8 +285,13 @@ fun SeekBar(player: Entity, duration: Double) {
                     release = scope.launch { delay(3000); held = null }
                 }
             },
-            thumb = {
-                Box(Modifier.size(width = 22.dp, height = 18.dp).shadow(2.dp, RoundedCornerShape(50)).clip(RoundedCornerShape(50)).background(palette.primary))
+            thumb = { s ->
+                // Zero layout width keeps the track full-width; the thumb is shifted so it stays inside the track ends.
+                val end = s.trackRange.endInclusive
+                val frac = if (end > 0f) (s.value / end).coerceIn(0f, 1f) else 0f
+                Box(Modifier.size(width = 0.dp, height = 18.dp), contentAlignment = Alignment.Center) {
+                    Box(Modifier.requiredSize(width = 22.dp, height = 18.dp).offset(x = (22.dp * (0.5f - frac))).shadow(2.dp, RoundedCornerShape(50)).clip(RoundedCornerShape(50)).background(palette.primary))
+                }
             },
             track = { s ->
                 val end = s.trackRange.endInclusive

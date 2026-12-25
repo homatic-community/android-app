@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -141,7 +142,7 @@ fun ProfileRow(
             if (detail != null) Text(detail, style = TextStyle(fontSize = 13.sp), color = palette.secondary)
         }
         if (value != null) Text(value, style = TextStyle(fontSize = 16.sp), color = palette.secondary, textAlign = TextAlign.End, maxLines = 2,
-            modifier = Modifier.weight(1f, fill = false))
+            modifier = Modifier.widthIn(max = 200.dp))
         trailing?.invoke()
         if (chevron) MdiIcon("chevron-right", palette.tertiary, 22.dp)
     }

@@ -107,6 +107,27 @@ fun PendingIndicator(size: Dp = 20.dp, content: @Composable () -> Unit) {
 /** The spinner itself; a still glyph in gallery screenshots (a spinning one differs on every shot). */
 @Composable
 fun PendingSpinner(size: Dp = 20.dp) {
-    if (LocalStillFrames.current) MdiIcon("mdi:loading", LocalPalette.current.secondary, size)
+    if (LocalStillFrames.current) SpokeSpinner(size * 0.8f, LocalPalette.current.secondary)
     else CircularProgressIndicator(Modifier.size(size * 0.8f), strokeWidth = 2.dp, color = LocalPalette.current.secondary)
+}
+
+/** A frozen, centred 8-spoke spinner (the iOS `ProgressView` look) - deterministic for screenshots. */
+@Composable
+fun SpokeSpinner(size: Dp, color: androidx.compose.ui.graphics.Color) {
+    androidx.compose.foundation.Canvas(Modifier.size(size)) {
+        val c = center
+        val outer = this.size.minDimension / 2f
+        val inner = outer * 0.5f
+        val w = (outer * 0.16f).coerceAtLeast(1.5f)
+        for (i in 0 until 8) {
+            val a = Math.toRadians(i * 45.0 - 90.0)
+            val dx = Math.cos(a).toFloat(); val dy = Math.sin(a).toFloat()
+            drawLine(
+                color.copy(alpha = color.alpha * (1f - i * 0.1f)),
+                androidx.compose.ui.geometry.Offset(c.x + dx * inner, c.y + dy * inner),
+                androidx.compose.ui.geometry.Offset(c.x + dx * outer, c.y + dy * outer),
+                strokeWidth = w, cap = androidx.compose.ui.graphics.StrokeCap.Round,
+            )
+        }
+    }
 }

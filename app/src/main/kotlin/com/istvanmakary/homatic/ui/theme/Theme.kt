@@ -71,8 +71,8 @@ object Typo {
 
 @Composable
 fun HomaticTheme(dark: Boolean = isSystemInDarkTheme(), content: @Composable () -> Unit) {
-    val scheme = if (dark) darkColorScheme(primary = Theme.accent, background = Color(0xFF080D1F), surface = Color(0xFF0F1A36))
-    else lightColorScheme(primary = Theme.accent, background = Color(0xFFF7F5FF), surface = Color(0xFFEDF2FF))
+    val scheme = if (dark) darkColorScheme(primary = Theme.accent, onPrimary = Color.White, background = Color(0xFF080D1F), surface = Color(0xFF0F1A36))
+    else lightColorScheme(primary = Theme.accent, onPrimary = Color.White, background = Color(0xFFF7F5FF), surface = Color(0xFFEDF2FF))
     CompositionLocalProvider(LocalPalette provides if (dark) darkPalette else lightPalette) {
         MaterialTheme(colorScheme = scheme, content = content)
     }
