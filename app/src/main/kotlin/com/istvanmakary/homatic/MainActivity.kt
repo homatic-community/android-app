@@ -8,6 +8,7 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
 import androidx.browser.customtabs.CustomTabsIntent
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -22,6 +23,10 @@ import com.istvanmakary.homatic.core.Clock
 import com.istvanmakary.homatic.core.Credentials
 import com.istvanmakary.homatic.core.HAConnection
 import com.istvanmakary.homatic.core.HAStore
+import com.istvanmakary.homatic.core.format.DeepLink
+import com.istvanmakary.homatic.ui.LocalStore
+import com.istvanmakary.homatic.ui.dashboard.MoreInfoPresenter
+import com.istvanmakary.homatic.widgets.PhoneIntegrations
 import com.istvanmakary.homatic.core.mock.MockBackend
 import com.istvanmakary.homatic.core.mock.MockImages
 import com.istvanmakary.homatic.platform.LoginBroker
@@ -35,10 +40,13 @@ import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
     private val app get() = application as HomaticApp
+    /** `homatic://entity/<id>` (widgets, notifications, links): opens that entity's more-info. Never performs anything. */
+    private var deepLinkEntity by mutableStateOf<String?>(null)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val debug = if (BuildConfig.DEBUG_TOOLS) DebugLaunch.read(intent) else null
+        readDeepLink(intent)
         setContent {
             val settings = remember { AppSettings(this) }
             var credentials by remember { mutableStateOf(debug?.credentials ?: app.credentials.load()) }
@@ -67,6 +75,7 @@ class MainActivity : ComponentActivity() {
                     RootScreen(store, settings, onSignOut = {
                         // Revoke the refresh token on the server; outlives this screen.
                         app.scope.launch { store.connection.signOut() }
+                        PhoneIntegrations.signedOut(app)
                         if (debug == null) app.credentials.clear()
                         settings.onboardingDone = false
                         com.istvanmakary.homatic.ui.feedback.SharedScheduleStore.reset(this@MainActivity)
@@ -74,17 +83,32 @@ class MainActivity : ComponentActivity() {
                         handedOver = null
                         credentials = null
                     }, onOpenUrl = ::openUrl)
+                    deepLinkEntity?.let { id ->
+                        CompositionLocalProvider(LocalStore provides store) { MoreInfoPresenter(id, null) { deepLinkEntity = null } }
+                    }
                 } else {
                     OnboardingScreen(credentials = c, settings = settings) { signedIn, s ->
                         app.credentials.save(signedIn)
                         com.istvanmakary.homatic.telemetry.TelemetryDeck.setServer(signedIn)
                         settings.onboardingDone = true
                         handedOver = s
+                        PhoneIntegrations.attach(app, s)
                         credentials = signedIn
                     }
                 }
             }
         } }
+    }
+
+    override fun onNewIntent(intent: android.content.Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        readDeepLink(intent)
+    }
+
+    private fun readDeepLink(intent: android.content.Intent?) {
+        if (intent?.action != android.content.Intent.ACTION_VIEW) return
+        intent.dataString?.let(DeepLink::entityID)?.let { deepLinkEntity = it }
     }
 
     override fun onResume() {
@@ -99,7 +123,7 @@ class MainActivity : ComponentActivity() {
         debug?.fixture?.let { connection.mock = it }
         connection.currentSSID = { app.network.currentSSID() }
         connection.appPhase = { if (lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) "active" else "background" }
-        return HAStore(connection)
+        return HAStore(connection).also { if (debug == null) PhoneIntegrations.attach(app, it) }
     }
 
     @Composable

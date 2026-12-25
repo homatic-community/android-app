@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Labels the manifest and the widget / tile pickers need; everything in-app goes through tr(). -->
+<resources>
+    <string name="phone_widget_switches">Homatic switches</string>
+    <string name="phone_widget_state">Homatic state</string>
+    <string name="phone_widget_states">Homatic states</string>
+    <string name="phone_widget_switches_description">Lights, switches, locks, covers and scenes – one tap to switch.</string>
+    <string name="phone_widget_state_description">A sensor\'s value or a device\'s state. Tap to open it in Homatic.</string>
+    <string name="phone_widget_states_description">Several sensors or devices at a glance. Tap one to open it in Homatic.</string>
+    <string name="phone_tile_1">Device 1</string>
+    <string name="phone_tile_2">Device 2</string>
+    <string name="phone_tile_3">Device 3</string>
+    <string name="phone_tile_4">Device 4</string>
+    <string name="phone_tile_config">Quick Settings device</string>
+</resources>

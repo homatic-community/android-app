@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="phone_widget_switches">Homatic kapcsolók</string>
+    <string name="phone_widget_state">Homatic állapot</string>
+    <string name="phone_widget_states">Homatic állapotok</string>
+    <string name="phone_widget_switches_description">Lámpák, kapcsolók, zárak, árnyékolók és jelenetek – egy érintéssel kapcsolható.</string>
+    <string name="phone_widget_state_description">Egy érzékelő értéke vagy egy eszköz állapota. Érintésre megnyílik a Homaticban.</string>
+    <string name="phone_widget_states_description">Több érzékelő vagy eszköz egy pillantásra. Érintésre megnyílik a Homaticban.</string>
+    <string name="phone_tile_1">Eszköz 1</string>
+    <string name="phone_tile_2">Eszköz 2</string>
+    <string name="phone_tile_3">Eszköz 3</string>
+    <string name="phone_tile_4">Eszköz 4</string>
+    <string name="phone_tile_config">Gyorsbeállítás eszköz</string>
+</resources>

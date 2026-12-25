@@ -123,6 +123,9 @@ dependencies {
     implementation(libs.browser)
     implementation(libs.biometric)
     implementation(libs.webkit)
+    implementation(libs.glance.appwidget)
+    // Geofencing for HA zones (the platform has no geofence API without Play Services).
+    implementation(libs.play.services.location)
     debugImplementation(libs.compose.ui.tooling)
     debugImplementation(libs.compose.ui.test.manifest)
 

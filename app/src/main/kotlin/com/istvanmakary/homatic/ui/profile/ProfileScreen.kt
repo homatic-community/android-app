@@ -37,7 +37,7 @@ import com.istvanmakary.homatic.ui.theme.Theme
 import com.istvanmakary.homatic.ui.icons.MdiIcon
 
 /** Where a Profile row leads (the pushed pages of the tab). */
-enum class ProfilePageId { Server, HASettings, Notifications, Location, Appearance, Language, TabBar, Diagnostics, Feedback }
+enum class ProfilePageId { Server, HASettings, Notifications, Location, Exposure, Appearance, Language, TabBar, Diagnostics, Feedback }
 
 /** What the "On this phone" and "App" rows show on their right (device state the Profile tab doesn't own). */
 data class ProfileSummary(
@@ -101,6 +101,8 @@ fun ProfileScreen(
             RowDivider(inset = true)
             ProfileRow(tr("Location"), icon = "navigation-variant-outline", value = if (summary.locationOn) tr("On") else tr("Off"), chevron = true,
                 onClick = { onOpenPage(ProfilePageId.Location) })
+            RowDivider(inset = true)
+            ProfileRow(exposureTitle(), icon = "widgets-outline", chevron = true, onClick = { onOpenPage(ProfilePageId.Exposure) })
         }
         ProfileSection(header = tr("App")) {
             ProfileRow(tr("Appearance"), icon = "theme-light-dark", value = summary.appearance, chevron = true, onClick = { onOpenPage(ProfilePageId.Appearance) })

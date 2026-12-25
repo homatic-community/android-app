@@ -74,7 +74,7 @@ import com.istvanmakary.homatic.ui.theme.AppBackground
 import com.istvanmakary.homatic.ui.theme.HomaticTheme
 
 /** Kinds the Android gallery renders so far (the rest are skipped until their phase lands). */
-val renderableKinds = setOf("card", "view", "connection", "loading", "strategy", "onboarding", "moreInfo", "profile", "music")
+val renderableKinds = setOf("card", "view", "connection", "loading", "strategy", "onboarding", "moreInfo", "profile", "music", "widget")
 
 /** One story variant on the app background, `width` dp wide (iOS `StoryCanvas`). */
 @Composable
@@ -102,6 +102,7 @@ fun StoryCanvas(story: Story, store: HAStore, width: Double, dark: Boolean) {
                     }
                     "onboarding" -> OnboardingStoryScreen(story.id, width)
                     "profile" -> ProfileStoryScreen(story.id, store, width)
+                    "widget" -> Box(Modifier.padding(vertical = 12.dp)) { WidgetStoryCanvas(story.id, store) }
                     // A whole screen: no section padding, the screen's own height, rounded like the iOS canvas.
                     "music" -> MusicGallery.preset(story.id)?.let { preset ->
                         Box(Modifier.fillMaxWidth().height(preset.height.dp).clip(RoundedCornerShape(12.dp))) { MusicStoryScreen(preset) }

@@ -7,6 +7,13 @@
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Android 16 Live Update style for the "follow device" notification (a normal permission). -->
+    <uses-permission android:name="android.permission.POST_PROMOTED_NOTIFICATIONS" />
+    <!-- Location for Home Assistant (Profile → Location): zones + bigger moves, also in the background. -->
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION" />
+    <!-- Geofences and location updates are gone after a reboot: set up again. -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
     <application
         android:name=".HomaticApp"
@@ -23,10 +30,18 @@
         <activity
             android:name=".MainActivity"
             android:exported="true"
+            android:launchMode="singleTop"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <!-- homatic://entity/<id>: opens the entity's more-info; a link never performs an action. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="homatic" android:host="entity" />
             </intent-filter>
         </activity>
 
@@ -53,5 +68,63 @@
                 <data android:scheme="homatic" android:host="auth" />
             </intent-filter>
         </activity>
+
+        <!-- Home screen widgets (Glance). The system sends their updates; not exported. -->
+        <receiver android:name=".widgets.SwitchesWidgetReceiver" android:exported="false" android:label="@string/phone_widget_switches">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_switches" />
+        </receiver>
+        <receiver android:name=".widgets.StateWidgetReceiver" android:exported="false" android:label="@string/phone_widget_state">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_state" />
+        </receiver>
+        <receiver android:name=".widgets.StatesWidgetReceiver" android:exported="false" android:label="@string/phone_widget_states">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_states" />
+        </receiver>
+        <!-- Started by the launcher when a widget is placed / reconfigured; only edits that widget's entity list. -->
+        <activity android:name=".widgets.WidgetConfigActivity" android:exported="true" android:theme="@style/Theme.Homatic">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" /></intent-filter>
+        </activity>
+
+        <!-- Quick Settings tiles: bound only by the system. -->
+        <service android:name=".tiles.EntityTile1" android:exported="true" android:label="@string/phone_tile_1" android:icon="@android:drawable/sym_def_app_icon"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter><action android:name="android.service.quicksettings.action.QS_TILE" /></intent-filter>
+        </service>
+        <service android:name=".tiles.EntityTile2" android:exported="true" android:label="@string/phone_tile_2" android:icon="@android:drawable/sym_def_app_icon"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter><action android:name="android.service.quicksettings.action.QS_TILE" /></intent-filter>
+        </service>
+        <service android:name=".tiles.EntityTile3" android:exported="true" android:label="@string/phone_tile_3" android:icon="@android:drawable/sym_def_app_icon"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter><action android:name="android.service.quicksettings.action.QS_TILE" /></intent-filter>
+        </service>
+        <service android:name=".tiles.EntityTile4" android:exported="true" android:label="@string/phone_tile_4" android:icon="@android:drawable/sym_def_app_icon"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter><action android:name="android.service.quicksettings.action.QS_TILE" /></intent-filter>
+        </service>
+        <!-- Long-press on a tile: choose its device (the system starts it). -->
+        <activity android:name=".tiles.TileConfigActivity" android:exported="true" android:label="@string/phone_tile_config" android:theme="@style/Theme.Homatic">
+            <intent-filter><action android:name="android.service.quicksettings.action.QS_TILE_PREFERENCES" /></intent-filter>
+        </activity>
+
+        <!-- Device Controls: bound only by the system (BIND_CONTROLS); locks and covers are authRequired. -->
+        <service android:name=".controls.HomaticControlsService" android:exported="true" android:label="@string/app_name"
+            android:permission="android.permission.BIND_CONTROLS">
+            <intent-filter><action android:name="android.service.controls.ControlsProviderService" /></intent-filter>
+        </service>
+
+        <!-- Geofence transitions / passive location from Play Services via this app's own PendingIntents. -->
+        <receiver android:name=".location.LocationReceiver" android:exported="false" />
+        <receiver android:name=".location.LocationBootReceiver" android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+
+        <!-- "Stop" of the follow notification: only ends the following. -->
+        <receiver android:name=".widgets.FollowStopReceiver" android:exported="false" />
     </application>
 </manifest>

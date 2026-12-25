@@ -35,11 +35,13 @@ import com.istvanmakary.homatic.core.onboarding.Onboarding
 import com.istvanmakary.homatic.core.profile.AppLanguage
 import com.istvanmakary.homatic.core.profile.ConnectionText
 import com.istvanmakary.homatic.core.tr
+import com.istvanmakary.homatic.location.LocationTracker
 import com.istvanmakary.homatic.ui.LocalStore
 import com.istvanmakary.homatic.ui.cards.CardSupport
 import com.istvanmakary.homatic.ui.settings.HASettingsScreen
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /**
@@ -50,12 +52,17 @@ object ProfileHooks {
     var notifications: (Context) -> NotificationsState = { c ->
         NotificationsState(registered = false, permission = if (notificationsPermitted(c)) PermissionState.Granted else PermissionState.NotGranted)
     }
-    var location: (Context) -> LocationState = { c -> LocationState(enabled = false, permission = locationPermission(c)) }
+    var location: (Context) -> LocationState = { c -> LocationTracker.of(c).state() }
     var onNotifications: (Context, NotificationsAction) -> Unit = { c, a ->
         if (a == NotificationsAction.TurnOn || a == NotificationsAction.OpenSystemSettings) c.openNotificationSettings()
     }
+    /** Turning on needs the permission flow (a composable): [rememberLocationActions]; the rest runs here. */
     var onLocation: (Context, LocationAction) -> Unit = { c, a ->
-        if (a == LocationAction.TurnOn || a == LocationAction.OpenSystemSettings) c.openAppSettings()
+        when (a) {
+            LocationAction.TurnOn, LocationAction.OpenSystemSettings -> c.openAppSettings()
+            LocationAction.TurnOff -> LocationTracker.of(c).disable()
+            LocationAction.SendNow -> (c.applicationContext as HomaticApp).scope.launch { LocationTracker.of(c).sendNow() }
+        }
     }
 }
 
@@ -75,7 +82,8 @@ fun ProfileHost(others: List<DashboardInfo>, onOpen: (DashboardInfo) -> Unit, on
     // Permissions are changed in the system settings: read again on every return.
     val resumed = rememberResumeCounter()
     val notifications = remember(resumed) { ProfileHooks.notifications(context) }
-    val location = remember(resumed) { ProfileHooks.location(context) }
+    val locationVersion by LocationTracker.of(context).changes.collectAsState()
+    val location = remember(resumed, locationVersion) { ProfileHooks.location(context) }
     val language = remember(resumed, current) { currentLanguage(context) }
 
     when (current) {
@@ -121,7 +129,8 @@ fun ProfileHost(others: List<DashboardInfo>, onOpen: (DashboardInfo) -> Unit, on
         ProfilePageId.Feedback -> com.istvanmakary.homatic.ui.feedback.FeedbackScreen(
             com.istvanmakary.homatic.core.feedback.FeedbackSchedule.Trigger.Profile, haVersion = store.connection.haVersion, onClose = back)
         ProfilePageId.Notifications -> NotificationsPage(notifications, { ProfileHooks.onNotifications(context, it) }, back)
-        ProfilePageId.Location -> LocationPage(location, { ProfileHooks.onLocation(context, it) }, back)
+        ProfilePageId.Location -> LocationPage(location, rememberLocationActions(), back)
+        ProfilePageId.Exposure -> ExposureScreen(back)
         ProfilePageId.Appearance -> AppearancePage(settings.appearance, prefs.textSize, settings::chooseAppearance, prefs::chooseTextSize, back)
         ProfilePageId.Language -> LanguagePage(language, Build.VERSION.SDK_INT >= 33, { setLanguage(context, it) },
             { context.startActivity(Intent(Settings.ACTION_LOCALE_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }, back)
