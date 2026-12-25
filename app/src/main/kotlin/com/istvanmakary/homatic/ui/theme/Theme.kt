@@ -14,6 +14,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -42,10 +43,16 @@ data class Palette(
     val cardFill: Color,
     val cardBorder: Color,
     val separator: Color,
+    /** Dashboard card surface: a solid tonal surface a step above the background (Material filled card). */
+    val cardSurface: Color,
+    /** Its 1 dp outline. */
+    val cardOutline: Color,
 )
 
-private val darkPalette = Palette(true, Color.White, Color(0x99EBEBF5), Color(0x4DEBEBF5), Color(0x1FFFFFFF), Color(0x14FFFFFF), Color(0x26FFFFFF))
-private val lightPalette = Palette(false, Color.Black, Color(0x993C3C43), Color(0x4D3C3C43), Color(0xB8FFFFFF), Color(0x0F000000), Color(0x1F000000))
+private val darkPalette = Palette(true, Color.White, Color(0x99EBEBF5), Color(0x4DEBEBF5), Color(0x1FFFFFFF), Color(0x14FFFFFF), Color(0x26FFFFFF),
+    cardSurface = Color(0xFF18223F), cardOutline = Color(0x29FFFFFF))
+private val lightPalette = Palette(false, Color.Black, Color(0x993C3C43), Color(0x4D3C3C43), Color(0xB8FFFFFF), Color(0x0F000000), Color(0x1F000000),
+    cardSurface = Color(0xFFFFFFFF), cardOutline = Color(0x1A1A1C24))
 
 val LocalPalette = staticCompositionLocalOf { darkPalette }
 
@@ -134,8 +141,12 @@ fun AppBackground(modifier: Modifier = Modifier, content: @Composable BoxScope.(
     )
 }
 
-/** The card surface: translucent fill + hairline (the iOS material / Liquid Glass stand-in), optional tint. */
+/**
+ * The dashboard card surface (Material 3 filled card with depth): a solid tonal surface a step above the app
+ * background, a soft 2 dp shadow, a 1 dp outline, and an optional state tint on top.
+ */
 fun Modifier.glass(palette: Palette, shape: Shape = Theme.cardShape, tint: Color? = null): Modifier =
-    this.background(palette.cardFill, shape)
+    this.shadow(2.dp, shape, clip = false, ambientColor = Color.Black.copy(alpha = if (palette.dark) 0.5f else 0.18f), spotColor = Color.Black.copy(alpha = if (palette.dark) 0.5f else 0.18f))
+        .background(palette.cardSurface, shape)
         .then(if (tint != null) Modifier.background(tint.copy(alpha = 0.12f), shape) else Modifier)
-        .border(0.5.dp, palette.cardBorder, shape)
+        .border(1.dp, palette.cardOutline, shape)
