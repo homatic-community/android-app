@@ -42,9 +42,21 @@ class HomaticApp : Application() {
             runCatching { assets.open("plugins/$name").use { it.readBytes().decodeToString() } }.getOrNull()
         }
         com.istvanmakary.homatic.plugins.registry.RegistryChannel.debugChannels = BuildConfig.DEBUG_TOOLS
+        com.istvanmakary.homatic.plugins.host.PluginImageSource.debugTools = BuildConfig.DEBUG_TOOLS
         HAQuickClient.currentPath = { network.snapshot() }
         HAQuickClient.currentSSID = { network.currentSSID() }
         com.istvanmakary.homatic.push.Notifier.createChannel(this)
+    }
+
+    /** Low memory: plugin contexts without a visible card go first (iOS: didReceiveMemoryWarning). */
+    override fun onTrimMemory(level: Int) {
+        super.onTrimMemory(level)
+        if (level >= TRIM_MEMORY_RUNNING_LOW) com.istvanmakary.homatic.ui.plugins.PluginHosts.trimMemory()
+    }
+
+    override fun onLowMemory() {
+        super.onLowMemory()
+        com.istvanmakary.homatic.ui.plugins.PluginHosts.trimMemory()
     }
 }
 

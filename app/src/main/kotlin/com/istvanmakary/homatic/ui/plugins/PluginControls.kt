@@ -411,7 +411,7 @@ internal fun PluginPicker(p: Map<String, JSON>, dispatch: PluginDispatch?) {
                 val sel = o.value == current
                 Box(
                     Modifier.weight(1f).clip(RoundedCornerShape(7.dp)).then(if (sel) Modifier.background(if (palette.dark) Color(0xFF636366) else Color.White) else Modifier)
-                        .clickable(enabled = !off, interactionSource = remember { MutableInteractionSource() }, indication = null) { select(o.value) }
+                        .clickable(enabled = !off, ) { select(o.value) }
                         .padding(vertical = 6.dp, horizontal = 4.dp),
                     contentAlignment = Alignment.Center,
                 ) { Text(o.label, style = TextStyle(fontSize = 13.sp, fontWeight = if (sel) FontWeight.SemiBold else FontWeight.Normal), color = palette.primary, maxLines = 1) }

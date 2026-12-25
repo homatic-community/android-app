@@ -373,7 +373,7 @@ private fun PluginButton(p: Map<String, JSON>, label: String, dispatch: PluginDi
     val pad = if (variant == "bordered" || variant == "prominent") PaddingValues(horizontal = 12.dp, vertical = 6.dp) else PaddingValues(0.dp)
     Box(
         Modifier.alpha(if (off) 0.4f else 1f).clip(shape).background(bg)
-            .clickable(enabled = !off, interactionSource = remember { MutableInteractionSource() }, indication = null) {
+            .clickable(enabled = !off, ) {
                 p.cb("onPress")?.let { dispatch?.invoke(it, JsonObjectEmpty) }
             }
             .semantics { contentDescription = p.a11y ?: label }.padding(pad),

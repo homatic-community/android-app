@@ -175,7 +175,7 @@ fun MusicLibraryHome(state: MusicHomeState, topInset: Dp, modifier: Modifier = M
                     MusicSectionHeader(tr("Library"), Modifier.padding(bottom = 4.dp))
                     val cats = listOf(MAMediaType.artist, MAMediaType.album, MAMediaType.track, MAMediaType.playlist, MAMediaType.radio, MAMediaType.podcast)
                     cats.forEach { t ->
-                        Row(Modifier.fillMaxWidth().clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { nav.open(t) }.padding(vertical = 12.dp),
+                        Row(Modifier.fillMaxWidth().clickable() { nav.open(t) }.padding(vertical = 12.dp),
                             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                             Box(Modifier.width(28.dp), contentAlignment = Alignment.Center) { MdiIcon(t.symbol, Theme.accent, 24.dp) }
                             Text(t.title, Modifier.weight(1f), style = Body17, color = palette.primary)
@@ -207,7 +207,7 @@ fun MusicRecentSearches(onPick: (String) -> Unit, topInset: Dp, modifier: Modifi
         } else {
             MusicSectionHeader(tr("Recent searches")) { TextButton({ m.clearRecentSearches() }) { Text(tr("Clear"), style = Typo.header, color = Theme.accent) } }
             recent.forEach { s ->
-                Row(Modifier.fillMaxWidth().clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { onPick(s) }.padding(vertical = 10.dp),
+                Row(Modifier.fillMaxWidth().clickable() { onPick(s) }.padding(vertical = 10.dp),
                     verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     MdiIcon("mdi:clock-time-four-outline", palette.secondary, 20.dp)
                     Text(s, Modifier.weight(1f), style = Typo.rowName, color = palette.primary)
@@ -243,8 +243,10 @@ fun MusicSearchResults(query: String, topInset: Dp, modifier: Modifier = Modifie
             error = e.message
         } finally { loading = false }
     }
-    // Opening a result (or leaving the search) keeps the query among the recent ones.
-    androidx.compose.runtime.DisposableEffect(query) { onDispose { m.rememberSearch(query) } }
+    // Opening a result, leaving the search or clearing the query keeps the query among the recent ones – not every
+    // keystroke's prefix (iOS MusicScreen: onDisappear + query becoming empty; this view leaves when the query empties).
+    val latestQuery by androidx.compose.runtime.rememberUpdatedState(query)
+    androidx.compose.runtime.DisposableEffect(Unit) { onDispose { m.rememberSearch(latestQuery) } }
     LazyColumn(modifier.fillMaxSize(), contentPadding = PaddingValues(top = 4.dp + topInset, bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         item("chips") {
             LazyRow(contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -291,7 +293,7 @@ fun MusicSearchResults(query: String, topInset: Dp, modifier: Modifier = Modifie
 @Composable
 private fun Chip(title: String, selected: Boolean, onClick: () -> Unit) {
     val palette = LocalPalette.current
-    Text(title, Modifier.clip(RoundedChip).pill(selected).clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onClick)
+    Text(title, Modifier.clip(RoundedChip).pill(selected).clickable(onClick = onClick)
         .padding(horizontal = 12.dp, vertical = 7.dp), style = Typo.header, color = if (selected) androidx.compose.ui.graphics.Color.White else palette.primary)
 }
 
@@ -316,14 +318,14 @@ fun MusicSearchBar(query: String, onQuery: (String) -> Unit, active: Boolean, on
                     keyboardActions = KeyboardActions(onSearch = { m.rememberSearch(query); keyboard?.hide() }))
             }
             if (query.isNotEmpty()) {
-                Box(Modifier.size(24.dp).clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { onQuery("") }, contentAlignment = Alignment.Center) {
+                Box(Modifier.size(24.dp).clickable() { onQuery("") }, contentAlignment = Alignment.Center) {
                     MdiIcon("mdi:close-circle", palette.secondary, 20.dp)
                 }
             }
         }
         if (active || query.isNotEmpty()) {
             Text(tr("Cancel"), style = Body17, color = Theme.accent,
-                modifier = Modifier.clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {
+                modifier = Modifier.clickable() {
                     onQuery(""); focusManager.clearFocus(); onActive(false)
                 })
         }
@@ -414,7 +416,7 @@ fun MusicLibraryMenu(order: String, onOrder: (String) -> Unit, favoritesOnly: Bo
     var open by remember { mutableStateOf(false) }
     val orders = listOf("name" to tr("Name"), "timestamp_added_desc" to tr("Recently added"), "last_played_desc" to tr("Recently played"), "play_count_desc" to tr("Most played"))
     Box {
-        Box(Modifier.size(44.dp).clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { open = true }, contentAlignment = Alignment.Center) {
+        Box(Modifier.size(44.dp).clickable() { open = true }, contentAlignment = Alignment.Center) {
             MdiIcon("mdi:sort-variant", palette.primary, 24.dp)
         }
         DropdownMenu(open, { open = false }) {

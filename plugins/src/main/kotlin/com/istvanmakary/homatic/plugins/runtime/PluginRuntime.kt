@@ -10,13 +10,15 @@ import java.util.concurrent.atomic.AtomicInteger
  * The app-wide JS executor: one dedicated thread for every plugin context, jobs in order (iOS `PluginRuntime` +
  * `JSThread`). A job that runs past the watchdog limit is interrupted by QuickJS ([PluginJSContext.Hung]); its owner
  * is disabled for the session and its queued jobs are dropped – the thread itself stays healthy, so other plugins
- * keep running (iOS has to abandon the thread instead).
+ * keep running (iOS has to abandon the thread instead). After [MAX_INTERRUPTED] such jobs every plugin is off until
+ * the app restarts ([allDisabled]), as on iOS after three abandoned threads.
  */
 class PluginRuntime {
     private class Job(val owner: String, val run: () -> Unit)
 
     private val queue = LinkedBlockingQueue<Job>()
     private val hung = java.util.concurrent.ConcurrentHashMap.newKeySet<String>()
+    private val interrupted = AtomicInteger()
     private val busy = AtomicInteger()
     /** Called (on the JS thread) when an owner hung; the host disables it and tells the user. */
     @Volatile var onHung: (String) -> Unit = {}
@@ -32,12 +34,18 @@ class PluginRuntime {
 
     fun isHung(owner: String) = owner in hung
 
+    /** Jobs QuickJS had to interrupt this session (iOS: abandoned threads). */
+    val interruptedJobs: Int get() = interrupted.get()
+
+    /** After [MAX_INTERRUPTED] hangs in a session every plugin stays off until the app is relaunched (iOS `allDisabled`). */
+    val allDisabled: Boolean get() = interrupted.get() >= MAX_INTERRUPTED
+
     /** Nothing running and nothing queued (screenshot stories wait for it). */
     val isIdle: Boolean get() = busy.get() == 0 && queue.isEmpty()
 
     /** Runs `job` on the JS thread after the jobs queued before it. Dropped if `owner` hung. */
     fun enqueue(owner: String, job: () -> Unit) {
-        if (owner in hung) return
+        if (owner in hung || allDisabled) return
         busy.incrementAndGet()
         queue.put(Job(owner, job))
     }
@@ -55,10 +63,11 @@ class PluginRuntime {
         while (true) {
             val job = queue.take()
             try {
-                if (job.owner !in hung) job.run()
+                if (job.owner !in hung && !allDisabled) job.run()
             } catch (e: PluginJSContext.Hung) {
                 hung += e.owner
-                AppLog.metrics.error("plugin ${e.owner.substringBefore('#')} blocked the JS thread: disabled")
+                val count = interrupted.incrementAndGet()
+                AppLog.metrics.error("plugin ${e.owner.substringBefore('#')} blocked the JS thread: disabled ($count interrupted)")
                 runCatching { onHung(e.owner) }
                 hungListeners.forEach { l -> runCatching { l(e.owner) } }
             } catch (e: Throwable) {
@@ -69,10 +78,23 @@ class PluginRuntime {
         }
     }
 
-    /** Tests: forget hung owners. */
-    fun resetForTests() = hung.clear()
+    /**
+     * Tests: a clean runtime – queued jobs of earlier tests are dropped and the running one is waited for, so a plugin
+     * that hung in a previous test can't hang again (and count towards [allDisabled]) during the next one.
+     */
+    fun resetForTests() {
+        interrupted.set(0)
+        val dropped = ArrayList<Job>()
+        queue.drainTo(dropped)
+        busy.addAndGet(-dropped.size)
+        sync("reset") { } // the job running now (if any) finishes or is interrupted first
+        hung.clear()
+        interrupted.set(0)
+    }
 
     companion object {
+        const val MAX_INTERRUPTED = 3
+
         val shared by lazy { PluginRuntime() }
     }
 }

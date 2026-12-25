@@ -146,7 +146,7 @@ private fun Titles(p: Entity, queue: MAQueue, expanded: Boolean, openArtist: ((M
             queue.streamQuality?.takeIf { p.hasMedia }?.let { QualityBadge(it, Modifier.padding(top = 2.dp)) }
         }
         if (store.music.collectAsState().value.favouriteButton[p.id] != null && p.hasMedia) {
-            Box(Modifier.size(44.dp).clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { m.favouriteCurrent() }
+            Box(Modifier.size(44.dp).clickable() { m.favouriteCurrent() }
                 .semantics { contentDescription = tr("Add to favorites") }, contentAlignment = Alignment.Center) {
                 MdiIcon("mdi:heart-outline", Pink, 28.dp)
             }
@@ -161,9 +161,9 @@ private fun ArtistLine(name: String, queue: MAQueue, openArtist: ((MAItem) -> Un
     var menu by remember { mutableStateOf(false) }
     val label = @Composable { mod: Modifier -> Text(name, mod, style = Body17, color = Theme.accent, maxLines = 1, overflow = TextOverflow.Ellipsis) }
     when {
-        openArtist != null && artists.size == 1 -> label(Modifier.clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { openArtist(artists[0]) })
+        openArtist != null && artists.size == 1 -> label(Modifier.clickable() { openArtist(artists[0]) })
         openArtist != null && artists.size > 1 -> Box {
-            label(Modifier.clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { menu = true })
+            label(Modifier.clickable() { menu = true })
             DropdownMenu(menu, { menu = false }) {
                 artists.forEach { a -> DropdownMenuItem(text = { Text(a.name) }, onClick = { menu = false; openArtist(a) }) }
             }
@@ -185,7 +185,7 @@ private fun PlayPause(p: Entity) {
     val pending = m.pending(slow)
     val inverse = MaterialTheme.colorScheme.background
     val haptics = LocalHapticFeedback.current
-    Box(Modifier.size(64.dp).clip(CircleShape).background(palette.primary).clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {
+    Box(Modifier.size(64.dp).clip(CircleShape).background(palette.primary).clickable() {
         haptics.performHapticFeedback(HapticFeedbackType.LongPress)
         m.control("media_play_pause", on = p.id)
     }, contentAlignment = Alignment.Center) {
@@ -216,7 +216,7 @@ private fun Transport(p: Entity) {
 
 @Composable
 private fun TransportButton(icon: String, size: androidx.compose.ui.unit.Dp, tint: Color, p: Entity, onClick: () -> Unit) {
-    Box(Modifier.size(48.dp).clickable(enabled = !p.isUnavailable, interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onClick), contentAlignment = Alignment.Center) {
+    Box(Modifier.size(48.dp).clickable(enabled = !p.isUnavailable, onClick = onClick), contentAlignment = Alignment.Center) {
         MdiIcon(icon, tint, size)
     }
 }
@@ -373,7 +373,7 @@ private fun bump(state: TileSliderState, step: Double, dir: Double, read: () -> 
 private fun StepButton(icon: String, description: String, onClick: () -> Unit) {
     val palette = LocalPalette.current
     Box(Modifier.size(30.dp).clip(CircleShape).background(palette.primary.copy(alpha = 0.14f))
-        .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onClick).semantics { contentDescription = description },
+        .clickable(onClick = onClick).semantics { contentDescription = description },
         contentAlignment = Alignment.Center) { MdiIcon(icon, palette.primary, 16.dp) }
 }
 
@@ -382,7 +382,7 @@ private fun volumeOf(e: Entity) = e.attributes["volume_level"].double ?: 0.0
 @Composable
 private fun MuteButton(muted: Boolean, onClick: () -> Unit) {
     val palette = LocalPalette.current
-    Box(Modifier.size(28.dp, 36.dp).clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onClick)
+    Box(Modifier.size(28.dp, 36.dp).clickable(onClick = onClick)
         .semantics { contentDescription = if (muted) tr("Unmute") else tr("Mute") }, contentAlignment = Alignment.Center) {
         MdiIcon(if (muted) "mdi:volume-off" else "mdi:volume-high", if (muted) Orange else palette.secondary, 22.dp)
     }
@@ -425,7 +425,7 @@ fun PlayerVolume(player: Entity, expandedInitially: Boolean = false) {
                     m.control("volume_set", mapOf("volume_level" to json(Math.round(v * 100) / 100.0)), mem.id)
                 }
             }, state, Modifier.weight(1f))
-            Box(Modifier.size(28.dp, 36.dp).clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { expanded = !expanded }
+            Box(Modifier.size(28.dp, 36.dp).clickable() { expanded = !expanded }
                 .semantics { contentDescription = if (expanded) tr("Hide speakers") else tr("Show speakers") }, contentAlignment = Alignment.Center) {
                 MdiIcon(if (expanded) "mdi:chevron-up" else "mdi:chevron-down", palette.secondary, 22.dp)
             }

@@ -51,7 +51,8 @@ class HTTPRegistryTransport(private val base: HttpUrl, private val client: OkHtt
     private companion object {
         val PATH = Regex("^[a-z0-9._/-]+$")
         val shared: OkHttpClient by lazy {
-            OkHttpClient.Builder().connectTimeout(20, TimeUnit.SECONDS).readTimeout(20, TimeUnit.SECONDS).cache(null).build()
+            OkHttpClient.Builder().connectTimeout(20, TimeUnit.SECONDS).readTimeout(20, TimeUnit.SECONDS).cache(null)
+                .addNetworkInterceptor(com.istvanmakary.homatic.core.LocalCleartextOnly).build()
         }
     }
 }

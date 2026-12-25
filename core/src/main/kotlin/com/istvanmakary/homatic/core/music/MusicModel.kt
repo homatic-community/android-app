@@ -166,7 +166,7 @@ class MusicModel(val store: HAStore, private val prefs: MusicPrefs = MusicPrefs.
         } else api.addonSlug = store.music.value.addonSlug
         apiFailedAt?.let { if (System.currentTimeMillis() - it < 60_000) return null }
         return try { f() } catch (e: CancellationException) { throw e } catch (e: Throwable) {
-            AppLog.actions.error("Music Assistant API: ${e.message}")
+            AppLog.actions.error("Music Assistant API: ${com.istvanmakary.homatic.core.Telemetry.describe(e)}")
             apiFailedAt = System.currentTimeMillis()
             null
         }

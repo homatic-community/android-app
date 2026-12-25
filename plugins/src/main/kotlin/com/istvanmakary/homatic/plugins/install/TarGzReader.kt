@@ -1,12 +1,9 @@
 package com.istvanmakary.homatic.plugins.install
 
-import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
-import java.io.IOException
 import java.nio.charset.CharacterCodingException
 import java.nio.charset.CodingErrorAction
 import java.text.Normalizer
-import java.util.zip.GZIPInputStream
 
 /**
  * Reads a plugin package (.tgz) into memory – nothing touches the disk until every entry passed.
@@ -93,25 +90,44 @@ object TarGzReader {
         return sum == want
     }
 
-    /** gzip → tar bytes, stopping past `cap`. */
+    /**
+     * gzip → tar bytes, stopping past `cap`. Exactly one gzip member (like iOS): trailing data after it – a second
+     * member or garbage, which `GZIPInputStream` would silently read on – is corrupt, and so is a wrong ISIZE / CRC.
+     */
     fun gunzip(d: ByteArray, cap: Int): ByteArray {
         if (d.size < 18 || d[0] != 0x1f.toByte() || d[1] != 0x8b.toByte() || d[2].toInt() != 8) fail(Failure.corrupt)
+        val flags = d[3].toInt()
+        var p = 10
+        if (flags and 4 != 0) { if (p + 2 > d.size) fail(Failure.corrupt); p += 2 + ((d[p].toInt() and 0xFF) or ((d[p + 1].toInt() and 0xFF) shl 8)) }
+        if (flags and 8 != 0) { while (p < d.size && d[p] != 0.toByte()) p++; p++ }
+        if (flags and 16 != 0) { while (p < d.size && d[p] != 0.toByte()) p++; p++ }
+        if (flags and 2 != 0) p += 2
+        if (p >= d.size - 8) fail(Failure.corrupt)
+        val bodyEnd = d.size - 8
+        fun le(o: Int) = (d[o].toLong() and 0xFF) or ((d[o + 1].toLong() and 0xFF) shl 8) or ((d[o + 2].toLong() and 0xFF) shl 16) or ((d[o + 3].toLong() and 0xFF) shl 24)
+        val crc = le(bodyEnd)
+        val isize = le(bodyEnd + 4)
         val out = ByteArrayOutputStream()
+        val inflater = java.util.zip.Inflater(true)
         try {
-            GZIPInputStream(ByteArrayInputStream(d)).use { zin ->
-                val buf = ByteArray(64 * 1024)
-                while (true) {
-                    val n = zin.read(buf)
-                    if (n < 0) break
-                    out.write(buf, 0, n)
-                    if (out.size() > cap) fail(Failure.tooLarge)
-                }
+            inflater.setInput(d, p, bodyEnd - p)
+            val buf = ByteArray(64 * 1024)
+            while (!inflater.finished()) {
+                val n = inflater.inflate(buf)
+                if (n == 0 && (inflater.needsInput() || inflater.needsDictionary())) fail(Failure.corrupt)
+                out.write(buf, 0, n)
+                if (out.size() > cap) fail(Failure.tooLarge)
             }
-        } catch (e: Error) {
-            throw e
-        } catch (e: IOException) {
+            // Deflate data ended before the trailer: something sits between (a second member, garbage).
+            if (inflater.remaining != 0) fail(Failure.corrupt)
+        } catch (e: java.util.zip.DataFormatException) {
             fail(Failure.corrupt)
+        } finally {
+            inflater.end()
         }
-        return out.toByteArray()
+        val bytes = out.toByteArray()
+        if (bytes.size.toLong() and 0xFFFFFFFFL != isize) fail(Failure.corrupt)
+        if (java.util.zip.CRC32().apply { update(bytes) }.value != crc) fail(Failure.corrupt)
+        return bytes
     }
 }

@@ -155,3 +155,32 @@ class CatalogFile(private val file: File) {
     @Synchronized
     fun clear() { cached = emptyList(); file.delete() }
 }
+
+/**
+ * The shortcut variants of an entity, like the iOS Siri intents (`EntityIntents.swift`): Toggle, Turn On, Turn Off, Open or
+ * Unlock (locks and covers only), Run (scenes, scripts, buttons). Ids are the trampoline's kinds.
+ */
+object ShortcutVariants {
+    const val TOGGLE = "toggle"
+    const val ON = "on"
+    const val OFF = "off"
+
+    /** What a shortcut of `domain` can do, the default (plain tap) first. Empty: no shortcuts for the domain. */
+    fun of(domain: String): List<String> = when {
+        domain in WidgetDomains.actions -> listOf(TOGGLE)
+        // "On" of a lock / cover is Open or Unlock (iOS `OpenEntityIntent`); "off" locks / closes.
+        domain in WidgetDomains.toggles -> listOf(TOGGLE, ON, OFF)
+        else -> emptyList()
+    }
+
+    /** `entity:<id>` for the toggle (as before variants existed), `entity:<id>:<kind>` for the others. */
+    fun shortcutID(entityID: String, kind: String) = if (kind == TOGGLE) "entity:$entityID" else "entity:$entityID:$kind"
+
+    /** The entity id and kind back from a shortcut id; null for ids that aren't ours. */
+    fun parse(shortcutID: String): Pair<String, String>? {
+        if (!shortcutID.startsWith("entity:")) return null
+        val parts = shortcutID.removePrefix("entity:").split(':')
+        val kind = parts.getOrNull(1) ?: TOGGLE
+        return if (parts.size <= 2 && parts[0].isNotEmpty() && kind in setOf(TOGGLE, ON, OFF)) parts[0] to kind else null
+    }
+}

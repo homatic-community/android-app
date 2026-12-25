@@ -13,14 +13,14 @@ import androidx.lifecycle.lifecycleScope
 import com.istvanmakary.homatic.core.AppLog
 import com.istvanmakary.homatic.core.EntityService
 import com.istvanmakary.homatic.core.HAQuickClient
-import com.istvanmakary.homatic.core.Telemetry
+import com.istvanmakary.homatic.core.exposure.WidgetDomains
 import com.istvanmakary.homatic.core.tr
 import kotlinx.coroutines.launch
 
 /**
  * Runs one entity action for widgets, Quick Settings tiles, Device Controls and App Shortcuts (iOS App Intents).
- * Not exported: only this app's own PendingIntents and shortcuts reach it. Unlocking, or opening a cover / garage door /
- * gate ([EntityService.isSensitive], judged on the entity's *current* state) needs a BiometricPrompt first (strong
+ * Not exported: only this app's own PendingIntents and shortcuts reach it. Every action on a lock or cover / garage door / gate
+ * ([WidgetDomains.guarded]; locking and closing too, one policy per action type like iOS) needs a BiometricPrompt first (strong
  * biometric or the device credential), like iOS asking for Face ID. The call goes out once ([HAQuickClient]).
  */
 class ActionTrampolineActivity : FragmentActivity() {
@@ -40,7 +40,8 @@ class ActionTrampolineActivity : FragmentActivity() {
                 KIND_OFF -> EntityService.turnOff(state.domain)
                 else -> EntityService.toggle(state.domain, state.state)
             } ?: run { fail(tr("%@ can't do that.", state.name)); return@launch }
-            if (EntityService.isSensitive(call, state.state)) authenticate(state.name) { run(call, entityID, state.name, state.state) }
+            // One policy per action type (iOS ToggleGuardedWidgetEntityIntent): locking / closing asks as well as unlocking / opening.
+            if (call.domain in WidgetDomains.guarded || EntityService.isSensitive(call, state.state)) authenticate(state.name) { run(call, entityID, state.name, state.state) }
             else run(call, entityID, state.name, state.state)
         }
     }
@@ -72,10 +73,9 @@ class ActionTrampolineActivity : FragmentActivity() {
                 }
                 com.istvanmakary.homatic.widgets.PhoneIntegrations.afterAction(this@ActionTrampolineActivity, entityID,
                     com.istvanmakary.homatic.core.exposure.WidgetStateCache.optimisticState(call.domain, on))
-                Telemetry.signal("Shortcut.ran", mapOf("domain" to call.domain, "source" to (intent.getStringExtra(EXTRA_SOURCE) ?: "-")))
                 finish()
             } catch (e: Exception) {
-                AppLog.actions.error("${call.domain}.${call.service} from ${intent.getStringExtra(EXTRA_SOURCE)} failed: ${e.message}")
+                AppLog.actions.error("${call.domain}.${call.service} from ${intent.getStringExtra(EXTRA_SOURCE)} failed: ${com.istvanmakary.homatic.core.Telemetry.describe(e)}")
                 fail(e.message ?: name)
             }
         }

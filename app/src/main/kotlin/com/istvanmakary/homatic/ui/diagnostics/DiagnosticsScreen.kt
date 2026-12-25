@@ -64,7 +64,7 @@ import java.time.format.DateTimeFormatter
 /** Fixed lines and reports instead of the log / the kept report files (previews / catalog; iOS `preset`). */
 data class DiagnosticsPreset(val lines: List<AppLog.Line>, val reports: List<ExitReports.Report> = emptyList())
 
-private val categories = listOf("all", "connection", "dashboard", "actions", "metrics")
+private val categories = listOf("all", "connection", "dashboard", "actions", "push", "metrics")
 private val time = DateTimeFormatter.ofPattern("HH:mm:ss").withZone(ZoneId.systemDefault())
 private val dayTime = DateTimeFormatter.ofPattern("MMM d HH:mm").withZone(ZoneId.systemDefault())
 

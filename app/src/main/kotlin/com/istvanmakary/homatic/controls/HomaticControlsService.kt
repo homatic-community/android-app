@@ -32,7 +32,7 @@ import java.util.function.Consumer
 
 /**
  * Device Controls (the quick-access panel, power menu on newer versions): exposed lights, switches, fans, locks, covers,
- * climate (on / off) and scenes / scripts / buttons (a tap runs them).
+ * climate, media players, sirens, humidifiers and automations (on / off) and scenes / scripts / buttons (a tap runs them).
  *
  * Bound only by the system (`android.permission.BIND_CONTROLS`), never by other apps. Locks and covers are
  * `authRequired` – the system asks to unlock / authenticate before it delivers their action – and aren't offered below
@@ -103,7 +103,7 @@ class HomaticControlsService : ControlsProviderService() {
                 consumer.accept(ControlAction.RESPONSE_OK)
                 push(publisher ?: return@launch, listOf(controlId))
             } catch (e: Exception) {
-                AppLog.actions.error("control ${call.domain}.${call.service} failed: ${e.message}")
+                AppLog.actions.error("control ${call.domain}.${call.service} failed: ${com.istvanmakary.homatic.core.Telemetry.describe(e)}")
                 consumer.accept(ControlAction.RESPONSE_FAIL)
             }
         }
@@ -136,6 +136,14 @@ class HomaticControlsService : ControlsProviderService() {
             "fan" -> DeviceTypes.TYPE_FAN
             "lock" -> DeviceTypes.TYPE_LOCK
             "climate" -> DeviceTypes.TYPE_THERMOSTAT
+            "humidifier" -> if (item.state?.entity?.deviceClass == "dehumidifier") DeviceTypes.TYPE_DEHUMIDIFIER else DeviceTypes.TYPE_HUMIDIFIER
+            "media_player" -> when (item.state?.entity?.deviceClass) {
+                "tv" -> DeviceTypes.TYPE_TV
+                "receiver" -> DeviceTypes.TYPE_SET_TOP
+                else -> DeviceTypes.TYPE_GENERIC_ON_OFF
+            }
+            // A siren and an automation's enabled switch: plain on / off.
+            "siren", "automation" -> DeviceTypes.TYPE_GENERIC_ON_OFF
             "cover" -> {
                 val e = item.state?.entity
                 when (e?.deviceClass) {

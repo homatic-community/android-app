@@ -105,7 +105,7 @@ private fun DetailHeader(item: MAItem, children: List<MAItem>) {
 @Composable
 private fun ActionButton(title: String, icon: String, modifier: Modifier, onClick: () -> Unit) {
     val palette = LocalPalette.current
-    Row(modifier.glass(palette, RoundedCornerShape(14.dp)).clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onClick).padding(vertical = 12.dp),
+    Row(modifier.glass(palette, RoundedCornerShape(14.dp)).clickable(onClick = onClick).padding(vertical = 12.dp),
         horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
         MdiIcon(icon, Theme.accent, 22.dp)
         Spacer(Modifier.size(8.dp))

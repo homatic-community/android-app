@@ -20,6 +20,7 @@ import com.google.firebase.messaging.RemoteMessage
 import com.istvanmakary.homatic.HomaticApp
 import com.istvanmakary.homatic.MainActivity
 import com.istvanmakary.homatic.R
+import com.istvanmakary.homatic.core.AppLog
 import com.istvanmakary.homatic.core.HAQuickClient
 import com.istvanmakary.homatic.core.push.PushContent
 import com.istvanmakary.homatic.core.tr
@@ -62,9 +63,31 @@ object Notifier {
     /** Same cap as iOS: nothing bigger is read in. */
     private const val MAX_IMAGE_BYTES = 10L shl 20
 
+    /** `interruption-level` passive: no sound or heads-up. */
+    const val CHANNEL_PASSIVE = "home_assistant_passive"
+    /** `interruption-level` time-sensitive: loud and heads-up like active, kept apart so the user can tune it. */
+    const val CHANNEL_TIME_SENSITIVE = "home_assistant_time_sensitive"
+
+    /** Channel and importance per level (none = active). */
+    fun channelFor(level: PushContent.Interruption?): Pair<String, Int> = when (level) {
+        PushContent.Interruption.Passive -> CHANNEL_PASSIVE to NotificationManager.IMPORTANCE_LOW
+        PushContent.Interruption.TimeSensitive -> CHANNEL_TIME_SENSITIVE to NotificationManager.IMPORTANCE_HIGH
+        else -> CHANNEL to NotificationManager.IMPORTANCE_HIGH
+    }
+
+    /** Idempotent: creating an existing channel changes nothing (the user's own channel settings stay). */
     fun createChannel(context: Context) {
         val m = context.getSystemService(NotificationManager::class.java)
-        m.createNotificationChannel(NotificationChannel(CHANNEL, tr("Home Assistant"), NotificationManager.IMPORTANCE_HIGH))
+        val name = tr("Home Assistant")
+        for (level in listOf(null, PushContent.Interruption.Passive, PushContent.Interruption.TimeSensitive)) {
+            val (id, importance) = channelFor(level)
+            val title = when (level) {
+                PushContent.Interruption.Passive -> "$name (${tr("Passive")})"
+                PushContent.Interruption.TimeSensitive -> "$name (${tr("Time Sensitive")})"
+                else -> name
+            }
+            m.createNotificationChannel(NotificationChannel(id, title, importance))
+        }
     }
 
     fun show(context: Context, content: PushContent, picture: Bitmap?) {
@@ -74,37 +97,53 @@ object Notifier {
         val tag = content.tag
         // A tag replaces the earlier notification with the same tag; untagged ones each get their own id.
         val id = if (tag != null) 0 else (System.currentTimeMillis() and 0x7fffffff).toInt()
-        val b = NotificationCompat.Builder(context, CHANNEL)
+        val (channel, importance) = channelFor(content.interruption)
+        val b = NotificationCompat.Builder(context, channel)
             .setSmallIcon(R.drawable.ic_stat_homatic)
             .setContentText(content.message)
             .setStyle(NotificationCompat.BigTextStyle().bigText(content.message))
             .setAutoCancel(true)
-            .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .setPriority(if (importance == NotificationManager.IMPORTANCE_LOW) NotificationCompat.PRIORITY_LOW else NotificationCompat.PRIORITY_HIGH)
             .setCategory(NotificationCompat.CATEGORY_MESSAGE)
             .setContentIntent(openApp(context, content.link, tag, id))
         content.title?.let { b.setContentTitle(it) }
+        content.subtitle?.let { b.setSubText(it) }
+        content.ttlSeconds?.let { b.setTimeoutAfter(it * 1000L) }
+        content.group?.let { b.setGroup(it) }
         if (picture != null) {
             b.setLargeIcon(picture)
             b.setStyle(NotificationCompat.BigPictureStyle().bigPicture(picture).bigLargeIcon(null as Bitmap?).setSummaryText(content.message))
         }
         for (a in content.actions.take(MAX_BUTTONS)) b.addAction(button(context, content, a, tag, id))
-        NotificationManagerCompat.from(context).notify(tag, id, b.build())
+        val manager = NotificationManagerCompat.from(context)
+        manager.notify(tag, id, b.build())
+        // A group needs a summary to stack under (iOS thread-id); it stays silent, the children alert.
+        content.group?.let { g ->
+            manager.notify(GROUP_PREFIX + g, 0, NotificationCompat.Builder(context, channel)
+                .setSmallIcon(R.drawable.ic_stat_homatic).setGroup(g).setGroupSummary(true)
+                .setGroupAlertBehavior(NotificationCompat.GROUP_ALERT_CHILDREN).setAutoCancel(true)
+                .setContentIntent(openApp(context, null, GROUP_PREFIX + g, 0)).build())
+        }
+        AppLog.push.info("notification shown (level ${content.interruption ?: "default"}, ${content.actions.size} buttons, group ${content.group != null})")
     }
+
+    private const val GROUP_PREFIX = "group:"
 
     private fun button(context: Context, content: PushContent, a: PushContent.Action, tag: String?, id: Int): NotificationCompat.Action {
         val requestCode = (tag ?: id.toString()).hashCode() * 31 + a.id.hashCode()
         // A button with a link fires the event in a non-exported activity, which then opens the app (Android forbids
-        // starting it from a receiver; MainActivity is exported, so it never takes button data from an intent).
+        // starting an activity from a receiver after a notification tap; MainActivity is exported, so it never takes
+        // button data from an intent). A typed reply travels the same way: the activity reads the RemoteInput result.
         val uri = a.uri
         val intent = if (uri != null) PendingIntent.getActivity(context, requestCode,
             Intent(context, PushActionActivity::class.java).putExtras(extras(content, a.id, tag, id)).putExtra(EXTRA_LINK, uri),
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+            PendingIntent.FLAG_UPDATE_CURRENT or if (a.textInput) PendingIntent.FLAG_MUTABLE else PendingIntent.FLAG_IMMUTABLE)
         else PendingIntent.getBroadcast(context, requestCode,
             Intent(context, NotificationActionReceiver::class.java).putExtras(extras(content, a.id, tag, id)),
             PendingIntent.FLAG_UPDATE_CURRENT or if (a.textInput) PendingIntent.FLAG_MUTABLE else PendingIntent.FLAG_IMMUTABLE)
         val builder = NotificationCompat.Action.Builder(null, a.title, intent)
             .setAuthenticationRequired(a.authenticationRequired)
-        if (a.textInput && uri == null) builder.addRemoteInput(RemoteInput.Builder(REPLY_KEY).setLabel(a.title).build())
+        if (a.textInput) builder.addRemoteInput(RemoteInput.Builder(REPLY_KEY).setLabel(a.title).build())
         return builder.build()
     }
 
@@ -150,7 +189,8 @@ object Notifier {
     }.getOrNull()
 
     private val plain by lazy {
-        OkHttpClient.Builder().followRedirects(false).callTimeout(8, TimeUnit.SECONDS).build()
+        OkHttpClient.Builder().followRedirects(false).addNetworkInterceptor(com.istvanmakary.homatic.core.LocalCleartextOnly)
+            .callTimeout(8, TimeUnit.SECONDS).build()
     }
 
     private fun external(url: String): ByteArray {

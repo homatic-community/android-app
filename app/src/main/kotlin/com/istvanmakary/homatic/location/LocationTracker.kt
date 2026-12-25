@@ -158,7 +158,7 @@ class LocationTracker private constructor(context: Context) {
             val request = LocationRequest.Builder(Priority.PRIORITY_PASSIVE, 5 * 60_000L).setMinUpdateDistanceMeters(500f).build()
             LocationServices.getFusedLocationProviderClient(context).requestLocationUpdates(request, pending(LocationReceiver.ACTION_UPDATE, mutable = true))
             applyZones(zones)
-        }.onFailure { AppLog.actions.error("location services failed: ${it.message}") }
+        }.onFailure { AppLog.actions.error("location services failed: ${Telemetry.describe(it)}") }
     }
 
     private fun stopServices() {
@@ -263,7 +263,7 @@ class LocationTracker private constructor(context: Context) {
             if (e.code == 410) com.istvanmakary.homatic.push.PushManager.of(context).registrationGone()
             false
         } catch (e: Exception) {
-            AppLog.actions.error("update_location failed: ${e.message}")
+            AppLog.actions.error("update_location failed: ${Telemetry.describe(e)}")
             false
         }
     }

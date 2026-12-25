@@ -15,6 +15,9 @@ import com.istvanmakary.homatic.plugins.capabilities.PluginCapabilities
  * a readable entity's picture, or a `/local/` file.
  */
 object PluginImageSource {
+    /** Debug builds only (iOS `#if DEBUG`): a mock connection's paths need no signing. The app sets it from `BuildConfig.DEBUG_TOOLS`. */
+    @Volatile var debugTools = false
+
     /** A Frigate event the `frigate` profile returned to this card: `instance/event`, on a readable camera's instance. */
     class FrigateRef(val instance: String, val eventID: String, val media: String) {
         val isClip: Boolean get() = media == "clip"
@@ -66,7 +69,7 @@ object PluginImageSource {
 
     /** `auth/sign_path`: Frigate's proxy views need the user's session; the signature is short-lived and path-bound. */
     suspend fun sign(path: String, store: HAStore, expires: Int): String? {
-        if (store.connection.mock != null) return path
+        if (debugTools && store.connection.mock != null) return path
         val r = runCatching {
             store.connection.command(com.istvanmakary.homatic.core.jsonOf("type" to "auth/sign_path", "path" to path, "expires" to expires), 10_000)
         }.getOrNull()

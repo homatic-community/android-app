@@ -1,6 +1,8 @@
 package com.istvanmakary.homatic.ui.music
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.runtime.LaunchedEffect
+import com.istvanmakary.homatic.core.Telemetry
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -56,7 +58,7 @@ fun MusicPage(title: String, onBack: (() -> Unit)?, trailing: @Composable () -> 
     Column(Modifier.fillMaxSize()) {
         Box(Modifier.fillMaxWidth().height(56.dp).padding(horizontal = 8.dp), contentAlignment = Alignment.Center) {
             if (onBack != null) {
-                Box(Modifier.align(Alignment.CenterStart).size(44.dp).clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onBack), contentAlignment = Alignment.Center) {
+                Box(Modifier.align(Alignment.CenterStart).size(44.dp).clickable(onClick = onBack), contentAlignment = Alignment.Center) {
                     MdiIcon("mdi:arrow-left", palette.primary, 24.dp)
                 }
             }
@@ -71,7 +73,7 @@ fun MusicPage(title: String, onBack: (() -> Unit)?, trailing: @Composable () -> 
 @Composable
 fun BarButton(icon: String, onClick: () -> Unit) {
     val palette = LocalPalette.current
-    Box(Modifier.size(44.dp).glass(palette, CircleShape).clip(CircleShape).clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onClick),
+    Box(Modifier.size(44.dp).glass(palette, CircleShape).clip(CircleShape).clickable(onClick = onClick),
         contentAlignment = Alignment.Center) { MdiIcon(icon, palette.primary, 24.dp) }
 }
 
@@ -97,6 +99,8 @@ private fun MusicRootContent(initialQuery: String, root: MusicRoute?) {
     var showSettings by remember { mutableStateOf(false) }
     var showNowPlaying by remember { mutableStateOf(false) }
     val q = query.trim { it == ' ' || it == '\t' }
+    LaunchedEffect(Unit) { Telemetry.once("Feature.music", "Feature.music") }
+    LaunchedEffect(searchActive) { if (searchActive) Telemetry.once("Feature.musicSearch", "Feature.musicSearch") }
     val route = nav.stack.lastOrNull() ?: root
 
     BackHandler(enabled = nav.stack.isNotEmpty() || searchActive || query.isNotEmpty()) {

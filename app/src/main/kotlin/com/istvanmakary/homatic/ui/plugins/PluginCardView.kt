@@ -83,6 +83,12 @@ object PluginHosts {
         }
     }
 
+    /** Memory pressure: every live host ends the JS contexts of plugins without a visible card. */
+    fun trimMemory() {
+        val live = synchronized(hosts) { hosts.values.toList() }
+        for (h in live) h.trimMemory()
+    }
+
     /** Sign-out / server switch: the store's host ends its sessions. */
     fun release(store: HAStore) {
         synchronized(hosts) { hosts.remove(store) }?.close()

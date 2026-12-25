@@ -87,6 +87,7 @@ class PushManager private constructor(context: Context) {
                 }
             }
             registrations.register(userName, token)
+            AppLog.push.info("registered for push")
             Telemetry.signal("Push.enable", mapOf("result" to "registered"))
         } catch (e: CancellationException) { throw e } catch (e: Exception) {
             error = e.message ?: tr("Couldn't get a notification token. Please try again later.")
@@ -108,7 +109,7 @@ class PushManager private constructor(context: Context) {
         registrations.save(r.copy(pushToken = null)); bump()
         scope.launch {
             try { registrations.updatePushToken(r, null) } catch (e: CancellationException) { throw e } catch (e: Exception) {
-                AppLog.connection.error("dropping the push token failed: ${e.message}")
+                AppLog.push.error("dropping the push token failed: ${Telemetry.describe(e)}")
             }
         }
     }
@@ -156,9 +157,9 @@ class PushManager private constructor(context: Context) {
                     return
                 } catch (e: CancellationException) { throw e } catch (e: HAQuickClient.Failure.Http) {
                     if (e.code == 410) { registrationGone(); return }
-                    AppLog.connection.error("push token update failed: HTTP ${e.code}")
+                    AppLog.push.error("push token update failed: HTTP ${e.code}")
                 } catch (e: Exception) {
-                    AppLog.connection.error("push token update failed: ${e::class.simpleName}")
+                    AppLog.push.error("push token update failed: ${e::class.simpleName}")
                 }
             }
         }
@@ -170,9 +171,9 @@ class PushManager private constructor(context: Context) {
         try {
             HAQuickClient.post("api/webhook/${r.webhookID}", content.actionEvent(action, reply))
         } catch (e: CancellationException) { throw e } catch (e: HAQuickClient.Failure.Http) {
-            if (e.code == 410) registrationGone() else AppLog.actions.error("notification action failed: HTTP ${e.code}")
+            if (e.code == 410) registrationGone() else AppLog.push.error("notification action failed: HTTP ${e.code}")
         } catch (e: Exception) {
-            AppLog.actions.error("notification action failed: ${e::class.simpleName}")
+            AppLog.push.error("notification action failed: ${e::class.simpleName}")
         }
     }
 

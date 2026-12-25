@@ -139,7 +139,7 @@ fun MAItemRow(
     val tap = { if (item.canExpand) nav.open(item) else if (onPlay != null) onPlay() else m.play(item) }
     Row(
         modifier.fillMaxWidth().combinedClickable(
-            interactionSource = remember { MutableInteractionSource() }, indication = null,
+            
             onClick = { tap() }, onLongClick = { menu = true },
         ).padding(vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -173,7 +173,7 @@ fun MAItemRow(
         }
         if (item.favorite) MdiIcon("mdi:heart", Pink, 14.dp)
         Box {
-            Box(Modifier.size(32.dp, 40.dp).clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { menu = true },
+            Box(Modifier.size(32.dp, 40.dp).clickable() { menu = true },
                 contentAlignment = Alignment.Center) {
                 MdiIcon("mdi:dots-horizontal", palette.secondary, 22.dp)
             }
@@ -224,7 +224,7 @@ fun MAItemTile(item: MAItem, modifier: Modifier = Modifier, size: Dp? = 140.dp, 
     val w = if (size != null) modifier.width(size) else modifier.fillMaxWidth()
     Box {
         Column(
-            w.combinedClickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = tap, onLongClick = { menu = true }),
+            w.combinedClickable(onClick = tap, onLongClick = { menu = true }),
             horizontalAlignment = if (artist) Alignment.CenterHorizontally else Alignment.Start, verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             val art = Modifier.then(if (prominent) Modifier.shadow(12.dp, RoundedCornerShape(16.dp), ambientColor = Color.Black.copy(alpha = 0.22f), spotColor = Color.Black.copy(alpha = 0.22f)) else Modifier)
@@ -351,7 +351,7 @@ private fun MAQuickPick(item: MAItem, modifier: Modifier) {
     Box(modifier) {
         Row(
             Modifier.fillMaxWidth().height(56.dp).clip(shape).background(palette.secondary.copy(alpha = 0.13f))
-                .combinedClickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = tap, onLongClick = { menu = true }),
+                .combinedClickable(onClick = tap, onLongClick = { menu = true }),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             Artwork(item.imageURL, symbol = item.symbol, size = 56.dp, round = item.isArtist, corner = 0.dp)
@@ -371,7 +371,7 @@ fun MiniPlayer(onOpen: () -> Unit, modifier: Modifier = Modifier) {
     val slow by store.slow.collectAsState()
     val pending = m.pending(slow)
     Row(
-        modifier.fillMaxWidth().glass(palette, RoundedCornerShape(22.dp)).clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onOpen)
+        modifier.fillMaxWidth().glass(palette, RoundedCornerShape(22.dp)).clickable(onClick = onOpen)
             .padding(horizontal = 12.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
@@ -382,11 +382,11 @@ fun MiniPlayer(onOpen: () -> Unit, modifier: Modifier = Modifier) {
                 maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         if (p.hasMedia) {
-            Box(Modifier.size(40.dp).clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { m.control("media_play_pause", on = p.id) },
+            Box(Modifier.size(40.dp).clickable() { m.control("media_play_pause", on = p.id) },
                 contentAlignment = Alignment.Center) {
                 if (pending) PendingSpinner(24.dp) else MdiIcon(if (p.state == "playing") "mdi:pause" else "mdi:play", palette.primary, 24.dp)
             }
-            Box(Modifier.size(40.dp).clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { m.control("media_next_track", on = p.id) },
+            Box(Modifier.size(40.dp).clickable() { m.control("media_next_track", on = p.id) },
                 contentAlignment = Alignment.Center) { MdiIcon("mdi:skip-next", palette.primary, 24.dp) }
         }
     }
@@ -405,7 +405,7 @@ fun MusicPlayerTitle(modifier: Modifier = Modifier) {
     val p = m.player
     Box(modifier) {
         Row(
-            Modifier.clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { open = true }.padding(horizontal = 8.dp, vertical = 8.dp),
+            Modifier.clickable() { open = true }.padding(horizontal = 8.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             MdiIcon("mdi:speaker", Theme.accent, 22.dp)

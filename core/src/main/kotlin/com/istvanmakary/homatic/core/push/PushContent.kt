@@ -5,6 +5,7 @@ import com.istvanmakary.homatic.core.array
 import com.istvanmakary.homatic.core.bool
 import com.istvanmakary.homatic.core.format.DeepLink
 import com.istvanmakary.homatic.core.get
+import com.istvanmakary.homatic.core.int
 import com.istvanmakary.homatic.core.json
 import com.istvanmakary.homatic.core.obj
 import com.istvanmakary.homatic.core.parseJson
@@ -62,6 +63,26 @@ class PushContent(val message: String, val title: String?, val data: Map<String,
             data["url"].string?.let { s -> if (runCatching { URI(s).scheme }.getOrNull() == "homatic") return s }
             return data["entity_id"].string?.let(DeepLink::entity)
         }
+
+    /** HA's `subtitle` (a line under the title). */
+    val subtitle: String? get() = data["subtitle"].string?.takeIf { it.isNotEmpty() }
+
+    /** HA's `group`: notifications of one group stack together (iOS thread-id). */
+    val group: String? get() = data["group"].string?.takeIf { it.isNotEmpty() }?.take(64)
+
+    enum class Interruption { Passive, Active, TimeSensitive }
+
+    /** `push.interruption-level` (Companion format); `critical` and anything unknown count as none (iOS: needs an entitlement). */
+    val interruption: Interruption?
+        get() = when (data["push"]["interruption-level"].string) {
+            "passive" -> Interruption.Passive
+            "active" -> Interruption.Active
+            "time-sensitive" -> Interruption.TimeSensitive
+            else -> null
+        }
+
+    /** `ttl` seconds (the relay passes it to FCM; a notification delivered late still goes away after it). */
+    val ttlSeconds: Int? get() = data["ttl"].int?.takeIf { it > 0 }?.coerceAtMost(2_419_200)
 
     /** HA's `tag`: a newer notification with the same tag replaces the older one. */
     val tag: String? get() = data["tag"].string?.take(64)

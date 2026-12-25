@@ -4,13 +4,13 @@ import java.time.Instant
 import java.util.concurrent.atomic.AtomicInteger
 
 /**
- * In-process ring buffer with the iOS categories (connection, dashboard, actions, metrics), shown on the Diagnostics
+ * In-process ring buffer with the iOS categories (connection, dashboard, actions, push, metrics), shown on the Diagnostics
  * page and shared from there. Never log tokens or full URLs (camera / media URLs carry tokens): hosts only.
  */
 object AppLog {
     data class Line(val id: Int, val date: Instant, val category: String, val level: String, val text: String)
 
-    enum class Category { connection, dashboard, actions, metrics }
+    enum class Category { connection, dashboard, actions, push, metrics }
 
     /** Extra sink (logcat in the app). */
     @Volatile var sink: ((Line) -> Unit)? = null
@@ -22,6 +22,7 @@ object AppLog {
     val connection = Logger(Category.connection)
     val dashboard = Logger(Category.dashboard)
     val actions = Logger(Category.actions)
+    val push = Logger(Category.push)
     val metrics = Logger(Category.metrics)
 
     class Logger internal constructor(private val category: Category) {

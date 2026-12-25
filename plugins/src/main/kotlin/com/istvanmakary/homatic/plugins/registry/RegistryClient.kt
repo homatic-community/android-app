@@ -90,7 +90,7 @@ class RegistryClient(val channel: RegistryChannel, val transport: RegistryTransp
             }
             _status.value = Status.Stale("expired")
         } catch (e: RegistryError) {
-            AppLog.metrics.error("registry ${channel.name}: ${e.message}")
+            AppLog.metrics.error("registry ${channel.name}: ${com.istvanmakary.homatic.core.Telemetry.describe(e)}")
             markStale(e)
         } catch (e: kotlinx.coroutines.CancellationException) {
             throw e

@@ -214,6 +214,7 @@ class PluginHost(
         installed.values.firstOrNull { it.renders(type, mount) }?.let { p ->
             p.revokedReason?.let { return CardStatus.Blocked(p, tr("Removed by Homatic: %@", it)) }
             if (!p.enabled) return CardStatus.Blocked(p, tr("Turned off in Settings"))
+            if (PluginRuntime.shared.allDisabled) return CardStatus.Blocked(p, tr("Plugins are off until the app restarts"))
             return CardStatus.Installed(p)
         }
         if (mount != PluginMount.card || !type.startsWith("custom:")) return CardStatus.Unsupported

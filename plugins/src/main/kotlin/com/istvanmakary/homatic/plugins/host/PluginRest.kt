@@ -34,7 +34,7 @@ object PluginRest {
 
     private val client: OkHttpClient by lazy {
         OkHttpClient.Builder().followRedirects(false).followSslRedirects(false).cache(null)
-            .callTimeout(timeoutSeconds, TimeUnit.SECONDS).build()
+            .addNetworkInterceptor(com.istvanmakary.homatic.core.LocalCleartextOnly).callTimeout(timeoutSeconds, TimeUnit.SECONDS).build()
     }
 
     suspend fun post(connection: HAConnection, path: String, body: JSON): JSON {

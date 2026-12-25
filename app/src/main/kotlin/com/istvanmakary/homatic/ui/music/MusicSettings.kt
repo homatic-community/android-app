@@ -74,7 +74,7 @@ fun MusicSettingsSheet(onDone: () -> Unit, startPage: MusicSettingsPage = MusicS
     val back = { page = MusicSettingsPage.settings }
     when (page) {
         MusicSettingsPage.settings -> MusicPage(tr("Music settings"), onBack = null, trailing = {
-            Text(tr("Done"), style = Typo.tileName, color = Theme.accent, modifier = Modifier.clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onDone).padding(12.dp))
+            Text(tr("Done"), style = Typo.tileName, color = Theme.accent, modifier = Modifier.clickable(onClick = onDone).padding(12.dp))
         }) { MusicSettingsView(onPage = { page = it }) }
         MusicSettingsPage.sources -> MusicSourcesScreen(back)
         MusicSettingsPage.grouping -> MusicGroupingScreen(back)
@@ -121,7 +121,7 @@ fun MusicSettingsView(onPage: (MusicSettingsPage) -> Unit) {
 @Composable
 private fun PageRow(title: String, icon: String, detail: String?, onClick: () -> Unit) {
     val palette = LocalPalette.current
-    Row(Modifier.fillMaxWidth().clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onClick).padding(vertical = 12.dp),
+    Row(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
         Box(Modifier.width(28.dp), contentAlignment = Alignment.Center) { MdiIcon(icon, Theme.accent, 24.dp) }
         Text(title, Modifier.weight(1f), style = Body17, color = palette.primary)
@@ -237,7 +237,7 @@ private fun MusicGrouping() {
         dragging?.let { d ->
             store.existingEntity(d)?.let { e ->
                 Box(Modifier.offset { IntOffset((pointer.x - origin.x - 60.dp.toPx()).roundToInt(), (pointer.y - origin.y - 20.dp.toPx()).roundToInt()) }
-                    .width(150.dp).shadow(8.dp, RoundedCornerShape(50))) { SpeakerChip(e, Modifier.background(Color(0xFF1B2A4D), RoundedCornerShape(50))) }
+                    .width(150.dp).shadow(8.dp, RoundedCornerShape(50))) { SpeakerChip(e, Modifier.background(if (LocalPalette.current.dark) Color(0xFF2C2C2E) else Color.White, RoundedCornerShape(50))) }
             }
         }
     }

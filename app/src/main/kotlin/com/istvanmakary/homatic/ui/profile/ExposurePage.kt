@@ -8,11 +8,14 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -27,6 +30,9 @@ import androidx.compose.ui.unit.dp
 import com.istvanmakary.homatic.core.exposure.EntityCatalog
 import com.istvanmakary.homatic.core.exposure.Exposure
 import com.istvanmakary.homatic.core.exposure.ExposureCategory
+import com.istvanmakary.homatic.core.exposure.ShortcutVariants
+import com.istvanmakary.homatic.core.Telemetry
+import com.istvanmakary.homatic.core.telemetry.TelemetryShape
 import com.istvanmakary.homatic.core.tr
 import com.istvanmakary.homatic.shortcuts.AppShortcuts
 import com.istvanmakary.homatic.ui.LocalStore
@@ -52,7 +58,7 @@ fun ExposurePage(
     onBack: (() -> Unit)?,
     favourites: Set<String> = emptySet(),
     onFavourite: (String, Boolean) -> Unit = { _, _ -> },
-    onPin: ((EntityCatalog.Item) -> Unit)? = null,
+    onPin: ((EntityCatalog.Item, String) -> Unit)? = null,
     initialCategory: String? = null,
 ) {
     var category by rememberSaveable { mutableStateOf(initialCategory) }
@@ -98,7 +104,7 @@ fun ExposurePage(
 @Composable
 private fun entityRows(
     list: List<EntityCatalog.Item>, exposure: Exposure, onChange: (Exposure) -> Unit,
-    favourites: Set<String>, onFavourite: (String, Boolean) -> Unit, onPin: ((EntityCatalog.Item) -> Unit)?,
+    favourites: Set<String>, onFavourite: (String, Boolean) -> Unit, onPin: ((EntityCatalog.Item, String) -> Unit)?,
 ) {
     list.forEachIndexed { i, item ->
         if (i > 0) RowDivider(inset = true)
@@ -110,8 +116,19 @@ private fun entityRows(
                 Box(Modifier.size(36.dp).clickable { onFavourite(item.id, !fav) }, contentAlignment = Alignment.Center) {
                     MdiIcon(if (fav) "mdi:star" else "mdi:star-outline", if (fav) Theme.accent else LocalPalette.current.tertiary, 22.dp)
                 }
-                if (onPin != null) Box(Modifier.size(36.dp).clickable { onPin(item) }, contentAlignment = Alignment.Center) {
-                    MdiIcon("mdi:cellphone-arrow-down", LocalPalette.current.tertiary, 22.dp)
+                if (onPin != null) {
+                    var menu by remember { mutableStateOf(false) }
+                    val variants = ShortcutVariants.of(item.domain)
+                    Box {
+                        Box(Modifier.size(36.dp).clickable { if (variants.size == 1) onPin(item, variants[0]) else menu = true }, contentAlignment = Alignment.Center) {
+                            MdiIcon("mdi:cellphone-arrow-down", LocalPalette.current.tertiary, 22.dp)
+                        }
+                        DropdownMenu(menu, { menu = false }) {
+                            variants.forEach { kind ->
+                                DropdownMenuItem(text = { Text(AppShortcuts.variantTitle(item.domain, kind)) }, onClick = { menu = false; onPin(item, kind) })
+                            }
+                        }
+                    }
                 }
             }
             Toggle(on) { onChange(exposure.set(it, item.id)) }
@@ -145,16 +162,18 @@ fun ExposureScreen(onBack: () -> Unit) {
     val items = remember(entityIDs) {
         phone.catalog.load().ifEmpty { EntityCatalog.items(store.allEntities(), store::isSecondary).also { phone.catalog.save(it) } }
     }
+    LaunchedEffect(Unit) { Telemetry.signal("Feature.siriSettings") }
     ExposurePage(
         items, exposure,
         onChange = { x ->
             exposure = x
+            Telemetry.signal("Settings.siriExposure", mapOf("allCategories" to TelemetryShape.bucket(x.allCategories.size), "included" to TelemetryShape.bucket(x.included.size)))
             phone.saveExposure(x)
             PhoneIntegrations.reloadAll(context)
         },
         onBack = onBack,
         favourites = favourites,
         onFavourite = { id, on -> AppShortcuts.setFavourite(context, id, on); favourites = AppShortcuts.favourites(context).toSet() },
-        onPin = if (AppShortcuts.canPin(context)) ({ AppShortcuts.pin(context, it) }) else null,
+        onPin = if (AppShortcuts.canPin(context)) ({ item, kind -> AppShortcuts.pin(context, item, kind) }) else null,
     )
 }
