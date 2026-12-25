@@ -84,7 +84,7 @@ fun OnboardingScreen(credentials: Credentials?, settings: AppSettings, onFinishe
         if (s == null || !loaded) return@LaunchedEffect
         // Waited on the music step and there is no MA: straight on.
         Onboarding.afterLoad(step, music.available)?.let { step = it }
-        if (reports == null) reports = Onboarding.loadReports(s, CardSupport.nativeTypes)
+        if (reports == null) reports = com.istvanmakary.homatic.ui.plugins.loadCompatibilityReports(s, ctx)
     }
 
     fun finish() { s?.let { onFinished(it.credentials, it) } }

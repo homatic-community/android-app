@@ -136,7 +136,7 @@ fun ProfileHost(others: List<DashboardInfo>, onOpen: (DashboardInfo) -> Unit, on
             val dashboards by store.dashboards.collectAsState()
             var reports by remember { mutableStateOf<Map<String, DashboardCompatibility.Report>?>(null) }
             val epoch by store.epoch.collectAsState()
-            LaunchedEffect(epoch) { reports = Onboarding.loadReports(store, CardSupport.nativeTypes) }
+            LaunchedEffect(epoch) { reports = com.istvanmakary.homatic.ui.plugins.loadCompatibilityReports(store, context) }
             DashboardOrderPage(dashboards, settings.dashboardOrder, reports, { settings.dashboardOrder = it }, back)
         }
         ProfilePageId.CommunityExtensions -> com.istvanmakary.homatic.ui.plugins.CommunityExtensionsPage(back)

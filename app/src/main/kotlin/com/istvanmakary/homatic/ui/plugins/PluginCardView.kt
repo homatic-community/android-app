@@ -301,3 +301,11 @@ internal fun PluginSmallButton(title: String, onClick: () -> Unit) {
 
 private fun Modifier.clip8(): Modifier = this.then(Modifier.clip(RoundedCornerShape(8.dp)).background(Theme.accent.copy(alpha = 0.15f)))
 private fun Modifier.androidxClickable(onClick: () -> Unit): Modifier = this.then(Modifier.clickable(onClick = onClick))
+
+/** Every dashboard's compatibility report with community plugins counted (iOS `DashboardCompatibility.load`). */
+suspend fun loadCompatibilityReports(store: HAStore, context: Context): Map<String, com.istvanmakary.homatic.core.lovelace.DashboardCompatibility.Report> {
+    val host = PluginHosts.of(store, context)
+    return com.istvanmakary.homatic.core.onboarding.Onboarding.loadReports(
+        store, CardSupport.nativeTypes, plugins = { host.status(it).compatibility }, beforeScan = { host.refresh() },
+    )
+}

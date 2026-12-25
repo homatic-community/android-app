@@ -90,11 +90,19 @@ object Onboarding {
 
     /**
      * Every Lovelace dashboard's report, keyed by `DashboardInfo.id`; configs load in parallel. Failed loads are left
-     * out. `nativeTypes`: the app's `CardSupport.nativeTypes`.
+     * out. `nativeTypes`: the app's `CardSupport.nativeTypes`; `plugins`: the community plugin status of a card type
+     * (installed / installable count as supported), after `beforeScan` (the registry refresh: onboarding runs before
+     * the launch refresh may have finished, and without the index plugin cards would count as unsupported).
      */
-    suspend fun loadReports(store: HAStore, nativeTypes: Set<String>): Map<String, DashboardCompatibility.Report> = coroutineScope {
+    suspend fun loadReports(
+        store: HAStore,
+        nativeTypes: Set<String>,
+        plugins: ((String) -> DashboardCompatibility.CardStatus)? = null,
+        beforeScan: suspend () -> Unit = {},
+    ): Map<String, DashboardCompatibility.Report> = coroutineScope {
+        runCatching { beforeScan() }.exceptionOrNull()?.let { if (it is kotlinx.coroutines.CancellationException) throw it }
         store.dashboards.value.filter { it.kind == DashboardInfo.Kind.lovelace }.map { d ->
-            async { runCatching { store.dashboardConfig(d.urlPath) }.getOrNull()?.let { d.id to DashboardCompatibility.report(it, nativeTypes) } }
+            async { runCatching { store.dashboardConfig(d.urlPath) }.getOrNull()?.let { d.id to DashboardCompatibility.report(it, nativeTypes, plugins) } }
         }.awaitAll().filterNotNull().toMap()
     }
 }
