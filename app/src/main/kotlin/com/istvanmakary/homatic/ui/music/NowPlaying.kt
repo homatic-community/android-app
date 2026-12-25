@@ -30,6 +30,11 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.FilledIconButton
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.ListItem
+import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderState
@@ -146,9 +151,8 @@ private fun Titles(p: Entity, queue: MAQueue, expanded: Boolean, openArtist: ((M
             queue.streamQuality?.takeIf { p.hasMedia }?.let { QualityBadge(it, Modifier.padding(top = 2.dp)) }
         }
         if (store.music.collectAsState().value.favouriteButton[p.id] != null && p.hasMedia) {
-            Box(Modifier.size(44.dp).clickable() { m.favouriteCurrent() }
-                .semantics { contentDescription = tr("Add to favorites") }, contentAlignment = Alignment.Center) {
-                MdiIcon("mdi:heart-outline", Pink, 28.dp)
+            IconButton({ m.favouriteCurrent() }, Modifier.size(48.dp)) {
+                MdiIcon("mdi:heart-outline", Pink, 28.dp, Modifier.semantics { contentDescription = tr("Add to favorites") })
             }
         }
     }
@@ -159,7 +163,7 @@ private fun Titles(p: Entity, queue: MAQueue, expanded: Boolean, openArtist: ((M
 private fun ArtistLine(name: String, queue: MAQueue, openArtist: ((MAItem) -> Unit)?) {
     val artists = queue.currentIndex?.let { i -> queue.items.getOrNull(i)?.item?.artists } ?: emptyList()
     var menu by remember { mutableStateOf(false) }
-    val label = @Composable { mod: Modifier -> Text(name, mod, style = Body17, color = Theme.accent, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+    val label = @Composable { mod: Modifier -> Text(name, mod, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary, maxLines = 1, overflow = TextOverflow.Ellipsis) }
     when {
         openArtist != null && artists.size == 1 -> label(Modifier.clickable() { openArtist(artists[0]) })
         openArtist != null && artists.size > 1 -> Box {
@@ -185,13 +189,15 @@ private fun PlayPause(p: Entity) {
     val pending = m.pending(slow)
     val inverse = MaterialTheme.colorScheme.background
     val haptics = LocalHapticFeedback.current
-    Box(Modifier.size(64.dp).clip(CircleShape).background(palette.primary).clickable() {
+    val scheme = MaterialTheme.colorScheme
+    FilledIconButton({
         haptics.performHapticFeedback(HapticFeedbackType.LongPress)
         m.control("media_play_pause", on = p.id)
-    }, contentAlignment = Alignment.Center) {
+    }, Modifier.size(64.dp), colors = IconButtonDefaults.filledIconButtonColors(containerColor = scheme.primary, contentColor = scheme.onPrimary)) {
         if (pending) {
-            if (LocalStillFrames.current) com.istvanmakary.homatic.ui.cards.SpokeSpinner(30.dp, inverse) else CircularProgressIndicator(Modifier.size(30.dp), strokeWidth = 3.dp, color = inverse)
-        } else MdiIcon(if (p.state == "playing") "mdi:pause" else "mdi:play", inverse, 36.dp)
+            if (LocalStillFrames.current) com.istvanmakary.homatic.ui.cards.SpokeSpinner(30.dp, scheme.onPrimary) else CircularProgressIndicator(Modifier.size(30.dp), strokeWidth = 3.dp, color = scheme.onPrimary)
+        } else MdiIcon(if (p.state == "playing") "mdi:pause" else "mdi:play", scheme.onPrimary, 36.dp,
+            Modifier.semantics { contentDescription = if (p.state == "playing") tr("Pause") else tr("Play") })
     }
 }
 
@@ -203,11 +209,11 @@ private fun Transport(p: Entity) {
     val repeatMode = p.attributes["repeat"].string ?: "off"
     val alpha = if (p.isUnavailable) 0.4f else 1f
     Row(Modifier.fillMaxWidth().alpha(alpha), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-        TransportButton("mdi:shuffle-variant", 24.dp, if (shuffle) Theme.accent else palette.secondary, p) { m.control("shuffle_set", mapOf("shuffle" to json(!shuffle)), p.id) }
-        TransportButton("mdi:skip-previous", 36.dp, palette.primary, p) { m.control("media_previous_track", on = p.id) }
+        TransportButton("mdi:shuffle-variant", 24.dp, if (shuffle) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant, p) { m.control("shuffle_set", mapOf("shuffle" to json(!shuffle)), p.id) }
+        TransportButton("mdi:skip-previous", 36.dp, MaterialTheme.colorScheme.onSurface, p) { m.control("media_previous_track", on = p.id) }
         PlayPause(p)
-        TransportButton("mdi:skip-next", 36.dp, palette.primary, p) { m.control("media_next_track", on = p.id) }
-        TransportButton(if (repeatMode == "one") "mdi:repeat-once" else "mdi:repeat", 24.dp, if (repeatMode == "off") palette.secondary else Theme.accent, p) {
+        TransportButton("mdi:skip-next", 36.dp, MaterialTheme.colorScheme.onSurface, p) { m.control("media_next_track", on = p.id) }
+        TransportButton(if (repeatMode == "one") "mdi:repeat-once" else "mdi:repeat", 24.dp, if (repeatMode == "off") MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.primary, p) {
             val next = mapOf("off" to "all", "all" to "one")[repeatMode] ?: "off"
             m.control("repeat_set", mapOf("repeat" to json(next)), p.id)
         }
@@ -216,9 +222,7 @@ private fun Transport(p: Entity) {
 
 @Composable
 private fun TransportButton(icon: String, size: androidx.compose.ui.unit.Dp, tint: Color, p: Entity, onClick: () -> Unit) {
-    Box(Modifier.size(48.dp).clickable(enabled = !p.isUnavailable, onClick = onClick), contentAlignment = Alignment.Center) {
-        MdiIcon(icon, tint, size)
-    }
+    IconButton(onClick, Modifier.size(48.dp), enabled = !p.isUnavailable) { MdiIcon(icon, tint, size) }
 }
 
 @Composable
@@ -231,14 +235,14 @@ private fun QueueSection(queue: MAQueue) {
             if (queue.total > 0) Text(tr("%lld tracks in queue", queue.total), style = Typo.header, color = palette.secondary)
         }
         upcoming.take(30).forEach { q ->
-            Row(Modifier.fillMaxWidth().padding(vertical = 5.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Artwork(q.imageURL, size = 40.dp)
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
-                    Text(q.item?.name ?: q.name, style = Typo.tileName, color = palette.primary, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    q.item?.subtitle?.let { Text(it, style = Typo.caption, color = palette.secondary, maxLines = 1, overflow = TextOverflow.Ellipsis) }
-                }
-                q.duration?.let { Text(MediaClock.format(it), style = Typo.caption.copy(fontFeatureSettings = "tnum"), color = palette.secondary) }
-            }
+            ListItem(
+                headlineContent = { Text(q.item?.name ?: q.name, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                supportingContent = q.item?.subtitle?.let { sub -> { Text(sub, maxLines = 1, overflow = TextOverflow.Ellipsis) } },
+                leadingContent = { Artwork(q.imageURL, size = 40.dp) },
+                trailingContent = q.duration?.let { d -> { Text(MediaClock.format(d), style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum")) } },
+                colors = ListItemDefaults.colors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
+                modifier = Modifier.padding(horizontal = 0.dp),
+            )
         }
     }
 }
@@ -285,106 +289,62 @@ fun SeekBar(player: Entity, duration: Double) {
                     release = scope.launch { delay(3000); held = null }
                 }
             },
-            thumb = { s ->
-                // Zero layout width keeps the track full-width; the thumb is shifted so it stays inside the track ends.
-                val end = s.trackRange.endInclusive
-                val frac = if (end > 0f) (s.value / end).coerceIn(0f, 1f) else 0f
-                Box(Modifier.size(width = 0.dp, height = 18.dp), contentAlignment = Alignment.Center) {
-                    Box(Modifier.requiredSize(width = 22.dp, height = 18.dp).offset(x = (22.dp * (0.5f - frac))).shadow(2.dp, RoundedCornerShape(50)).clip(RoundedCornerShape(50)).background(palette.primary))
-                }
-            },
-            track = { s ->
-                val end = s.trackRange.endInclusive
-                val frac = if (end > 0f) (s.value / end).coerceIn(0f, 1f) else 0f
-                Box(Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(50)).background(palette.primary.copy(alpha = 0.15f))) {
-                    Box(Modifier.fillMaxWidth(frac).fillMaxHeight().background(palette.primary.copy(alpha = 0.8f)))
-                }
-            },
         )
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            val style = Typo.caption.copy(fontFeatureSettings = "tnum")
-            Text(MediaClock.format(pos), style = style, color = palette.secondary)
-            Text("-" + MediaClock.format(duration - pos), style = style, color = palette.secondary)
+            val style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum")
+            Text(MediaClock.format(pos), style = style, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text("-" + MediaClock.format(duration - pos), style = style, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }
 
-/** The chunky volume slider (the dashboard's: drag along it, tap shows +/-), sent as a music control. */
+/**
+ * Volume as a Material 3 [Slider] (iOS: the dashboard's chunky slider). The model keeps the dragged value until HA confirms it:
+ * sends while dragging at most every 0.3 s, the final value on release.
+ */
 @Composable
 private fun VolumeSlider(entity: Entity, read: () -> Double, write: (Double) -> Unit, state: TileSliderState, modifier: Modifier = Modifier) {
-    val palette = LocalPalette.current
-    val haptics = LocalHapticFeedback.current
+    val scheme = MaterialTheme.colorScheme
     val current = read()
     val v = state.read { value(current) }
-    val steppers = state.read { steppers }
-    var width by remember { mutableIntStateOf(1) }
-    val dragStart = remember { DoubleArray(1) }
     LaunchedEffect(current) { state.model.entityChanged(); state.touch() }
-    val shape = RoundedCornerShape(12.dp)
     val step = 0.02
-    Box(
-        modifier.fillMaxWidth().height(36.dp).clip(shape).alpha(if (entity.isUnavailable) 0.4f else 1f).background(palette.primary.copy(alpha = 0.08f))
-            .onSizeChanged { width = maxOf(it.width, 1) }
-            .pointerInput(entity.isUnavailable) {
-                if (entity.isUnavailable) return@pointerInput
-                detectTapGestures(onTap = {
-                    if (state.model.steppers) state.model.hideSteppers() else state.model.showSteppers()
-                    haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                    state.touch()
-                })
-            }
-            .pointerInput(entity.id, entity.isUnavailable) {
-                if (entity.isUnavailable) return@pointerInput
-                var dx = 0f
-                detectHorizontalDragGestures(
-                    onDragStart = { dx = 0f; dragStart[0] = state.model.value(read()); state.model.adjusting = true; state.touch() },
-                    onHorizontalDrag = { _, d ->
-                        dx += d
-                        state.model.set(dragStart[0] + dx / width)
-                        state.model.sendLive { write(it) }
-                        state.touch()
-                    },
-                    onDragEnd = { state.model.adjusting = false; state.model.commit { write(it) }; state.touch() },
-                    onDragCancel = { state.model.adjusting = false; state.model.commit { write(it) }; state.touch() },
-                )
+    // iOS stepButton: snap to the 2 % grid, show it at once, send after 0.5 s (taps in a row collapse into one call).
+    val bump = { dir: Double ->
+        val cur = state.model.value(read())
+        state.model.set((Math.round(cur / step) + dir) * step)
+        state.model.commit(0.5) { write(it) }
+        state.touch()
+    }
+    Row(modifier.fillMaxWidth().alpha(if (entity.isUnavailable) 0.4f else 1f), verticalAlignment = Alignment.CenterVertically) {
+        IconButton({ bump(-1.0) }, Modifier.size(36.dp), enabled = !entity.isUnavailable) {
+            MdiIcon("mdi:minus", scheme.onSurfaceVariant, 18.dp, Modifier.semantics { contentDescription = tr("Decrease") })
+        }
+        Slider(
+            value = v.toFloat().coerceIn(0f, 1f),
+            onValueChange = { nv ->
+                state.model.adjusting = true
+                state.model.set(nv.toDouble())
+                state.model.sendLive { write(it) }
+                state.touch()
             },
-    ) {
-        Box(Modifier.fillMaxHeight().fillMaxWidth(v.toFloat().coerceIn(0f, 1f)).background(Theme.accent.copy(alpha = if (steppers) 0.45f else 0.85f)))
-        if (steppers) {
-            Row(Modifier.fillMaxSize().padding(horizontal = 3.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                StepButton("mdi:minus", tr("Decrease")) { bump(state, step, -1.0, read, write, haptics) }
-                Text(TileLogic.percentText(v), style = Typo.tileValue, color = palette.primary)
-                StepButton("mdi:plus", tr("Increase")) { bump(state, step, 1.0, read, write, haptics) }
-            }
+            onValueChangeFinished = { state.model.adjusting = false; state.model.commit { write(it) }; state.touch() },
+            modifier = Modifier.weight(1f),
+            enabled = !entity.isUnavailable,
+        )
+        IconButton({ bump(1.0) }, Modifier.size(36.dp), enabled = !entity.isUnavailable) {
+            MdiIcon("mdi:plus", scheme.onSurfaceVariant, 18.dp, Modifier.semantics { contentDescription = tr("Increase") })
         }
     }
-}
-
-private fun bump(state: TileSliderState, step: Double, dir: Double, read: () -> Double, write: (Double) -> Unit, haptics: androidx.compose.ui.hapticfeedback.HapticFeedback) {
-    val v = state.model.value(read())
-    state.model.set((Math.round(v / step) + dir) * step)
-    state.model.showSteppers()
-    state.model.commit(0.5) { write(it) }
-    haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-    state.touch()
-}
-
-@Composable
-private fun StepButton(icon: String, description: String, onClick: () -> Unit) {
-    val palette = LocalPalette.current
-    Box(Modifier.size(30.dp).clip(CircleShape).background(palette.primary.copy(alpha = 0.14f))
-        .clickable(onClick = onClick).semantics { contentDescription = description },
-        contentAlignment = Alignment.Center) { MdiIcon(icon, palette.primary, 16.dp) }
 }
 
 private fun volumeOf(e: Entity) = e.attributes["volume_level"].double ?: 0.0
 
 @Composable
 private fun MuteButton(muted: Boolean, onClick: () -> Unit) {
-    val palette = LocalPalette.current
-    Box(Modifier.size(28.dp, 36.dp).clickable(onClick = onClick)
-        .semantics { contentDescription = if (muted) tr("Unmute") else tr("Mute") }, contentAlignment = Alignment.Center) {
-        MdiIcon(if (muted) "mdi:volume-off" else "mdi:volume-high", if (muted) Orange else palette.secondary, 22.dp)
+    IconButton(onClick) {
+        MdiIcon(if (muted) "mdi:volume-off" else "mdi:volume-high", if (muted) Orange else MaterialTheme.colorScheme.onSurfaceVariant, 22.dp,
+            Modifier.semantics { contentDescription = if (muted) tr("Unmute") else tr("Mute") })
     }
 }
 
@@ -395,7 +355,7 @@ fun VolumeRow(entity: Entity) {
     if (entity.attributes["volume_level"].double == null) return
     val muted = entity.attributes["is_volume_muted"].bool ?: false
     val state = rememberSliderState()
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
         MuteButton(muted) { m.control("volume_mute", mapOf("is_volume_muted" to json(!muted)), entity.id) }
         VolumeSlider(entity, { volumeOf(entity) }, { v -> m.control("volume_set", mapOf("volume_level" to json(Math.round(v * 100) / 100.0)), entity.id) }, state, Modifier.weight(1f))
     }
@@ -414,7 +374,7 @@ fun PlayerVolume(player: Entity, expandedInitially: Boolean = false) {
     // Shows the average; moving it scales every speaker by the same factor (all at the average when it was 0).
     val average = { members.map { volumeOf(it) }.let { v -> v.sum() / maxOf(v.size, 1) } }
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
             // Mutes all when any of them plays out loud, else unmutes all.
             MuteButton(muted) { members.forEach { m.control("volume_mute", mapOf("is_volume_muted" to json(!muted)), it.id) } }
             VolumeSlider(player, average, { value ->
@@ -425,16 +385,16 @@ fun PlayerVolume(player: Entity, expandedInitially: Boolean = false) {
                     m.control("volume_set", mapOf("volume_level" to json(Math.round(v * 100) / 100.0)), mem.id)
                 }
             }, state, Modifier.weight(1f))
-            Box(Modifier.size(28.dp, 36.dp).clickable() { expanded = !expanded }
-                .semantics { contentDescription = if (expanded) tr("Hide speakers") else tr("Show speakers") }, contentAlignment = Alignment.Center) {
-                MdiIcon(if (expanded) "mdi:chevron-up" else "mdi:chevron-down", palette.secondary, 22.dp)
+            IconButton({ expanded = !expanded }) {
+                MdiIcon(if (expanded) "mdi:chevron-up" else "mdi:chevron-down", MaterialTheme.colorScheme.onSurfaceVariant, 22.dp,
+                    Modifier.semantics { contentDescription = if (expanded) tr("Hide speakers") else tr("Show speakers") })
             }
         }
         AnimatedVisibility(expanded, enter = fadeIn() + expandVertically(), exit = fadeOut() + shrinkVertically()) {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 members.forEach { mem ->
                     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Text(mem.name, style = Typo.caption, color = palette.secondary, modifier = Modifier.padding(start = 38.dp))
+                        Text(mem.name, style = Typo.caption, color = palette.secondary, modifier = Modifier.padding(start = 48.dp))
                         VolumeRow(mem)
                     }
                 }

@@ -38,6 +38,9 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.TimePicker
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -380,6 +383,7 @@ private fun SliderTrack(p: Map<String, JSON>, vertical: Boolean, thickness: Floa
 private class Option(val value: String, val label: String, val icon: String?)
 
 /** `Picker`: segmented, menu (a dropdown) or wheel (a list). */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun PluginPicker(p: Map<String, JSON>, dispatch: PluginDispatch?) {
     val palette = LocalPalette.current
@@ -403,18 +407,13 @@ internal fun PluginPicker(p: Map<String, JSON>, dispatch: PluginDispatch?) {
         p.cb("onChange")?.let { dispatch?.invoke(it, jsonOf("value" to v)) }
     }
     when (p["style"].string) {
-        "segmented" -> Row(
-            Modifier.fillMaxWidth().alpha(if (off) 0.5f else 1f).clip(RoundedCornerShape(9.dp)).background(palette.primary.copy(alpha = 0.1f)).padding(2.dp)
-                .semantics { contentDescription = p.a11y ?: "" },
-        ) {
-            opts.forEach { o ->
-                val sel = o.value == current
-                Box(
-                    Modifier.weight(1f).clip(RoundedCornerShape(7.dp)).then(if (sel) Modifier.background(if (palette.dark) Color(0xFF636366) else Color.White) else Modifier)
-                        .clickable(enabled = !off, ) { select(o.value) }
-                        .padding(vertical = 6.dp, horizontal = 4.dp),
-                    contentAlignment = Alignment.Center,
-                ) { Text(o.label, style = TextStyle(fontSize = 13.sp, fontWeight = if (sel) FontWeight.SemiBold else FontWeight.Normal), color = palette.primary, maxLines = 1) }
+        "segmented" -> SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().alpha(if (off) 0.5f else 1f).semantics { contentDescription = p.a11y ?: "" }) {
+            opts.forEachIndexed { i, o ->
+                SegmentedButton(
+                    selected = o.value == current, onClick = { select(o.value) }, enabled = !off,
+                    shape = SegmentedButtonDefaults.itemShape(i, opts.size),
+                    icon = {},
+                ) { Text(o.label, maxLines = 1) }
             }
         }
         "wheel" -> Column(Modifier.heightIn(max = 150.dp).verticalScroll(rememberScrollState()).alpha(if (off) 0.5f else 1f)) {

@@ -17,6 +17,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -235,7 +238,7 @@ fun PluginErrorCard(name: String, message: String, modifier: Modifier = Modifier
     val palette = LocalPalette.current
     Card(modifier) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            MdiIcon("mdi:alert-outline", palette.secondary.let { androidx.compose.ui.graphics.Color(0xFFFF9F0A) }, 22.dp)
+            MdiIcon("mdi:alert-outline", MaterialTheme.colorScheme.error, 22.dp)
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(name, style = Typo.rowValue, color = palette.primary)
                 Text(PluginText.sanitize(message, 300), style = Typo.caption, color = palette.secondary, maxLines = 3)
@@ -281,7 +284,7 @@ fun PluginPlaceholderCard(type: String, config: JSON, modifier: Modifier = Modif
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                         Text(entry.name, style = Typo.rowValue, color = palette.primary)
                         // Details (verification, download) are in the log; the user only needs to know it didn't happen.
-                        if (errors[entry.id] != null) Text(tr("Couldn't install this plugin. Try again later."), style = Typo.caption, color = androidx.compose.ui.graphics.Color(0xFFFF453A))
+                        if (errors[entry.id] != null) Text(tr("Couldn't install this plugin. Try again later."), style = Typo.caption, color = MaterialTheme.colorScheme.error)
                         else Text(tr("A community plugin can show this card"), style = Typo.caption, color = palette.secondary)
                     }
                     Spacer(Modifier.width(8.dp))
@@ -296,17 +299,11 @@ fun PluginPlaceholderCard(type: String, config: JSON, modifier: Modifier = Modif
     }
 }
 
-/** A small bordered button (iOS `.buttonStyle(.bordered).controlSize(.small)`). */
+/** A small tonal button (iOS `.buttonStyle(.bordered).controlSize(.small)`). */
 @Composable
 internal fun PluginSmallButton(title: String, onClick: () -> Unit) {
-    Box(
-        Modifier.clip8().androidxClickable(onClick).padding(horizontal = 12.dp, vertical = 6.dp),
-        contentAlignment = Alignment.Center,
-    ) { Text(title, style = androidx.compose.ui.text.TextStyle(fontSize = 15.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Medium), color = Theme.accent) }
+    FilledTonalButton(onClick, contentPadding = PaddingValues(horizontal = 14.dp, vertical = 4.dp), modifier = Modifier.heightIn(min = 36.dp)) { Text(title) }
 }
-
-private fun Modifier.clip8(): Modifier = this.then(Modifier.clip(RoundedCornerShape(8.dp)).background(Theme.accent.copy(alpha = 0.15f)))
-private fun Modifier.androidxClickable(onClick: () -> Unit): Modifier = this.then(Modifier.clickable(onClick = onClick))
 
 /** Every dashboard's compatibility report with community plugins counted (iOS `DashboardCompatibility.load`). */
 suspend fun loadCompatibilityReports(store: HAStore, context: Context): Map<String, com.istvanmakary.homatic.core.lovelace.DashboardCompatibility.Report> {

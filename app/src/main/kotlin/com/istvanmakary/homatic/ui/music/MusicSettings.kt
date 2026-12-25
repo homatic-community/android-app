@@ -24,6 +24,11 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
+import androidx.compose.material3.ListItem
+import androidx.compose.material3.ListItemDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.TextButton
+import com.istvanmakary.homatic.ui.common.SectionDivider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -74,7 +79,7 @@ fun MusicSettingsSheet(onDone: () -> Unit, startPage: MusicSettingsPage = MusicS
     val back = { page = MusicSettingsPage.settings }
     when (page) {
         MusicSettingsPage.settings -> MusicPage(tr("Music settings"), onBack = null, trailing = {
-            Text(tr("Done"), style = Typo.tileName, color = Theme.accent, modifier = Modifier.clickable(onClick = onDone).padding(12.dp))
+            TextButton(onDone) { Text(tr("Done")) }
         }) { MusicSettingsView(onPage = { page = it }) }
         MusicSettingsPage.sources -> MusicSourcesScreen(back)
         MusicSettingsPage.grouping -> MusicGroupingScreen(back)
@@ -97,10 +102,10 @@ fun MusicSettingsView(onPage: (MusicSettingsPage) -> Unit) {
         if (speakers.isNotEmpty()) {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 MusicSectionHeader(tr("Volume"))
-                Column(Modifier.fillMaxWidth().musicCard(14.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.surfaceContainer).padding(14.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     speakers.forEach { s ->
                         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                            Text(s.name, style = Typo.caption, color = palette.secondary, modifier = Modifier.padding(start = 38.dp))
+                            Text(s.name, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(start = 48.dp))
                             VolumeRow(s)
                         }
                     }
@@ -110,9 +115,9 @@ fun MusicSettingsView(onPage: (MusicSettingsPage) -> Unit) {
         // Everything but the volumes lives on its own sub-page.
         val shown = providers.count { it.id !in hidden }
         val groups = m.groupableSpeakers.count { m.leader(it).id == it.id && m.groupMembers(it).size > 1 }
-        Column(Modifier.fillMaxWidth().musicCard(0.dp).padding(horizontal = 14.dp)) {
+        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.surfaceContainer)) {
             PageRow(tr("Sources"), "mdi:album", if (providers.isEmpty()) null else tr("%lld of %lld on", shown, providers.size)) { onPage(MusicSettingsPage.sources) }
-            HorizontalDivider(Modifier.padding(start = 42.dp), color = palette.separator)
+            SectionDivider()
             PageRow(tr("Grouping"), "mdi:speaker-multiple", if (groups == 0) tr("Separate") else tr("%lld groups", groups)) { onPage(MusicSettingsPage.grouping) }
         }
     }
@@ -120,14 +125,18 @@ fun MusicSettingsView(onPage: (MusicSettingsPage) -> Unit) {
 
 @Composable
 private fun PageRow(title: String, icon: String, detail: String?, onClick: () -> Unit) {
-    val palette = LocalPalette.current
-    Row(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-        Box(Modifier.width(28.dp), contentAlignment = Alignment.Center) { MdiIcon(icon, Theme.accent, 24.dp) }
-        Text(title, Modifier.weight(1f), style = Body17, color = palette.primary)
-        if (detail != null) Text(detail, style = Typo.caption, color = palette.secondary)
-        MdiIcon("mdi:chevron-right", palette.tertiary, 18.dp)
-    }
+    ListItem(
+        headlineContent = { Text(title) },
+        leadingContent = { MdiIcon(icon, MaterialTheme.colorScheme.primary, 24.dp) },
+        trailingContent = {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                if (detail != null) Text(detail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                MdiIcon("mdi:chevron-right", MaterialTheme.colorScheme.onSurfaceVariant, 18.dp)
+            }
+        },
+        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+        modifier = Modifier.clickable(onClick = onClick),
+    )
 }
 
 /** Music settings → Sources: which accounts the home page and the library show. */
@@ -143,17 +152,16 @@ fun MusicSourcesScreen(onBack: (() -> Unit)?) {
             if (providers.isEmpty()) {
                 Text(tr("The sources can't be loaded."), Modifier.fillMaxWidth().musicCard(14.dp), style = Typo.caption, color = palette.secondary)
             } else {
-                Column(Modifier.fillMaxWidth().musicCard(14.dp)) {
+                Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.surfaceContainer)) {
                     providers.forEach { p ->
-                        Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
-                                Text(p.name, style = Typo.tileName, color = palette.primary)
-                                val kind = MAItem.providerName(p.domain)
-                                if (kind != p.name) Text(kind, style = Typo.caption, color = palette.secondary)
-                            }
-                            Switch(p.id !in hidden, { m.onHaptic?.invoke(); m.setSource(p.id, it) }, colors = SwitchDefaults.colors(checkedTrackColor = Theme.accent, checkedThumbColor = Color.White))
-                        }
-                        if (p.id != providers.last().id) HorizontalDivider(color = palette.separator)
+                        val kind = MAItem.providerName(p.domain)
+                        ListItem(
+                            headlineContent = { Text(p.name) },
+                            supportingContent = if (kind != p.name) ({ Text(kind) }) else null,
+                            trailingContent = { Switch(p.id !in hidden, { m.onHaptic?.invoke(); m.setSource(p.id, it) }) },
+                            colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+                        )
+                        if (p.id != providers.last().id) SectionDivider()
                     }
                 }
             }
@@ -220,10 +228,11 @@ private fun MusicGrouping() {
                 }
                 if (units.any { m.groupMembers(it).size > 1 }) {
                     val on = targeted == UNGROUP
-                    val color = if (on) Theme.accent else palette.secondary
+                    val color = if (on) MaterialTheme.colorScheme.primary else palette.secondary
                     val dash = palette.secondary.copy(alpha = 0.5f)
+                    val accent = MaterialTheme.colorScheme.primary
                     Row(Modifier.fillMaxWidth().onGloballyPositioned { bounds[UNGROUP] = it.boundsInRoot() }.drawBehind {
-                        drawRoundRect(if (on) Theme.accent else dash, cornerRadius = CornerRadius(16.dp.toPx()), size = Size(size.width, size.height),
+                        drawRoundRect(if (on) accent else dash, cornerRadius = CornerRadius(16.dp.toPx()), size = Size(size.width, size.height),
                             style = Stroke(1.5.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(6.dp.toPx(), 4.dp.toPx()))))
                     }.padding(vertical = 16.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
                         MdiIcon("mdi:view-split-vertical", color, 20.dp)
@@ -237,7 +246,7 @@ private fun MusicGrouping() {
         dragging?.let { d ->
             store.existingEntity(d)?.let { e ->
                 Box(Modifier.offset { IntOffset((pointer.x - origin.x - 60.dp.toPx()).roundToInt(), (pointer.y - origin.y - 20.dp.toPx()).roundToInt()) }
-                    .width(150.dp).shadow(8.dp, RoundedCornerShape(50))) { SpeakerChip(e, Modifier.background(if (LocalPalette.current.dark) Color(0xFF2C2C2E) else Color.White, RoundedCornerShape(50))) }
+                    .width(150.dp).shadow(8.dp, RoundedCornerShape(50))) { SpeakerChip(e, Modifier.background(MaterialTheme.colorScheme.surfaceContainerHighest, RoundedCornerShape(50))) }
             }
         }
     }
@@ -248,12 +257,12 @@ private fun UnitCard(leader: Entity, on: Boolean, modifier: Modifier, onDragStar
     val m = music()
     val palette = LocalPalette.current
     val members = m.groupMembers(leader)
-    Box(modifier.musicCard(10.dp).then(if (on) Modifier.border(2.dp, Theme.accent, Theme.cardShape) else Modifier), contentAlignment = Alignment.CenterStart) {
+    Box(modifier.musicCard(10.dp).then(if (on) Modifier.border(2.dp, MaterialTheme.colorScheme.primary, Theme.cardShape) else Modifier), contentAlignment = Alignment.CenterStart) {
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             if (members.size > 1) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    MdiIcon("mdi:speaker-multiple", Theme.accent, 20.dp)
-                    Text(m.displayName(leader), style = Typo.caption, color = Theme.accent, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    MdiIcon("mdi:speaker-multiple", MaterialTheme.colorScheme.primary, 20.dp)
+                    Text(m.displayName(leader), style = Typo.caption, color = MaterialTheme.colorScheme.primary, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
             members.forEach { e ->
@@ -274,9 +283,9 @@ private fun UnitCard(leader: Entity, on: Boolean, modifier: Modifier, onDragStar
 private fun SpeakerChip(e: Entity, modifier: Modifier = Modifier) {
     val palette = LocalPalette.current
     val playing = e.state == "playing"
-    Row(modifier.fillMaxWidth().clip(RoundedCornerShape(50)).background(palette.primary.copy(alpha = 0.08f)).padding(horizontal = 10.dp, vertical = 8.dp),
+    Row(modifier.fillMaxWidth().clip(RoundedCornerShape(50)).background(MaterialTheme.colorScheme.surfaceContainerHigh).padding(horizontal = 10.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        MdiIcon("mdi:speaker", if (playing) Theme.accent else palette.secondary, 22.dp)
+        MdiIcon("mdi:speaker", if (playing) MaterialTheme.colorScheme.primary else palette.secondary, 22.dp)
         Text(e.name, Modifier.weight(1f), style = Typo.tileName, color = palette.primary, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }

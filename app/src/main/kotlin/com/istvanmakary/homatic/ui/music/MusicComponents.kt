@@ -36,6 +36,11 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.Surface
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ListItemDefaults
+import androidx.compose.material3.ListItem
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -137,50 +142,49 @@ fun MAItemRow(
     val palette = LocalPalette.current
     var menu by remember { mutableStateOf(false) }
     val tap = { if (item.canExpand) nav.open(item) else if (onPlay != null) onPlay() else m.play(item) }
-    Row(
-        modifier.fillMaxWidth().combinedClickable(
-            
-            onClick = { tap() }, onLongClick = { menu = true },
-        ).padding(vertical = 6.dp),
-        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        if (index != null) {
-            Box(Modifier.widthIn(min = 22.dp), contentAlignment = Alignment.Center) {
-                if (current != null) NowPlayingBars(current) else Text("$index", style = Typo.rowValue, color = palette.secondary)
-            }
-        } else {
-            Artwork(item.imageURL, symbol = item.symbol, size = 48.dp, round = item.isArtist, overlay = {
-                if (current != null) {
-                    Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.55f)))
-                    NowPlayingBars(current, Color.White)
-                }
-            })
-        }
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(item.name, style = Typo.tileName, color = if (current != null) Theme.accent else palette.primary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    val scheme = MaterialTheme.colorScheme
+    ListItem(
+        headlineContent = { Text(item.name, maxLines = 1, overflow = TextOverflow.Ellipsis, color = if (current != null) scheme.primary else scheme.onSurface) },
+        supportingContent = {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                 if (!item.subtitle.isNullOrEmpty()) {
-                    Text(item.subtitle!!, style = Typo.caption, color = palette.secondary, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f, fill = false))
+                    Text(item.subtitle!!, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
                 }
                 item.quality?.let { QualityBadge(it) }
                 if (sourceIcons) SourceIcons(item, if (current != null) playingFrom else null)
                 if (showSource) m.sourceLabel(item)?.let { SourceLabel(it, Modifier.weight(1f, fill = false)) }
             }
-        }
-        if (item.duration != null && item.type == "track") {
-            Text(MediaClock.format(item.duration!!), style = Typo.caption.copy(fontFeatureSettings = "tnum"), color = palette.secondary)
-        }
-        if (item.favorite) MdiIcon("mdi:heart", Pink, 14.dp)
-        Box {
-            Box(Modifier.size(32.dp, 40.dp).clickable() { menu = true },
-                contentAlignment = Alignment.Center) {
-                MdiIcon("mdi:dots-horizontal", palette.secondary, 22.dp)
+        },
+        leadingContent = {
+            if (index != null) {
+                Box(Modifier.widthIn(min = 22.dp), contentAlignment = Alignment.Center) {
+                    if (current != null) NowPlayingBars(current) else Text("$index", style = MaterialTheme.typography.labelLarge, color = scheme.onSurfaceVariant)
+                }
+            } else {
+                Artwork(item.imageURL, symbol = item.symbol, size = 48.dp, round = item.isArtist, overlay = {
+                    if (current != null) {
+                        Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.55f)))
+                        NowPlayingBars(current, Color.White)
+                    }
+                })
             }
-            MAItemMenu(item, menu) { menu = false }
-        }
-        if (item.canExpand) MdiIcon("mdi:chevron-right", palette.tertiary, 18.dp)
-    }
+        },
+        trailingContent = {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                if (item.duration != null && item.type == "track") {
+                    Text(MediaClock.format(item.duration!!), style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum"), color = scheme.onSurfaceVariant)
+                }
+                if (item.favorite) MdiIcon("mdi:heart", Pink, 14.dp, Modifier.padding(start = 8.dp))
+                Box {
+                    IconButton({ menu = true }, Modifier.size(40.dp)) { MdiIcon("mdi:dots-horizontal", scheme.onSurfaceVariant, 22.dp, Modifier.semantics { contentDescription = tr("More") }) }
+                    MAItemMenu(item, menu) { menu = false }
+                }
+                if (item.canExpand) MdiIcon("mdi:chevron-right", scheme.onSurfaceVariant, 18.dp)
+            }
+        },
+        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+        modifier = modifier.fillMaxWidth().combinedClickable(onClick = { tap() }, onLongClick = { menu = true }),
+    )
 }
 
 /** The track that's on: moving bars while it plays, still while paused. */
@@ -252,7 +256,7 @@ fun MAItemMenu(item: MAItem, expanded: Boolean, onDismiss: () -> Unit) {
     val palette = LocalPalette.current
     DropdownMenu(expanded, onDismiss) {
         m.player?.let { p ->
-            Text(tr("Player: %@", p.name), style = Typo.caption, color = palette.secondary, modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp))
+            Text(tr("Player: %@", p.name), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp))
         }
         MenuEntry(tr("Play now"), "mdi:play", onDismiss) { m.play(item) }
         if (item.mediaType != MAMediaType.radio) {
@@ -266,8 +270,7 @@ fun MAItemMenu(item: MAItem, expanded: Boolean, onDismiss: () -> Unit) {
 
 @Composable
 fun MenuEntry(title: String, icon: String, onDismiss: () -> Unit, action: () -> Unit) {
-    val palette = LocalPalette.current
-    DropdownMenuItem(text = { Text(title, color = palette.primary) }, leadingIcon = { MdiIcon(icon, palette.secondary, 20.dp) },
+    DropdownMenuItem(text = { Text(title) }, leadingIcon = { MdiIcon(icon, MaterialTheme.colorScheme.onSurfaceVariant, 20.dp) },
         onClick = { onDismiss(); action() })
 }
 
@@ -350,12 +353,12 @@ private fun MAQuickPick(item: MAItem, modifier: Modifier) {
     val shape = RoundedCornerShape(10.dp)
     Box(modifier) {
         Row(
-            Modifier.fillMaxWidth().height(56.dp).clip(shape).background(palette.secondary.copy(alpha = 0.13f))
+            Modifier.fillMaxWidth().height(56.dp).clip(shape).background(MaterialTheme.colorScheme.surfaceContainerHigh)
                 .combinedClickable(onClick = tap, onLongClick = { menu = true }),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             Artwork(item.imageURL, symbol = item.symbol, size = 56.dp, round = item.isArtist, corner = 0.dp)
-            Text(item.name, Modifier.weight(1f), style = Typo.tileName, color = palette.primary, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(item.name, Modifier.weight(1f), style = Typo.tileName, color = MaterialTheme.colorScheme.onSurface, maxLines = 2, overflow = TextOverflow.Ellipsis)
         }
         MAItemMenu(item, menu) { menu = false }
     }
@@ -370,24 +373,25 @@ fun MiniPlayer(onOpen: () -> Unit, modifier: Modifier = Modifier) {
     val p = m.player ?: return
     val slow by store.slow.collectAsState()
     val pending = m.pending(slow)
-    Row(
-        modifier.fillMaxWidth().glass(palette, RoundedCornerShape(22.dp)).clickable(onClick = onOpen)
-            .padding(horizontal = 12.dp, vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        Artwork(p.mediaPictureURL?.let { store.connection.absolute(it) }, size = 44.dp)
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
-            Text(p.attributes["media_title"].string ?: tr("Nothing playing"), style = Typo.tileName, color = palette.primary, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(listOfNotNull(p.attributes["media_artist"].string, m.displayName(p)).joinToString(" · "), style = Typo.caption, color = palette.secondary,
-                maxLines = 1, overflow = TextOverflow.Ellipsis)
-        }
-        if (p.hasMedia) {
-            Box(Modifier.size(40.dp).clickable() { m.control("media_play_pause", on = p.id) },
-                contentAlignment = Alignment.Center) {
-                if (pending) PendingSpinner(24.dp) else MdiIcon(if (p.state == "playing") "mdi:pause" else "mdi:play", palette.primary, 24.dp)
+    val scheme = MaterialTheme.colorScheme
+    Surface(onClick = onOpen, modifier = modifier.fillMaxWidth(), shape = RoundedCornerShape(22.dp), color = scheme.surfaceContainerHigh) {
+        Row(
+            Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Artwork(p.mediaPictureURL?.let { store.connection.absolute(it) }, size = 44.dp)
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
+                Text(p.attributes["media_title"].string ?: tr("Nothing playing"), style = MaterialTheme.typography.titleSmall, color = scheme.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(listOfNotNull(p.attributes["media_artist"].string, m.displayName(p)).joinToString(" · "), style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant,
+                    maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
-            Box(Modifier.size(40.dp).clickable() { m.control("media_next_track", on = p.id) },
-                contentAlignment = Alignment.Center) { MdiIcon("mdi:skip-next", palette.primary, 24.dp) }
+            if (p.hasMedia) {
+                IconButton({ m.control("media_play_pause", on = p.id) }) {
+                    if (pending) PendingSpinner(24.dp) else MdiIcon(if (p.state == "playing") "mdi:pause" else "mdi:play", scheme.onSurface, 24.dp,
+                        Modifier.semantics { contentDescription = if (p.state == "playing") tr("Pause") else tr("Play") })
+                }
+                IconButton({ m.control("media_next_track", on = p.id) }) { MdiIcon("mdi:skip-next", scheme.onSurface, 24.dp, Modifier.semantics { contentDescription = tr("Next") }) }
+            }
         }
     }
 }
@@ -405,22 +409,22 @@ fun MusicPlayerTitle(modifier: Modifier = Modifier) {
     val p = m.player
     Box(modifier) {
         Row(
-            Modifier.clickable() { open = true }.padding(horizontal = 8.dp, vertical = 8.dp),
+            Modifier.clip(RoundedCornerShape(50)).clickable { open = true }.padding(horizontal = 12.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-            MdiIcon("mdi:speaker", Theme.accent, 22.dp)
-            Text(p?.let { m.displayName(it) } ?: tr("Choose a speaker"), style = TextStyle(fontSize = 17.sp, fontWeight = FontWeight.SemiBold),
-                color = palette.primary, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.widthIn(max = 220.dp))
-            MdiIcon("mdi:chevron-down", palette.secondary, 18.dp)
+            MdiIcon("mdi:speaker", MaterialTheme.colorScheme.primary, 22.dp)
+            Text(p?.let { m.displayName(it) } ?: tr("Choose a speaker"), style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.widthIn(max = 220.dp))
+            MdiIcon("mdi:chevron-down", MaterialTheme.colorScheme.onSurfaceVariant, 18.dp)
         }
         DropdownMenu(open, { open = false }) {
-            Text(tr("Play on"), style = Typo.caption, color = palette.secondary, modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp))
+            Text(tr("Play on"), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp))
             for (q in m.players) {
                 val icon = if (m.groupMembers(q).size > 1) "mdi:speaker-multiple" else if (q.state == "playing") "mdi:speaker-wireless" else "mdi:speaker"
                 DropdownMenuItem(
-                    text = { Text(m.displayName(q), color = if (q.id == p?.id) Theme.accent else palette.primary) },
-                    leadingIcon = { MdiIcon(icon, if (q.id == p?.id) Theme.accent else palette.secondary, 20.dp) },
-                    trailingIcon = { if (q.id == p?.id) MdiIcon("mdi:check", Theme.accent, 18.dp) },
+                    text = { Text(m.displayName(q), color = if (q.id == p?.id) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface) },
+                    leadingIcon = { MdiIcon(icon, if (q.id == p?.id) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant, 20.dp) },
+                    trailingIcon = { if (q.id == p?.id) MdiIcon("mdi:check", MaterialTheme.colorScheme.primary, 18.dp) },
                     onClick = { open = false; m.select(q.id) },
                 )
             }

@@ -146,6 +146,7 @@ dependencies {
     implementation(libs.biometric)
     implementation(libs.webkit)
     implementation(libs.glance.appwidget)
+    implementation(libs.glance.material3)
     // Geofencing for HA zones (the platform has no geofence API without Play Services).
     implementation(libs.play.services.location)
     // Push from Home Assistant through the relay (auth-page/worker.js). Only Messaging: no Analytics or other Firebase products.

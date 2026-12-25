@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -59,19 +60,22 @@ internal fun fitSp(text: String, base: Int, widthDp: Int): Int {
     return if (needed <= widthDp) base else (base * widthDp / needed).toInt().coerceIn(11, base)
 }
 
+/** The Glance colours in Compose: the app's Material scheme stands in for the fallback `GlanceTheme` (a phone without Material You). */
 @Composable
-private fun primary() = LocalPalette.current.primary
+private fun primary() = MaterialTheme.colorScheme.onSurface
 @Composable
-private fun secondary() = LocalPalette.current.secondary
+private fun secondary() = MaterialTheme.colorScheme.onSurfaceVariant
 @Composable
-private fun tileFill() = if (LocalPalette.current.dark) Color(0x14FFFFFF) else Color(0x0F000000)
+private fun tileFill() = MaterialTheme.colorScheme.surfaceVariant
+
+/** The widget background: the scheme's surface (the Glance fallback's `widgetBackground`). */
+private val WidgetSurface: Color @Composable get() = if (LocalPalette.current.dark) Color(0xFF0E1A36) else Color(0xFFF3F4FD)
 
 /** A widget on its surface at `size`. */
 @Composable
 fun WidgetFrame(size: WidgetSize, content: @Composable () -> Unit) {
     val (w, h) = WidgetPreview.frame(size)
-    val dark = LocalPalette.current.dark
-    Box(Modifier.width(w).height(h).clip(RoundedCornerShape(22.dp)).background(if (dark) Color(0xFF0E1A36) else Color(0xFFF3F4FD)).padding(12.dp)) { content() }
+    Box(Modifier.width(w).height(h).clip(RoundedCornerShape(22.dp)).background(WidgetSurface).padding(12.dp)) { content() }
 }
 
 @Composable
@@ -90,7 +94,7 @@ private fun OfflineMark(status: WidgetStatus) {
 @Composable
 private fun Message(mdi: String, text: String) {
     Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
-        MdiIcon(mdi, Theme.accent, 24.dp)
+        MdiIcon(mdi, MaterialTheme.colorScheme.primary, 24.dp)
         Spacer(Modifier.height(6.dp))
         Text(text, style = TextStyle(fontSize = 12.sp), color = secondary(), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
     }
@@ -141,7 +145,7 @@ private fun SwitchTile(item: WidgetItem, large: Boolean) {
         }
     } else {
         Row(
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(if (tinted) Color(item.argb()).copy(alpha = 0.18f) else tileFill()).padding(8.dp),
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(if (tinted) Color(item.argb()).copy(alpha = 0.18f) else tileFill()).padding(8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Disc(item, 30.dp, on)
@@ -197,7 +201,7 @@ fun StatesPreview(items: List<WidgetItem>, size: WidgetSize, status: WidgetStatu
                     Row(Modifier.fillMaxWidth()) {
                         row.forEachIndexed { c, item ->
                             if (c > 0) Spacer(Modifier.width(8.dp))
-                            Row(Modifier.weight(1f).clip(RoundedCornerShape(14.dp)).background(tileFill()).padding(horizontal = 8.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Row(Modifier.weight(1f).clip(RoundedCornerShape(16.dp)).background(tileFill()).padding(horizontal = 8.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                                 Disc(item, 28.dp)
                                 Spacer(Modifier.width(8.dp))
                                 Column {

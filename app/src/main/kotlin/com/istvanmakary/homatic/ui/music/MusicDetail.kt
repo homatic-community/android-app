@@ -17,6 +17,11 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Button
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -90,27 +95,26 @@ private fun DetailHeader(item: MAItem, children: List<MAItem>) {
         Artwork(item.imageURL ?: if (item.isArtist) null else children.firstOrNull()?.imageURL, Modifier.shadow(16.dp, shape, ambientColor = Color.Black.copy(alpha = 0.3f), spotColor = Color.Black.copy(alpha = 0.3f)),
             symbol = item.symbol, size = 220.dp, round = item.isArtist, corner = 16.dp)
         Text(item.name, style = TextStyle(fontSize = 22.sp, fontWeight = FontWeight.Bold), color = palette.primary, textAlign = TextAlign.Center)
-        if (!item.subtitle.isNullOrEmpty()) Text(item.subtitle!!, style = Typo.sectionSubtitle, color = Theme.accent, textAlign = TextAlign.Center)
+        if (!item.subtitle.isNullOrEmpty()) Text(item.subtitle!!, style = Typo.sectionSubtitle, color = MaterialTheme.colorScheme.primary, textAlign = TextAlign.Center)
         val q = children.mapNotNull { it.quality }.maxOrNull()
         if (q != null && item.type != "artist") QualityBadge(q)
         if (item.canPlay) {
             Row(Modifier.padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                ActionButton(if (item.isArtist) tr("Radio") else tr("Play"), if (item.isArtist) "mdi:radio-tower" else "mdi:play", Modifier.weight(1f)) { m.play(item, radio = item.isArtist) }
-                ActionButton(tr("Shuffle"), "mdi:shuffle-variant", Modifier.weight(1f)) { m.play(item, shuffle = true) }
+                ActionButton(if (item.isArtist) tr("Radio") else tr("Play"), if (item.isArtist) "mdi:radio-tower" else "mdi:play", Modifier.weight(1f), primary = true) { m.play(item, radio = item.isArtist) }
+                ActionButton(tr("Shuffle"), "mdi:shuffle-variant", Modifier.weight(1f), primary = false) { m.play(item, shuffle = true) }
             }
         }
     }
 }
 
 @Composable
-private fun ActionButton(title: String, icon: String, modifier: Modifier, onClick: () -> Unit) {
-    val palette = LocalPalette.current
-    Row(modifier.glass(palette, RoundedCornerShape(14.dp)).clickable(onClick = onClick).padding(vertical = 12.dp),
-        horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
-        MdiIcon(icon, Theme.accent, 22.dp)
+private fun ActionButton(title: String, icon: String, modifier: Modifier, primary: Boolean, onClick: () -> Unit) {
+    val content: @Composable RowScope.() -> Unit = {
+        MdiIcon(icon, LocalContentColor.current, 22.dp)
         Spacer(Modifier.size(8.dp))
-        Text(title, style = Typo.tileName, color = Theme.accent)
+        Text(title)
     }
+    if (primary) Button(onClick, modifier, content = content) else FilledTonalButton(onClick, modifier, content = content)
 }
 
 /** Items in as many columns as fit at least `minWidth` each (iOS `GridItem(.adaptive(minimum:))`). */

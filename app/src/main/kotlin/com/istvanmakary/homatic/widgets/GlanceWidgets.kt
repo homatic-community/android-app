@@ -8,6 +8,14 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import android.os.Build
+import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
+import androidx.compose.ui.graphics.toArgb
+import androidx.glance.GlanceTheme
+import androidx.glance.color.ColorProviders
+import androidx.glance.material3.ColorProviders
+import androidx.glance.unit.ColorProvider
 import androidx.glance.GlanceId
 import androidx.glance.GlanceModifier
 import androidx.glance.Image
@@ -54,16 +62,52 @@ import com.istvanmakary.homatic.core.tr
 /** What a widget draws: the entities picked for it (cache first, then fresh), and why the states may be stale. */
 data class WidgetData(val items: List<WidgetItem>, val status: WidgetStatus)
 
-/** Colours that follow the system's day / night (Glance can't read the app's own appearance setting). */
+/**
+ * Widget colours: Material You on Android 12+ (`GlanceTheme.colors` follows the wallpaper and the system day / night); older
+ * phones get the app's own Material 3 scheme (same roles as `ui/theme/Theme.kt`, whose schemes are private).
+ */
 internal object WidgetColors {
-    val surface = ColorProvider(day = Color(0xFFF3F4FD), night = Color(0xFF0E1A36))
-    val primary = ColorProvider(day = Color(0xFF000000), night = Color(0xFFFFFFFF))
-    val secondary = ColorProvider(day = Color(0x993C3C43), night = Color(0x99EBEBF5))
-    val tileFill = ColorProvider(day = Color(0x0F000000), night = Color(0x14FFFFFF))
-    val accent = ColorProvider(day = Color(0xFF3F6FE0), night = Color(0xFF739EFF))
+    private val fallback = ColorProviders(
+        light = lightColorScheme(
+            primary = Color(0xFF3D5BB8), onPrimary = Color.White, primaryContainer = Color(0xFFDCE3FF), onPrimaryContainer = Color(0xFF0E1A47),
+            secondary = Color(0xFF6A4FD0), secondaryContainer = Color(0xFFE6DEFF), onSecondaryContainer = Color(0xFF21115A),
+            tertiary = Color(0xFF00677A), background = Color(0xFFF7F5FF), onBackground = Color(0xFF1A1C24),
+            surface = Color(0xFFF3F4FD), onSurface = Color(0xFF1A1C24), surfaceVariant = Color(0xFFE1E3F0), onSurfaceVariant = Color(0xFF454857),
+            outline = Color(0xFF757889), error = Color(0xFFBA1A1A), errorContainer = Color(0xFFFFDAD6), onErrorContainer = Color(0xFF410002),
+            inverseSurface = Color(0xFF2F313A), inverseOnSurface = Color(0xFFF0F0FA), inversePrimary = Color(0xFFB4C4FF),
+        ),
+        dark = darkColorScheme(
+            primary = Color(0xFF739EFF), onPrimary = Color.White, primaryContainer = Color(0xFF2B3F7A), onPrimaryContainer = Color(0xFFDCE3FF),
+            secondary = Color(0xFF9A82FF), secondaryContainer = Color(0xFF3A2D6E), onSecondaryContainer = Color(0xFFE6DEFF),
+            tertiary = Color(0xFF4FD1EC), background = Color(0xFF080D1F), onBackground = Color(0xFFE3E6F2),
+            surface = Color(0xFF0E1A36), onSurface = Color(0xFFE3E6F2), surfaceVariant = Color(0xFF2A3350), onSurfaceVariant = Color(0xFFB6BCD2),
+            outline = Color(0xFF7F87A3), error = Color(0xFFFF8A80), errorContainer = Color(0xFF8C1D18), onErrorContainer = Color(0xFFFFDAD6),
+            inverseSurface = Color(0xFFE3E6F2), inverseOnSurface = Color(0xFF1C2238), inversePrimary = Color(0xFF3D5BB8),
+        ),
+    )
 
+    /** Dynamic colour where the system has it, the app scheme otherwise. */
+    val theme: ColorProviders @Composable get() = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) GlanceTheme.colors else fallback
+
+    val surface: ColorProvider @Composable get() = GlanceTheme.colors.widgetBackground
+    val primary: ColorProvider @Composable get() = GlanceTheme.colors.onSurface
+    val secondary: ColorProvider @Composable get() = GlanceTheme.colors.onSurfaceVariant
+    val tileFill: ColorProvider @Composable get() = GlanceTheme.colors.surfaceVariant
+    val accent: ColorProvider @Composable get() = GlanceTheme.colors.primary
+
+    /** A state colour (the entity's own: lights yellow, cooling blue…) as a soft tint; these stay semantic, not themed. */
     fun tint(argb: Int, alpha: Float) = ColorProvider(day = Color(argb).copy(alpha = alpha), night = Color(argb).copy(alpha = alpha))
 }
+
+/** The launcher's widget corner radius (Android 12+), 22 dp before. */
+@Composable
+internal fun GlanceModifier.widgetCorner(): GlanceModifier =
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) cornerRadius(android.R.dimen.system_app_widget_background_radius) else cornerRadius(22.dp)
+
+/** The radius of things inside the widget (tiles): the system's inner radius, 14 dp before. */
+@Composable
+internal fun GlanceModifier.tileCorner(): GlanceModifier =
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) cornerRadius(android.R.dimen.system_app_widget_inner_radius) else cornerRadius(14.dp)
 
 /** The widget's colour for an item: its state colour, muted when off / unavailable / not turned on. */
 internal fun WidgetItem.argb(lit: Boolean = true): Int {
@@ -91,7 +135,7 @@ class SwitchesWidget : GlanceAppWidget() {
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         val data = load(context, WidgetKind.Switches, id)
         val appWidgetId = GlanceAppWidgetManager(context).getAppWidgetId(id)
-        provideContent { SwitchesContent(data, appWidgetId) }
+        provideContent { GlanceTheme(colors = WidgetColors.theme) { SwitchesContent(data, appWidgetId) } }
     }
 }
 
@@ -102,7 +146,7 @@ class StateWidget : GlanceAppWidget() {
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         val data = load(context, WidgetKind.State, id)
         val appWidgetId = GlanceAppWidgetManager(context).getAppWidgetId(id)
-        provideContent { StateContent(data, appWidgetId) }
+        provideContent { GlanceTheme(colors = WidgetColors.theme) { StateContent(data, appWidgetId) } }
     }
 }
 
@@ -113,7 +157,7 @@ class StatesWidget : GlanceAppWidget() {
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         val data = load(context, WidgetKind.States, id)
         val appWidgetId = GlanceAppWidgetManager(context).getAppWidgetId(id)
-        provideContent { StatesContent(data, appWidgetId) }
+        provideContent { GlanceTheme(colors = WidgetColors.theme) { StatesContent(data, appWidgetId) } }
     }
 }
 
@@ -133,7 +177,7 @@ class StatesWidgetReceiver : HomaticWidgetReceiver() { override val glanceAppWid
 @Composable
 private fun Frame(onClick: Action? = null, content: @Composable () -> Unit) {
     Box(
-        GlanceModifier.fillMaxSize().appWidgetBackground().background(WidgetColors.surface).cornerRadius(22.dp).padding(12.dp)
+        GlanceModifier.fillMaxSize().appWidgetBackground().background(WidgetColors.surface).widgetCorner().padding(12.dp)
             .let { if (onClick != null) it.clickable(onClick) else it },
     ) { content() }
 }
@@ -151,7 +195,7 @@ private fun configure(appWidgetId: Int): Action {
 private fun Message(mdi: String, text: String) {
     val context = LocalContext.current
     Column(GlanceModifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically, horizontalAlignment = Alignment.CenterHorizontally) {
-        Image(ImageProvider(WidgetIcons.glyph(context, mdi, 0xFF739EFF.toInt(), px(context, 24))), null, GlanceModifier.size(24.dp))
+        Image(ImageProvider(WidgetIcons.glyph(context, mdi, WidgetColors.accent.getColor(context).toArgb(), px(context, 24))), null, GlanceModifier.size(24.dp))
         Spacer(GlanceModifier.height(6.dp))
         Text(text, style = TextStyle(color = WidgetColors.secondary, fontSize = 12.sp, textAlign = TextAlign.Center))
     }
@@ -232,7 +276,7 @@ private fun SwitchTile(item: WidgetItem, large: Boolean) {
     val click: Action? = if (item.enabled) actionStartActivity(PhoneIntents.action(context, item.id, "widget")) else null
     var m = GlanceModifier.fillMaxWidth()
     if (large) m = GlanceModifier.fillMaxSize()
-    else m = m.background(if (tinted) WidgetColors.tint(item.argb(), 0.18f) else WidgetColors.tileFill).cornerRadius(14.dp).padding(8.dp)
+    else m = m.background(if (tinted) WidgetColors.tint(item.argb(), 0.18f) else WidgetColors.tileFill).tileCorner().padding(8.dp)
     if (click != null) m = m.clickable(click)
     if (large) {
         Column(m) {
@@ -305,7 +349,7 @@ fun StatesContent(data: WidgetData, appWidgetId: Int) {
                             row.forEachIndexed { c, item ->
                                 if (c > 0) Spacer(GlanceModifier.width(8.dp))
                                 Row(
-                                    GlanceModifier.defaultWeight().background(WidgetColors.tileFill).cornerRadius(14.dp).padding(horizontal = 8.dp, vertical = 6.dp)
+                                    GlanceModifier.defaultWeight().background(WidgetColors.tileFill).tileCorner().padding(horizontal = 8.dp, vertical = 6.dp)
                                         .let { if (item.enabled) it.clickable(actionStartActivity(PhoneIntents.open(context, item.id))) else it },
                                     verticalAlignment = Alignment.CenterVertically,
                                 ) {

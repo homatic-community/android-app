@@ -34,7 +34,18 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.ListItem
+import androidx.compose.material3.ListItemDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.SearchBar
+import androidx.compose.material3.SearchBarDefaults
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.material3.Text
+import androidx.compose.ui.graphics.Color
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
@@ -79,7 +90,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 /** Room the floating search bar needs at the top of a scrolling page (iOS `safeAreaPadding(.top, 52)`). */
-val SearchBarRoom = 52.dp
+val SearchBarRoom = 76.dp
 
 /** One home shelf; `isRecent` ones leave out what the quick picks already show. */
 data class HomeShelf(val title: String, val items: List<MAItem>, val isRecent: Boolean)
@@ -171,17 +182,17 @@ fun MusicLibraryHome(state: MusicHomeState, topInset: Dp, modifier: Modifier = M
                 Text(state.error!!, style = Typo.caption, color = palette.secondary, modifier = Modifier.padding(horizontal = 16.dp))
             }
             item("library") {
-                Column(Modifier.padding(horizontal = 16.dp)) {
-                    MusicSectionHeader(tr("Library"), Modifier.padding(bottom = 4.dp))
+                Column {
+                    MusicSectionHeader(tr("Library"), Modifier.padding(horizontal = 16.dp).padding(bottom = 4.dp))
                     val cats = listOf(MAMediaType.artist, MAMediaType.album, MAMediaType.track, MAMediaType.playlist, MAMediaType.radio, MAMediaType.podcast)
                     cats.forEach { t ->
-                        Row(Modifier.fillMaxWidth().clickable() { nav.open(t) }.padding(vertical = 12.dp),
-                            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                            Box(Modifier.width(28.dp), contentAlignment = Alignment.Center) { MdiIcon(t.symbol, Theme.accent, 24.dp) }
-                            Text(t.title, Modifier.weight(1f), style = Body17, color = palette.primary)
-                            MdiIcon("mdi:chevron-right", palette.tertiary, 18.dp)
-                        }
-                        if (t != cats.last()) HorizontalDivider(Modifier.padding(start = 42.dp), color = palette.separator)
+                        ListItem(
+                            headlineContent = { Text(t.title) },
+                            leadingContent = { MdiIcon(t.symbol, MaterialTheme.colorScheme.primary, 24.dp) },
+                            trailingContent = { MdiIcon("mdi:chevron-right", MaterialTheme.colorScheme.onSurfaceVariant, 18.dp) },
+                            colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+                            modifier = Modifier.clickable { nav.open(t) },
+                        )
                     }
                 }
             }
@@ -205,14 +216,14 @@ fun MusicRecentSearches(onPick: (String) -> Unit, topInset: Dp, modifier: Modifi
                 Text(tr("Artists, albums, tracks, playlists and radio – in the library and from providers."), style = Typo.rowName, color = palette.secondary, textAlign = TextAlign.Center)
             }
         } else {
-            MusicSectionHeader(tr("Recent searches")) { TextButton({ m.clearRecentSearches() }) { Text(tr("Clear"), style = Typo.header, color = Theme.accent) } }
-            recent.forEach { s ->
-                Row(Modifier.fillMaxWidth().clickable() { onPick(s) }.padding(vertical = 10.dp),
-                    verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    MdiIcon("mdi:clock-time-four-outline", palette.secondary, 20.dp)
-                    Text(s, Modifier.weight(1f), style = Typo.rowName, color = palette.primary)
-                }
-                HorizontalDivider(color = palette.separator)
+            MusicSectionHeader(tr("Recent searches")) { TextButton({ m.clearRecentSearches() }) { Text(tr("Clear"), style = Typo.header, color = MaterialTheme.colorScheme.primary) } }
+            recent.forEach { q ->
+                ListItem(
+                    headlineContent = { Text(q) },
+                    leadingContent = { MdiIcon("mdi:clock-time-four-outline", MaterialTheme.colorScheme.onSurfaceVariant, 20.dp) },
+                    colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+                    modifier = Modifier.clickable { onPick(q) },
+                )
             }
         }
     }
@@ -274,7 +285,7 @@ fun MusicSearchResults(query: String, topInset: Dp, modifier: Modifier = Modifie
                 item("section-${t.raw}") {
                     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         MusicSectionHeader(t.title, Modifier.padding(horizontal = 16.dp)) {
-                            if (list.size > 5) TextButton({ filter = t }) { Text(tr("See all"), style = Typo.header, color = Theme.accent) }
+                            if (list.size > 5) TextButton({ filter = t }) { Text(tr("See all"), style = Typo.header, color = MaterialTheme.colorScheme.primary) }
                         }
                         if (t == MAMediaType.artist || t == MAMediaType.album || t == MAMediaType.playlist) {
                             LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.Top) {
@@ -290,46 +301,51 @@ fun MusicSearchResults(query: String, topInset: Dp, modifier: Modifier = Modifie
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun Chip(title: String, selected: Boolean, onClick: () -> Unit) {
-    val palette = LocalPalette.current
-    Text(title, Modifier.clip(RoundedChip).pill(selected).clickable(onClick = onClick)
-        .padding(horizontal = 12.dp, vertical = 7.dp), style = Typo.header, color = if (selected) androidx.compose.ui.graphics.Color.White else palette.primary)
+    FilterChip(selected, onClick, label = { Text(title) })
 }
 
-/** Own search bar (like Safari's): a capsule with a clear button and, while searching, Cancel. */
+/**
+ * Material 3 search bar: the field with a leading search icon, clear button and – while searching – a back arrow that
+ * cancels (iOS: Safari-style capsule with "Cancel"). The results and recents are the page below it.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MusicSearchBar(query: String, onQuery: (String) -> Unit, active: Boolean, onActive: (Boolean) -> Unit, modifier: Modifier = Modifier) {
     val m = LocalMusic.current
-    val palette = LocalPalette.current
-    val focus = remember { FocusRequester() }
     val keyboard = LocalSoftwareKeyboardController.current
     val focusManager = androidx.compose.ui.platform.LocalFocusManager.current
-    Row(modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        Row(Modifier.weight(1f).height(44.dp).glass(palette, RoundedCornerShape(50)).padding(horizontal = 14.dp), verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            MdiIcon("mdi:magnify", palette.secondary, 22.dp)
-            Box(Modifier.weight(1f)) {
-                if (query.isEmpty()) Text(tr("Artists, albums, tracks"), style = Body17, color = palette.secondary.copy(alpha = 0.6f))
-                BasicTextField(query, onQuery, Modifier.fillMaxWidth().focusRequester(focus).onFocusChanged { if (it.isFocused) onActive(true) }, singleLine = true,
-                    textStyle = Typo.rowName.copy(fontSize = androidx.compose.ui.unit.TextUnit(17f, androidx.compose.ui.unit.TextUnitType.Sp), color = palette.primary),
-                    cursorBrush = SolidColor(Theme.accent),
-                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search, capitalization = KeyboardCapitalization.None, autoCorrectEnabled = false),
-                    keyboardActions = KeyboardActions(onSearch = { m.rememberSearch(query); keyboard?.hide() }))
-            }
-            if (query.isNotEmpty()) {
-                Box(Modifier.size(24.dp).clickable() { onQuery("") }, contentAlignment = Alignment.Center) {
-                    MdiIcon("mdi:close-circle", palette.secondary, 20.dp)
-                }
-            }
-        }
-        if (active || query.isNotEmpty()) {
-            Text(tr("Cancel"), style = Body17, color = Theme.accent,
-                modifier = Modifier.clickable() {
-                    onQuery(""); focusManager.clearFocus(); onActive(false)
-                })
-        }
-    }
+    val scheme = MaterialTheme.colorScheme
+    SearchBar(
+        inputField = {
+            SearchBarDefaults.InputField(
+                query = query,
+                onQueryChange = onQuery,
+                onSearch = { m.rememberSearch(query); keyboard?.hide() },
+                expanded = active,
+                onExpandedChange = onActive,
+                placeholder = { Text(tr("Artists, albums, tracks")) },
+                leadingIcon = {
+                    if (active || query.isNotEmpty()) {
+                        IconButton({ onQuery(""); focusManager.clearFocus(); onActive(false) }) {
+                            MdiIcon("mdi:arrow-left", scheme.onSurface, 24.dp, Modifier.semantics { contentDescription = tr("Cancel") })
+                        }
+                    } else MdiIcon("mdi:magnify", scheme.onSurfaceVariant, 24.dp)
+                },
+                trailingIcon = {
+                    if (query.isNotEmpty()) IconButton({ onQuery("") }) {
+                        MdiIcon("mdi:close", scheme.onSurfaceVariant, 22.dp, Modifier.semantics { contentDescription = tr("Clear") })
+                    }
+                },
+            )
+        },
+        expanded = false,
+        onExpandedChange = {},
+        modifier = modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(top = 4.dp),
+        colors = SearchBarDefaults.colors(containerColor = scheme.surfaceContainerHigh),
+    ) {}
 }
 
 // MARK: - Library category (paged)
@@ -376,15 +392,11 @@ fun MusicLibraryList(type: MAMediaType, order: String, favoritesOnly: Boolean, m
     LaunchedEffect(nearEnd, items.size, done) { if (nearEnd && !done && !loading && items.isNotEmpty()) page(generation) }
 
     @Composable fun filterField() {
-        Row(Modifier.fillMaxWidth().padding(bottom = 6.dp).clip(RoundedCornerShape(12.dp)).background(palette.secondary.copy(alpha = 0.12f)).padding(horizontal = 12.dp, vertical = 9.dp),
-            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            MdiIcon("mdi:filter-variant", palette.secondary, 20.dp)
-            Box(Modifier.weight(1f)) {
-                if (filterText.isEmpty()) Text(tr("Filter"), style = Typo.rowName, color = palette.secondary.copy(alpha = 0.6f))
-                BasicTextField(filterText, { filterText = it }, Modifier.fillMaxWidth(), singleLine = true, textStyle = Typo.rowName.copy(color = palette.primary),
-                    cursorBrush = SolidColor(Theme.accent), keyboardOptions = KeyboardOptions(autoCorrectEnabled = false, capitalization = KeyboardCapitalization.None))
-            }
-        }
+        OutlinedTextField(filterText, { filterText = it }, Modifier.fillMaxWidth().padding(bottom = 6.dp), singleLine = true,
+            placeholder = { Text(tr("Filter")) },
+            leadingIcon = { MdiIcon("mdi:filter-variant", MaterialTheme.colorScheme.onSurfaceVariant, 20.dp) },
+            shape = RoundedCornerShape(12.dp),
+            keyboardOptions = KeyboardOptions(autoCorrectEnabled = false, capitalization = KeyboardCapitalization.None))
     }
     @Composable fun footer() {
         if (loading) Box(Modifier.fillMaxWidth().padding(16.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 2.dp, color = palette.secondary) }
@@ -416,19 +428,17 @@ fun MusicLibraryMenu(order: String, onOrder: (String) -> Unit, favoritesOnly: Bo
     var open by remember { mutableStateOf(false) }
     val orders = listOf("name" to tr("Name"), "timestamp_added_desc" to tr("Recently added"), "last_played_desc" to tr("Recently played"), "play_count_desc" to tr("Most played"))
     Box {
-        Box(Modifier.size(44.dp).clickable() { open = true }, contentAlignment = Alignment.Center) {
-            MdiIcon("mdi:sort-variant", palette.primary, 24.dp)
-        }
+        IconButton({ open = true }) { MdiIcon("mdi:sort-variant", MaterialTheme.colorScheme.onSurface, 24.dp, Modifier.semantics { contentDescription = tr("Sort by") }) }
         DropdownMenu(open, { open = false }) {
             Text(tr("Sort by"), style = Typo.caption, color = palette.secondary, modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp))
             orders.forEach { (id, title) ->
-                DropdownMenuItem(text = { Text(title, color = if (id == order) Theme.accent else palette.primary) },
-                    trailingIcon = { if (id == order) MdiIcon("mdi:check", Theme.accent, 18.dp) }, onClick = { onOrder(id); open = false })
+                DropdownMenuItem(text = { Text(title, color = if (id == order) MaterialTheme.colorScheme.primary else palette.primary) },
+                    trailingIcon = { if (id == order) MdiIcon("mdi:check", MaterialTheme.colorScheme.primary, 18.dp) }, onClick = { onOrder(id); open = false })
             }
             HorizontalDivider(color = palette.separator)
-            DropdownMenuItem(text = { Text(tr("Favorites only"), color = if (favoritesOnly) Theme.accent else palette.primary) },
+            DropdownMenuItem(text = { Text(tr("Favorites only"), color = if (favoritesOnly) MaterialTheme.colorScheme.primary else palette.primary) },
                 leadingIcon = { MdiIcon("mdi:heart", if (favoritesOnly) Pink else palette.secondary, 20.dp) },
-                trailingIcon = { if (favoritesOnly) MdiIcon("mdi:check", Theme.accent, 18.dp) }, onClick = { onFavorites(!favoritesOnly); open = false })
+                trailingIcon = { if (favoritesOnly) MdiIcon("mdi:check", MaterialTheme.colorScheme.primary, 18.dp) }, onClick = { onFavorites(!favoritesOnly); open = false })
         }
     }
 }

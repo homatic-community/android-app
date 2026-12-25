@@ -21,6 +21,16 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.Button
+import androidx.compose.material3.ListItem
+import androidx.compose.material3.ListItemDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.TextButton
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.widthIn
+import com.istvanmakary.homatic.ui.common.SectionCard
+import com.istvanmakary.homatic.ui.common.SectionDivider
+import com.istvanmakary.homatic.ui.common.SectionHeader
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
@@ -75,116 +85,98 @@ fun PluginConsentContent(request: PluginHost.ConsentRequest, preview: Boolean = 
     val previous = installed[e.id]?.granted
     val install = request.kind is PluginHost.ConsentRequest.Kind.Install
     val lines = PluginPermissionText.lines(e.permissions, request.cards, store, if (install) null else previous)
+    val scheme = MaterialTheme.colorScheme
     Column(modifier.fillMaxSize()) {
         Text(
-            if (install) tr("Install plugin?") else tr("Update plugin?"), style = TextStyle(fontSize = 17.sp, fontWeight = FontWeight.SemiBold),
-            color = palette.primary, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(vertical = 14.dp),
+            if (install) tr("Install plugin?") else tr("Update plugin?"), style = MaterialTheme.typography.titleLarge,
+            color = scheme.onSurface, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp),
         )
-        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).padding(bottom = 16.dp)) {
-            Section {
+        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(bottom = 16.dp)) {
+            SectionCard {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        MdiIcon("mdi:puzzle", Theme.accent, 30.dp)
+                        MdiIcon("mdi:puzzle", scheme.primary, 30.dp)
                         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                            Text(e.name, style = TextStyle(fontSize = 20.sp, fontWeight = FontWeight.SemiBold), color = palette.primary)
-                            Text(tr("by %@", e.author), style = TextStyle(fontSize = 15.sp), color = palette.secondary)
+                            Text(e.name, style = MaterialTheme.typography.titleLarge, color = scheme.onSurface)
+                            Text(tr("by %@", e.author), style = MaterialTheme.typography.bodyMedium, color = scheme.onSurfaceVariant)
                         }
                     }
-                    Text(e.description, style = TextStyle(fontSize = 15.sp), color = palette.primary)
+                    Text(e.description, style = MaterialTheme.typography.bodyMedium, color = scheme.onSurface)
                     when (val k = request.kind) {
                         is PluginHost.ConsentRequest.Kind.Update -> Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            MdiIcon("mdi:arrow-up-circle-outline", Color(0xFFFF9F0A), 16.dp)
+                            MdiIcon("mdi:arrow-up-circle-outline", scheme.tertiary, 16.dp)
                             Text(tr("Update %@ → %@ asks for more access", k.from.toString(), e.version.toString()),
-                                style = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.Medium), color = Color(0xFFFF9F0A))
+                                style = MaterialTheme.typography.labelLarge, color = scheme.tertiary)
                         }
                         else -> if (request.cards.isNotEmpty()) Text(tr("Shows %lld card(s) on this dashboard", request.cards.size),
-                            style = TextStyle(fontSize = 13.sp), color = palette.secondary)
+                            style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant)
                     }
                 }
             }
-            Header(tr("It can"))
-            Section {
+            SectionHeader(tr("It can"))
+            SectionCard {
                 lines.forEachIndexed { i, l ->
-                    if (i > 0) Box(Modifier.padding(start = 56.dp).fillMaxWidth().height(0.5.dp).background(palette.separator))
-                    PermissionRow(l, Modifier.padding(horizontal = 16.dp, vertical = 12.dp))
+                    if (i > 0) SectionDivider()
+                    PermissionRow(l)
                 }
             }
-            Box(Modifier.height(20.dp))
-            Section {
+            Spacer(Modifier.height(8.dp))
+            SectionCard {
                 InfoRow(tr("Version"), e.version.toString())
-                Divider()
+                SectionDivider()
                 InfoRow(tr("License"), e.license)
-                Divider()
+                SectionDivider()
                 InfoRow(tr("Source"), e.sourceHost)
                 e.catalog?.takeIf { it.startsWith("https://") }?.let { url ->
-                    Divider()
-                    Text(tr("Details and source"), style = TextStyle(fontSize = 16.sp), color = Theme.accent,
-                        modifier = Modifier.fillMaxWidth().clickable { runCatching { uri.openUri(url) } }.padding(horizontal = 16.dp, vertical = 14.dp))
+                    SectionDivider()
+                    ListItem(
+                        headlineContent = { Text(tr("Details and source"), color = scheme.primary) },
+                        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+                        modifier = Modifier.clickable { runCatching { uri.openUri(url) } },
+                    )
                 }
             }
             Text(tr("Community plugins are reviewed and signed by Homatic. They run in a sandbox and can only do what is listed above."),
-                style = TextStyle(fontSize = 13.sp), color = palette.secondary, modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp))
+                style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant, modifier = Modifier.padding(start = 32.dp, end = 32.dp, top = 8.dp))
         }
         Column(
-            Modifier.fillMaxWidth().background(if (palette.dark) Color(0xFF1C1C1E) else Color(0xFFF2F2F7)).padding(16.dp).navigationBarsPadding(),
-            verticalArrangement = Arrangement.spacedBy(8.dp), horizontalAlignment = Alignment.CenterHorizontally,
+            Modifier.fillMaxWidth().background(scheme.surfaceContainerLow).padding(horizontal = 16.dp, vertical = 12.dp).navigationBarsPadding(),
+            verticalArrangement = Arrangement.spacedBy(4.dp), horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Box(
-                Modifier.fillMaxWidth().height(50.dp).clip(CircleShape).background(Theme.accent)
-                    // The host's scope, not this sheet's: accepting closes the sheet, which would cancel the install mid-download.
-                    .clickable { if (!preview) host.scope.launch { host.accept(request) } },
-                contentAlignment = Alignment.Center,
-            ) { Text(if (install) tr("Install") else tr("Update"), style = TextStyle(fontSize = 17.sp, fontWeight = FontWeight.SemiBold), color = Color.White) }
-            Box(Modifier.fillMaxWidth().heightIn(min = 44.dp).clickable { if (!preview) host.skip(request) }, contentAlignment = Alignment.Center) {
-                Text(if (install) tr("Skip") else tr("Not now"), style = TextStyle(fontSize = 17.sp), color = Theme.accent)
-            }
+            // The host's scope, not this sheet's: accepting closes the sheet, which would cancel the install mid-download.
+            Button({ if (!preview) host.scope.launch { host.accept(request) } }, Modifier.fillMaxWidth()) { Text(if (install) tr("Install") else tr("Update")) }
+            TextButton({ if (!preview) host.skip(request) }, Modifier.fillMaxWidth()) { Text(if (install) tr("Skip") else tr("Not now")) }
         }
     }
-}
-
-/** A glass panel of rows (the grouped-list section). */
-@Composable
-private fun Section(content: @Composable ColumnScope.() -> Unit) {
-    Column(Modifier.fillMaxWidth().glass(LocalPalette.current, RoundedCornerShape(22.dp)), content = content)
-}
-
-@Composable
-private fun Header(text: String) {
-    Text(text, style = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.SemiBold), color = LocalPalette.current.secondary,
-        modifier = Modifier.padding(start = 16.dp, top = 20.dp, bottom = 8.dp))
-}
-
-@Composable
-private fun Divider() {
-    Box(Modifier.padding(start = 16.dp).fillMaxWidth().height(0.5.dp).background(LocalPalette.current.separator))
 }
 
 @Composable
 private fun InfoRow(title: String, value: String) {
-    val palette = LocalPalette.current
-    Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-        Text(title, style = TextStyle(fontSize = 16.sp), color = palette.primary)
-        Text(value, style = TextStyle(fontSize = 16.sp), color = palette.secondary, textAlign = TextAlign.End, modifier = Modifier.weight(1f, fill = false).padding(start = 12.dp))
-    }
+    val scheme = MaterialTheme.colorScheme
+    ListItem(
+        headlineContent = { Text(title) },
+        trailingContent = { Text(value, color = scheme.onSurfaceVariant, textAlign = TextAlign.End, modifier = Modifier.widthIn(max = 220.dp)) },
+        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+    )
 }
 
 /** One permission line: icon, title (+ a "New" badge when an update adds it), detail. */
 @Composable
 fun PermissionRow(line: PermissionLine, modifier: Modifier = Modifier) {
-    val palette = LocalPalette.current
-    Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.Top) {
-        Box(Modifier.width(32.dp), contentAlignment = Alignment.TopCenter) {
-            MdiIcon(permissionIcon(line.kind), if (line.kind == PermissionLine.Kind.sensitive) Color(0xFFFF9F0A) else Theme.accent, 24.dp)
-        }
-        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+    val scheme = MaterialTheme.colorScheme
+    ListItem(
+        headlineContent = {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text(line.title, style = TextStyle(fontSize = 15.sp), color = palette.primary, modifier = Modifier.weight(1f, fill = false))
-                if (line.isNew) Text(tr("New"), style = TextStyle(fontSize = 11.sp, fontWeight = FontWeight.Bold), color = palette.primary,
-                    modifier = Modifier.clip(CircleShape).background(Color(0xFFFF9F0A).copy(alpha = 0.2f)).padding(horizontal = 6.dp, vertical = 2.dp))
+                Text(line.title, modifier = Modifier.weight(1f, fill = false))
+                if (line.isNew) Text(tr("New"), style = MaterialTheme.typography.labelSmall, color = scheme.onTertiaryContainer,
+                    modifier = Modifier.clip(CircleShape).background(scheme.tertiaryContainer).padding(horizontal = 6.dp, vertical = 2.dp))
             }
-            line.detail?.let { Text(it, style = TextStyle(fontSize = 12.sp), color = palette.secondary) }
-        }
-    }
+        },
+        supportingContent = line.detail?.let { d -> { Text(d) } },
+        leadingContent = { MdiIcon(permissionIcon(line.kind), if (line.kind == PermissionLine.Kind.sensitive) scheme.tertiary else scheme.primary, 24.dp) },
+        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+        modifier = modifier,
+    )
 }
 
 /** The host's pending consent request over the dashboard (any other sheet can stay under it). */

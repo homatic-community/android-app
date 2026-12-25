@@ -26,6 +26,14 @@ import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.material3.CenterAlignedTopAppBar
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import com.istvanmakary.homatic.ui.common.HomaticTopBar
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -51,30 +59,19 @@ import com.istvanmakary.homatic.ui.theme.AppBackground
 import com.istvanmakary.homatic.ui.theme.LocalPalette
 import com.istvanmakary.homatic.ui.theme.glass
 
-/** A page with the navigation bar: back arrow (if any), centred title, trailing control; the page's own background. */
+/** A page with the top app bar: back arrow (if any), centred title, trailing actions; the page's own background. */
 @Composable
 fun MusicPage(title: String, onBack: (() -> Unit)?, trailing: @Composable () -> Unit = {}, content: @Composable () -> Unit) {
-    val palette = LocalPalette.current
     Column(Modifier.fillMaxSize()) {
-        Box(Modifier.fillMaxWidth().height(56.dp).padding(horizontal = 8.dp), contentAlignment = Alignment.Center) {
-            if (onBack != null) {
-                Box(Modifier.align(Alignment.CenterStart).size(44.dp).clickable(onClick = onBack), contentAlignment = Alignment.Center) {
-                    MdiIcon("mdi:arrow-left", palette.primary, 24.dp)
-                }
-            }
-            Text(title, Modifier.padding(horizontal = 56.dp), style = TextStyle(fontSize = 17.sp, fontWeight = FontWeight.SemiBold), color = palette.primary, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Box(Modifier.align(Alignment.CenterEnd)) { trailing() }
-        }
+        HomaticTopBar(title, onBack, actions = { trailing() })
         Box(Modifier.weight(1f).fillMaxWidth()) { content() }
     }
 }
 
-/** The round glass button at the right of the bar (gear, "…"). */
+/** An action of the top bar (gear, "…"). */
 @Composable
-fun BarButton(icon: String, onClick: () -> Unit) {
-    val palette = LocalPalette.current
-    Box(Modifier.size(44.dp).glass(palette, CircleShape).clip(CircleShape).clickable(onClick = onClick),
-        contentAlignment = Alignment.Center) { MdiIcon(icon, palette.primary, 24.dp) }
+fun BarButton(icon: String, description: String? = null, onClick: () -> Unit) {
+    IconButton(onClick) { MdiIcon(icon, MaterialTheme.colorScheme.onSurface, 24.dp, Modifier.semantics { description?.let { contentDescription = it } }) }
 }
 
 /**
@@ -125,10 +122,11 @@ private fun MusicRootContent(initialQuery: String, root: MusicRoute?) {
                 Box(Modifier.weight(1f).fillMaxWidth()) {
                     when (route) {
                         null -> Column(Modifier.fillMaxSize()) {
-                            Box(Modifier.fillMaxWidth().height(56.dp).padding(horizontal = 8.dp), contentAlignment = Alignment.Center) {
-                                MusicPlayerTitle()
-                                Box(Modifier.align(Alignment.CenterEnd)) { BarButton("mdi:cog-outline") { showSettings = true } }
-                            }
+                            CenterAlignedTopAppBar(
+                                title = { MusicPlayerTitle() },
+                                actions = { BarButton("mdi:cog-outline", tr("Music settings")) { showSettings = true } },
+                                colors = TopAppBarDefaults.centerAlignedTopAppBarColors(containerColor = Color.Transparent, scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainer),
+                            )
                             Box(Modifier.weight(1f).fillMaxWidth().nestedScroll(scrollWatch)) {
                                 when {
                                     q.isNotEmpty() -> MusicSearchResults(q, SearchBarRoom)
@@ -151,7 +149,7 @@ private fun MusicRootContent(initialQuery: String, root: MusicRoute?) {
                             var menu by remember(route) { mutableStateOf(false) }
                             MusicPage(route.item.name, if (nav.stack.isNotEmpty()) ({ nav.back() }) else null, trailing = {
                                 Box {
-                                    BarButton("mdi:dots-horizontal") { menu = true }
+                                    BarButton("mdi:dots-horizontal", tr("More")) { menu = true }
                                     MAItemMenu(route.item, menu) { menu = false }
                                 }
                             }) { MusicDetailBody(route.item) }
@@ -164,14 +162,14 @@ private fun MusicRootContent(initialQuery: String, root: MusicRoute?) {
     }
 
     if (showSettings) {
-        ModalBottomSheet({ showSettings = false }, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), containerColor = androidx.compose.ui.graphics.Color.Transparent, dragHandle = null) {
+        ModalBottomSheet({ showSettings = false }, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), containerColor = Color.Transparent, dragHandle = null) {
             AppBackground(Modifier.fillMaxWidth().fillMaxHeight(0.92f).navigationBarsPadding()) { MusicSettingsSheet({ showSettings = false }) }
         }
     }
     if (showNowPlaying) {
         // Like the other sheets (more-info, pop-ups): half height first, drag up for the big cover.
         val sheet = rememberModalBottomSheetState(skipPartiallyExpanded = false)
-        ModalBottomSheet({ showNowPlaying = false }, sheetState = sheet, containerColor = androidx.compose.ui.graphics.Color.Transparent) {
+        ModalBottomSheet({ showNowPlaying = false }, sheetState = sheet, containerColor = Color.Transparent) {
             val expanded = sheet.targetValue == SheetValue.Expanded
             AppBackground(Modifier.fillMaxWidth().fillMaxHeight(if (expanded) 0.92f else 0.5f).navigationBarsPadding()) {
                 NowPlayingSheetContent(expanded, openArtist = { a -> nav.open(a); showNowPlaying = false })
