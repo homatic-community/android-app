@@ -70,6 +70,7 @@ fun ActionArea(
                     { runAction(double, "none", entityID, icon, source, store, ctx) }
                 } else null,
             ),
+            propagateMinConstraints = false,
         ) { content() }
     }
 }

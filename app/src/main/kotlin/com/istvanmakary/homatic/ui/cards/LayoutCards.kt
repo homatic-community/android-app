@@ -19,6 +19,7 @@ import com.istvanmakary.homatic.core.int
 import com.istvanmakary.homatic.core.string
 import com.istvanmakary.homatic.ui.LocalScreenWidth
 import com.istvanmakary.homatic.ui.LocalStore
+import com.istvanmakary.homatic.ui.dashboard.GridRow
 import com.istvanmakary.homatic.ui.theme.LocalPalette
 import com.istvanmakary.homatic.ui.theme.Typo
 import com.istvanmakary.homatic.ui.visibleWhen
@@ -59,10 +60,11 @@ private fun GridCard(c: JSON) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         c["title"].string?.let { Text(it, style = Typo.cardTitle, color = LocalPalette.current.primary, modifier = Modifier.padding(start = 4.dp)) }
         cards.chunked(columns).forEach { row ->
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            // Cells of one row share the row height (iOS stretches neighbours), so a short tile next to a tall one fills it.
+            GridRow(List(columns) { 1 }, equalCells = true) {
                 for (i in 0 until columns) {
                     val card = row.getOrNull(i)
-                    Box(Modifier.weight(1f)) {
+                    Box(propagateMinConstraints = true) {
                         if (card != null) {
                             // At least square; a card that needs more height grows the row instead of overlapping the next.
                             if (square) AtLeastSquare { CardView(card, Modifier.fillMaxWidth()) } else CardView(card, Modifier.fillMaxWidth())

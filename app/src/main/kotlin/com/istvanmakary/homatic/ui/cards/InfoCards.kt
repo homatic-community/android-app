@@ -101,7 +101,7 @@ private fun SensorCard(config: JSON) {
     val id = config["entity"].string ?: ""
     val e by entityState(id)
     val color = config["color"].string?.let(Format::namedColor)?.color ?: Format.stateColor(e)?.color ?: accent
-    Card {
+    Card(Modifier.clip(Theme.cardShape)) {
         ActionArea(config, id) {
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -121,13 +121,20 @@ private fun SensorCard(config: JSON) {
 }
 
 /** Grows the child 12 dp past the card padding on the left, right and bottom. */
-private fun Modifier.layout12(): Modifier = this.then(
-    Modifier.layout { m, c ->
+private fun Modifier.layout12(): Modifier = this.then(Layout12)
+
+private object Layout12 : androidx.compose.ui.layout.LayoutModifier {
+    override fun androidx.compose.ui.layout.MeasureScope.measure(measurable: androidx.compose.ui.layout.Measurable, constraints: androidx.compose.ui.unit.Constraints): androidx.compose.ui.layout.MeasureResult {
         val pad = 12.dp.roundToPx()
-        val p = m.measure(androidx.compose.ui.unit.Constraints.fixedWidth(c.maxWidth + 2 * pad).copy(minHeight = 0, maxHeight = c.maxHeight))
-        layout(c.maxWidth, maxOf(0, p.height - pad)) { p.place(-pad, 0) }
-    },
-)
+        val p = measurable.measure(androidx.compose.ui.unit.Constraints.fixedWidth(constraints.maxWidth + 2 * pad).copy(minHeight = 0, maxHeight = constraints.maxHeight))
+        return layout(constraints.maxWidth, maxOf(0, p.height - pad)) { p.place(-pad, 0) }
+    }
+    // Intrinsics must match the 12 dp bottom overhang, or a parent that sizes from them leaves a gap.
+    override fun androidx.compose.ui.layout.IntrinsicMeasureScope.minIntrinsicHeight(measurable: androidx.compose.ui.layout.IntrinsicMeasurable, width: Int) =
+        maxOf(0, measurable.minIntrinsicHeight(width + 24.dp.roundToPx()) - 12.dp.roundToPx())
+    override fun androidx.compose.ui.layout.IntrinsicMeasureScope.maxIntrinsicHeight(measurable: androidx.compose.ui.layout.IntrinsicMeasurable, width: Int) =
+        maxOf(0, measurable.maxIntrinsicHeight(width + 24.dp.roundToPx()) - 12.dp.roundToPx())
+}
 
 /**
  * distribution card: the entities' values as one segmented bar, legend underneath. Tapping a segment opens more-info,
@@ -166,7 +173,7 @@ private fun DistributionCard(config: JSON) {
                     }
                 }
             }
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            WrapRow(12.dp, 4.dp) {
                 legend.forEach { it ->
                     val off = it.id in hidden
                     Row(

@@ -312,7 +312,14 @@ fun GaugeCard(config: JSON) {
                     drawCircle(cardColor, w * 0.95f, dot)
                     drawCircle(dotColor, w * 0.6f, dot)
                 }
-                Text(Format.numberText(v, e.state), style = Typo.cardTitle.copy(fontSize = 21.sp), color = palette.primary)
+                // Fixed width inside the ring; long text shrinks to half the size (iOS minimumScaleFactor 0.5), then ellipsis.
+                androidx.compose.foundation.text.BasicText(
+                    Format.numberText(v, e.state),
+                    modifier = Modifier.width(66.dp),
+                    style = Typo.cardTitle.copy(fontSize = 21.sp, color = palette.primary, textAlign = TextAlign.Center),
+                    maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(minFontSize = 10.5.sp, maxFontSize = 21.sp, stepSize = 0.25.sp),
+                )
             }
             Text(config["name"].string ?: e.name, style = Typo.caption, color = palette.primary, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }

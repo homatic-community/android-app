@@ -119,3 +119,46 @@ internal fun monotonePath(p: List<Offset>): Path {
 }
 
 internal val infoAccent get() = Theme.accent
+
+/**
+ * Wrapping row with correct intrinsic heights (FlowRow reports a single line, so a parent that fixes the height from
+ * intrinsics - grid rows - would clip the wrapped lines).
+ */
+@Composable
+fun WrapRow(hGap: Dp, vGap: Dp, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+    androidx.compose.ui.layout.Layout(content, modifier, object : androidx.compose.ui.layout.MeasurePolicy {
+        private fun lines(widths: List<Int>, heights: List<Int>, max: Int, hg: Int, vg: Int): Triple<List<List<Int>>, Int, List<Int>> {
+            val rows = mutableListOf<MutableList<Int>>()
+            var x = 0
+            widths.forEachIndexed { i, w ->
+                if (rows.isEmpty() || (x + w > max && rows.last().isNotEmpty())) { rows.add(mutableListOf()); x = 0 }
+                rows.last().add(i); x += w + hg
+            }
+            val rowH = rows.map { r -> r.maxOf { heights[it] } }
+            return Triple(rows, rowH.sum() + vg * maxOf(rows.size - 1, 0), rowH)
+        }
+
+        override fun androidx.compose.ui.layout.MeasureScope.measure(measurables: List<androidx.compose.ui.layout.Measurable>, constraints: androidx.compose.ui.unit.Constraints): androidx.compose.ui.layout.MeasureResult {
+            val hg = hGap.roundToPx(); val vg = vGap.roundToPx()
+            val ps = measurables.map { it.measure(constraints.copy(minWidth = 0, minHeight = 0)) }
+            val (rows, h, rowH) = lines(ps.map { it.width }, ps.map { it.height }, constraints.maxWidth, hg, vg)
+            val w = if (constraints.hasBoundedWidth) constraints.maxWidth else rows.maxOfOrNull { r -> r.sumOf { ps[it].width } + hg * (r.size - 1) } ?: 0
+            return layout(w, h) {
+                var y = 0
+                rows.forEachIndexed { ri, r ->
+                    var x = 0
+                    r.forEach { i -> ps[i].place(x, y + (rowH[ri] - ps[i].height) / 2); x += ps[i].width + hg }
+                    y += rowH[ri] + vg
+                }
+            }
+        }
+
+        override fun androidx.compose.ui.layout.IntrinsicMeasureScope.minIntrinsicHeight(measurables: List<androidx.compose.ui.layout.IntrinsicMeasurable>, width: Int) = maxIntrinsicHeight(measurables, width)
+        override fun androidx.compose.ui.layout.IntrinsicMeasureScope.maxIntrinsicHeight(measurables: List<androidx.compose.ui.layout.IntrinsicMeasurable>, width: Int): Int {
+            val ws = measurables.map { it.maxIntrinsicWidth(Int.MAX_VALUE) }
+            return lines(ws, measurables.mapIndexed { i, m -> m.minIntrinsicHeight(ws[i]) }, width, hGap.roundToPx(), vGap.roundToPx()).second
+        }
+        override fun androidx.compose.ui.layout.IntrinsicMeasureScope.minIntrinsicWidth(measurables: List<androidx.compose.ui.layout.IntrinsicMeasurable>, height: Int) = measurables.maxOfOrNull { it.minIntrinsicWidth(height) } ?: 0
+        override fun androidx.compose.ui.layout.IntrinsicMeasureScope.maxIntrinsicWidth(measurables: List<androidx.compose.ui.layout.IntrinsicMeasurable>, height: Int) = measurables.sumOf { it.maxIntrinsicWidth(height) } + hGap.roundToPx() * maxOf(measurables.size - 1, 0)
+    })
+}

@@ -12,6 +12,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.istvanmakary.homatic.core.JSON
@@ -51,7 +52,15 @@ fun CardView(config: JSON, modifier: Modifier = Modifier) {
     val type = config["type"].string ?: ""
     val r = CardRegistry.renderers[type]
     // No native view: an installed community plugin's card, the Install offer, or the plain placeholder (iOS default branch).
-    if (r != null) Column(modifier) { r(config) } else com.istvanmakary.homatic.ui.plugins.PluginOrPlaceholderCard(config, modifier)
+    // propagateMinConstraints: a fixed row/cell height (grid rows, square cells) reaches the card surface so it fills the
+    // cell. Only a *fixed* height is propagated; a loose minimum from some container never inflates a card.
+    if (r != null) androidx.compose.foundation.layout.Box(
+        modifier.layout { m, c ->
+            val p = m.measure(if (c.minHeight == c.maxHeight) c else c.copy(minHeight = 0))
+            layout(p.width, p.height) { p.place(0, 0) }
+        },
+        propagateMinConstraints = true,
+    ) { r(config) } else com.istvanmakary.homatic.ui.plugins.PluginOrPlaceholderCard(config, modifier)
 }
 
 /**

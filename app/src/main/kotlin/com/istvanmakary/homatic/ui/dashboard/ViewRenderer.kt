@@ -82,10 +82,15 @@ fun SectionView(section: JSON, modifier: Modifier = Modifier) {
 
 /** One row of a 12-column grid: each child gets `spans` columns; the row is as tall as its tallest card. */
 @Composable
-fun GridRow(spans: List<Int>, spacing: androidx.compose.ui.unit.Dp = 8.dp, content: @Composable () -> Unit) {
+fun GridRow(spans: List<Int>, spacing: androidx.compose.ui.unit.Dp = 8.dp, equalCells: Boolean = false, content: @Composable () -> Unit) {
     Layout(content) { measurables, constraints ->
         val gap = spacing.toPx().toDouble()
-        val widths = Grid.cellWidths(constraints.maxWidth.toDouble(), spans, gap).map { it.roundToInt().coerceAtLeast(0) }
+        val widths = (if (equalCells) List(spans.size) { (constraints.maxWidth - gap * (spans.size - 1)) / spans.size } else Grid.cellWidths(constraints.maxWidth.toDouble(), spans, gap)).map { it.roundToInt().coerceAtLeast(0) }
+        // A lone card is measured at its natural height (intrinsics can overshoot); neighbours stretch to the tallest.
+        if (measurables.size == 1) {
+            val p = measurables[0].measure(Constraints(widths[0], widths[0], 0, Constraints.Infinity))
+            return@Layout layout(constraints.maxWidth, p.height) { p.place(0, 0) }
+        }
         val heights = measurables.zip(widths).map { (m, w) -> m.maxIntrinsicHeight(w) }
         val h = heights.maxOrNull() ?: 0
         // Every cell as tall as the row (like SwiftUI's layout proposing the row height), never shorter than its content.

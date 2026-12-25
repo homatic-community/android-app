@@ -416,7 +416,7 @@ private fun EnergyDistributionCard(config: JSON) {
                                 val color = if (n.color == 0) accent else Color(n.color)
                                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                     Column(
-                                        Modifier.size(76.dp).background((if (palette.dark) Color.Black else Color.White).copy(alpha = 0.6f), CircleShape).border(2.dp, color, CircleShape),
+                                        Modifier.size(76.dp).background((if (palette.dark) Color.Black else Color.White).copy(alpha = 0.85f), CircleShape).border(2.dp, color, CircleShape),
                                         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
                                     ) {
                                         MdiIcon(symbolIcons[n.symbol], color, 18.dp)
