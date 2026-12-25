@@ -98,5 +98,14 @@
   },
   "Couldn't get a notification token. Please try again later.": {
     "hu": "Nem sikerült értesítési tokent kérni. Próbáld újra később."
+  },
+  "Passive": {
+    "hu": "Csendes"
+  },
+  "Time Sensitive": {
+    "hu": "Időérzékeny"
+  },
+  "This device's WebView is too old for the Home Assistant settings. Update Android System WebView.": {
+    "hu": "Az eszköz WebView-ja túl régi a Home Assistant beállításokhoz. Frissítsd az Android System WebView-t."
   }
 }

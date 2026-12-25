@@ -420,6 +420,7 @@
     <string name="over_your_remote_address_securely" formatted="false">A távoli címen, biztonságosan</string>
     <string name="overview" formatted="false">Áttekintés</string>
     <string name="owner" formatted="false">Tulajdonos</string>
+    <string name="passive" formatted="false">Csendes</string>
     <string name="password" formatted="false">Jelszó</string>
     <string name="pause" formatted="false">Szünet</string>
     <string name="peak_x">Csúcs (%1$s)</string>
@@ -674,6 +675,7 @@
     <string name="this_card_was_reloaded" formatted="false">Ez a kártya újratöltődött.</string>
     <string name="this_dashboard_has_no_views" formatted="false">Ebben a dashboardban nincs nézet.</string>
     <string name="this_dashboard_is_generated_by_the_x_strategy_wh_aa7071">Ezt a dashboardot a(z) „%1$s” strategy generálja, amit az app még nem támogat.</string>
+    <string name="this_device_s_webview_is_too_old_for_the_home_as_d079ae" formatted="false">Az eszköz WebView-ja túl régi a Home Assistant beállításokhoz. Frissítsd az Android System WebView-t.</string>
     <string name="this_month" formatted="false">ebben a hónapban</string>
     <string name="this_phone_was_removed_from_home_assistant_turn_992551" formatted="false">Ezt a telefont törölték a Home Assistantből. Kapcsold be újra a helyzetkövetést, hogy visszakerüljön.</string>
     <string name="this_update_asks_for_more_access_the_current_ver_da3be1" formatted="false">Ez a frissítés több hozzáférést kér. Amíg nem döntesz, a jelenlegi verzió működik tovább.</string>
@@ -681,6 +683,7 @@
     <string name="this_year" formatted="false">ebben az évben</string>
     <string name="through_your_vpn_on_any_network" formatted="false">A VPN-eden át, bármilyen hálózaton</string>
     <string name="time" formatted="false">Idő</string>
+    <string name="time_sensitive" formatted="false">Időérzékeny</string>
     <string name="to_battery" formatted="false">Akkumulátorba</string>
     <string name="to_grid" formatted="false">Hálózatba</string>
     <string name="to_stop_for_good_also_delete_the_homatic_device_29d09e" formatted="false">A végleges leállításhoz töröld a Homatic eszközt a Home Assistantben is (Beállítások → Eszközök).</string>
