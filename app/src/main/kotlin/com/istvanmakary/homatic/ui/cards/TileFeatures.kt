@@ -121,7 +121,9 @@ fun FeatureSlider(entity: Entity, spec: SliderSpec, color: Color, state: SliderS
     var width by remember { mutableIntStateOf(1) }
     val dragStart = remember { DoubleArray(1) }
     LaunchedEffect(current) { state.model.entityChanged(); state.touch() }
-    val send: (Double) -> Unit = { v -> spec.write(entity, v).let { store.callService(it.domain, it.service, it.entityID, it.data) } }
+    // The latest state: the drag handler keeps running across recompositions and must not write from a stale entity.
+    val liveEntity by androidx.compose.runtime.rememberUpdatedState(entity)
+    val send: (Double) -> Unit = { v -> spec.write(liveEntity, v).let { store.callService(it.domain, it.service, it.entityID, it.data) } }
     Box(
         modifier
             .fillMaxWidth().height(36.dp).clip(sliderShape)
@@ -142,7 +144,7 @@ fun FeatureSlider(entity: Entity, spec: SliderSpec, color: Color, state: SliderS
                 detectHorizontalDragGestures(
                     onDragStart = {
                         dx = 0f
-                        dragStart[0] = state.model.value(spec.read(entity))
+                        dragStart[0] = state.model.value(spec.read(liveEntity))
                         state.model.adjusting = true
                         state.touch()
                     },

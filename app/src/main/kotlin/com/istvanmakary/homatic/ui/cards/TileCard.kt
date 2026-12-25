@@ -25,6 +25,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -118,6 +119,8 @@ fun TileCard(config: JSON) {
     val slider = rememberSliderState()
     val slow by store.slow.collectAsState()
     var cardWidth by remember { mutableStateOf(1) }
+    /** The latest state for the gesture handlers below (they outlive recompositions). */
+    val live by rememberUpdatedState(e)
     var holdStart by remember { mutableStateOf<Double?>(null) }
     var holdMoved by remember { mutableStateOf(false) }
     var suppressTapUntil by remember { mutableStateOf(0L) }
@@ -137,15 +140,16 @@ fun TileCard(config: JSON) {
                     })
                 }
                 // Hold, then slide left / right anywhere on the card: adjusts the first slider. Hold without moving: hold_action.
-                .pointerInput(config, id, e) {
+                .pointerInput(config, id, e.isUnavailable) {
+                    // Keyed without the state: a restart mid-drag (each live update changes `e`) cancelled the gesture and let the page scroll.
                     val spec = SliderSpec.of(features[0]) ?: return@pointerInput
                     var dx = 0f
-                    val send: (Double) -> Unit = { v -> spec.write(e, v).let { store.callService(it.domain, it.service, it.entityID, it.data) } }
+                    val send: (Double) -> Unit = { v -> spec.write(live, v).let { store.callService(it.domain, it.service, it.entityID, it.data) } }
                     detectDragGesturesAfterLongPress(
                         onDragStart = {
                             dx = 0f
-                            if (e.isUnavailable) return@detectDragGesturesAfterLongPress
-                            holdStart = slider.model.value(spec.read(e))
+                            if (live.isUnavailable) return@detectDragGesturesAfterLongPress
+                            holdStart = slider.model.value(spec.read(live))
                             holdMoved = false
                             slider.model.adjusting = true
                             slider.touch()
@@ -168,7 +172,7 @@ fun TileCard(config: JSON) {
                             slider.model.adjusting = false
                             suppressTapUntil = System.currentTimeMillis() + 400
                             if (holdMoved) slider.model.commit(send = send)
-                            else runAction(config["hold_action"], "more-info", e.id, icon, source, store, ctx)
+                            else runAction(config["hold_action"], "more-info", live.id, icon, source, store, ctx)
                             slider.touch()
                         },
                         onDragCancel = {
