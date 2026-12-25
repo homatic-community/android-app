@@ -13,7 +13,12 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.ListItem
+import androidx.compose.material3.ListItemDefaults
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.ui.graphics.Color
+import com.istvanmakary.homatic.ui.common.HomaticTopBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -62,24 +67,22 @@ fun ProfileScreen(
     onSignOut: () -> Unit,
 ) {
     val store = LocalStore.current
-    val palette = LocalPalette.current
     val user by store.user.collectAsState()
     val status by store.connection.status.collectAsState()
     val route by store.connection.route.collectAsState()
     val base by store.connection.baseURL.collectAsState()
     val epoch by store.epoch.collectAsState()
     val picture = remember(user, epoch) { store.userPicture() }
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).padding(bottom = 24.dp)) {
-        Text(tr("Profile"), style = TextStyle(fontSize = 34.sp, fontWeight = FontWeight.Bold), color = palette.primary,
-            modifier = Modifier.padding(start = 4.dp, top = 12.dp, bottom = 4.dp))
+    Column(Modifier.fillMaxSize()) {
+    HomaticTopBar(tr("Profile"))
+    Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(bottom = 24.dp)) {
         ProfileSection {
-            Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp), horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
-                AvatarView(user.name, picture, 56.dp)
-                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text(user.name, style = TextStyle(fontSize = 17.sp, fontWeight = FontWeight.SemiBold), color = palette.primary)
-                    Text(user.role, style = TextStyle(fontSize = 14.sp), color = palette.secondary)
-                }
-            }
+            ListItem(
+                headlineContent = { Text(user.name, style = MaterialTheme.typography.titleMedium) },
+                supportingContent = { Text(user.role) },
+                leadingContent = { AvatarView(user.name, picture, 56.dp) },
+                colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+            )
         }
         if (others.isNotEmpty()) ProfileSection(header = tr("More dashboards")) {
             others.forEachIndexed { i, d ->
@@ -124,6 +127,7 @@ fun ProfileScreen(
             ProfileRow(tr("Sign out"), titleColor = Destructive, onClick = onSignOut)
         }
     }
+    }
 }
 
 /** The user's picture in a circle, or their initials on an accent circle (iOS `AvatarView`). */
@@ -131,9 +135,9 @@ fun ProfileScreen(
 fun AvatarView(name: String, picture: String?, size: Dp) {
     val initials = UserInitials.of(name)
     val fallback: @Composable () -> Unit = {
-        Box(Modifier.fillMaxSize().background(Theme.accent, CircleShape), contentAlignment = Alignment.Center) {
-            if (initials.isEmpty()) MdiIcon("account", androidx.compose.ui.graphics.Color.White, size * 0.55f)
-            else Text(initials, style = TextStyle(fontSize = (size.value * 0.38f).sp, fontWeight = FontWeight.SemiBold), color = androidx.compose.ui.graphics.Color.White)
+        Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.primary, CircleShape), contentAlignment = Alignment.Center) {
+            if (initials.isEmpty()) MdiIcon("account", MaterialTheme.colorScheme.onPrimary, size * 0.55f)
+            else Text(initials, style = TextStyle(fontSize = (size.value * 0.38f).sp, fontWeight = FontWeight.SemiBold), color = MaterialTheme.colorScheme.onPrimary)
         }
     }
     Box(Modifier.size(size).clip(CircleShape)) {

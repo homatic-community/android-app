@@ -1,53 +1,48 @@
 package com.istvanmakary.homatic.ui.profile
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.ListItem
+import androidx.compose.material3.ListItemDefaults
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import com.istvanmakary.homatic.core.tr
+import com.istvanmakary.homatic.ui.common.HomaticTopBar
+import com.istvanmakary.homatic.ui.common.SectionCard
+import com.istvanmakary.homatic.ui.common.SectionDivider
+import com.istvanmakary.homatic.ui.common.SectionHeader
 import com.istvanmakary.homatic.ui.icons.MdiIcon
-import com.istvanmakary.homatic.ui.theme.LocalPalette
-import com.istvanmakary.homatic.ui.theme.Theme
-import com.istvanmakary.homatic.ui.theme.Typo
-import com.istvanmakary.homatic.ui.theme.glass
 
 /*
- * The grouped-list look of the iOS Profile pages (`List` / `Form` on the app background): section header, a glass card
- * of rows with hairlines, a footer note. Shared by every page of the Profile tab.
+ * The Profile pages in Material 3: a top app bar, titled sections of `ListItem`s on a Material card, a footer note.
+ * Shared by every page of the Profile tab (behaviour as the iOS `List` / `Form`, presentation native to Android).
  */
 
-internal val Destructive = Color(0xFFFF453A)
-internal val Warning = Color(0xFFFF9F0A)
-internal val Positive = Color(0xFF30D158)
+/** Destructive actions and errors (the scheme's error role). */
+internal val Destructive: Color @Composable get() = MaterialTheme.colorScheme.error
+/** Warnings (the scheme's tertiary role). */
+internal val Warning: Color @Composable get() = MaterialTheme.colorScheme.tertiary
+/** Positive state (the scheme's primary role). */
+internal val Positive: Color @Composable get() = MaterialTheme.colorScheme.primary
 
-/** A pushed page: back chevron, centred title, optional trailing action (Save), scrolling body on the app background. */
+/** A pushed page: top app bar with back arrow, title, optional trailing action (Save), scrolling body on the app background. */
 @Composable
 fun ProfilePage(
     title: String,
@@ -59,33 +54,23 @@ fun ProfilePage(
     padded: Boolean = true,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    val palette = LocalPalette.current
     Column(modifier.fillMaxSize()) {
-        Box(Modifier.fillMaxWidth().height(52.dp).padding(horizontal = 8.dp), contentAlignment = Alignment.Center) {
-            if (onBack != null) Box(Modifier.align(Alignment.CenterStart).size(40.dp).clip(CircleShape).clickable(onClick = onBack)
-                .semantics { contentDescription = tr("Back") }, contentAlignment = Alignment.Center) {
-                MdiIcon("chevron-left", Theme.accent, 28.dp)
-            }
-            Text(title, style = TextStyle(fontSize = 17.sp, fontWeight = FontWeight.SemiBold), color = palette.primary)
-            if (trailing != null) Box(Modifier.align(Alignment.CenterEnd)) { trailing() }
-        }
+        HomaticTopBar(title, onBack, actions = { trailing?.invoke() })
         val body = Modifier.weight(1f).fillMaxWidth()
         Column(
-            (if (scrolls) body.verticalScroll(rememberScrollState()) else body).then(if (padded) Modifier.padding(horizontal = 16.dp).padding(bottom = 24.dp) else Modifier),
+            (if (scrolls) body.verticalScroll(rememberScrollState()) else body).then(if (padded) Modifier.padding(bottom = 24.dp) else Modifier),
             content = content,
         )
     }
 }
 
-/** A text button in the title bar (Save). */
+/** A text button in the top bar (Save). */
 @Composable
 fun TitleAction(title: String, onClick: () -> Unit) {
-    Box(Modifier.heightIn(min = 40.dp).clip(CircleShape).clickable(onClick = onClick).padding(horizontal = 12.dp), contentAlignment = Alignment.Center) {
-        Text(title, style = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.SemiBold), color = Theme.accent)
-    }
+    TextButton(onClick) { Text(title) }
 }
 
-/** Header above, glass card of rows, footer note below (SwiftUI `Section`). */
+/** Header above, a Material card of rows, footer note below (SwiftUI `Section`). */
 @Composable
 fun ProfileSection(
     modifier: Modifier = Modifier,
@@ -95,34 +80,33 @@ fun ProfileSection(
     footerIcon: String? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    val palette = LocalPalette.current
-    Column(modifier.fillMaxWidth().padding(top = 20.dp)) {
-        if (header != null) Text(header, style = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.SemiBold), color = palette.secondary,
-            modifier = Modifier.padding(start = 16.dp, bottom = 8.dp))
-        Column(Modifier.fillMaxWidth().glass(palette, RoundedCornerShape(22.dp)), content = content)
-        if (footer != null) Row(Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.Top) {
-            if (footerIcon != null) MdiIcon(footerIcon, footerColor ?: palette.secondary, 14.dp, Modifier.padding(top = 2.dp))
-            Text(footer, style = TextStyle(fontSize = 13.sp), color = footerColor ?: palette.secondary)
+    Column(modifier.fillMaxWidth().padding(top = if (header == null) 12.dp else 4.dp)) {
+        if (header != null) SectionHeader(header)
+        SectionCard(content = content)
+        if (footer != null) {
+            val color = footerColor ?: MaterialTheme.colorScheme.onSurfaceVariant
+            Row(Modifier.padding(start = 32.dp, end = 32.dp, top = 8.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.Top) {
+                if (footerIcon != null) MdiIcon(footerIcon, color, 16.dp, Modifier.padding(top = 2.dp))
+                Text(footer, style = MaterialTheme.typography.bodySmall, color = color)
+            }
         }
     }
 }
 
-/** Hairline between two rows of a card. */
+/** Between two rows of a card. */
 @Composable
-fun RowDivider(inset: Boolean = false) {
-    Box(Modifier.padding(start = if (inset) 56.dp else 16.dp).fillMaxWidth().height(0.5.dp).background(LocalPalette.current.separator))
-}
+fun RowDivider(@Suppress("UNUSED_PARAMETER") inset: Boolean = false) = SectionDivider()
 
 /**
- * One row: optional icon in the accent, title (+ detail line), a value on the right, a chevron when it opens a page.
- * `titleColor`: links in the accent, destructive actions red.
+ * One row (a Material `ListItem`): optional leading icon, title (+ supporting line), a value on the right, a chevron
+ * when it opens a page. `titleColor`: links in the primary colour, destructive actions in the error colour.
  */
 @Composable
 fun ProfileRow(
     title: String,
     modifier: Modifier = Modifier,
     icon: String? = null,
-    iconTint: Color = Theme.accent,
+    iconTint: Color = MaterialTheme.colorScheme.primary,
     detail: String? = null,
     value: String? = null,
     chevron: Boolean = false,
@@ -130,32 +114,32 @@ fun ProfileRow(
     onClick: (() -> Unit)? = null,
     trailing: (@Composable () -> Unit)? = null,
 ) {
-    val palette = LocalPalette.current
-    Row(
-        modifier.fillMaxWidth().then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
-            .heightIn(min = 50.dp).padding(horizontal = 16.dp, vertical = 10.dp),
-        horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically,
-    ) {
-        if (icon != null) Box(Modifier.size(26.dp), contentAlignment = Alignment.Center) { MdiIcon(icon, iconTint, 24.dp) }
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
-            Text(title, style = TextStyle(fontSize = 16.sp), color = titleColor ?: palette.primary)
-            if (detail != null) Text(detail, style = TextStyle(fontSize = 13.sp), color = palette.secondary)
-        }
-        if (value != null) Text(value, style = TextStyle(fontSize = 16.sp), color = palette.secondary, textAlign = TextAlign.End, maxLines = 2,
-            modifier = Modifier.widthIn(max = 200.dp))
-        trailing?.invoke()
-        if (chevron) MdiIcon("chevron-right", palette.tertiary, 22.dp)
-    }
+    val scheme = MaterialTheme.colorScheme
+    ListItem(
+        headlineContent = { Text(title, color = titleColor ?: scheme.onSurface) },
+        modifier = modifier.then(if (onClick != null) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier),
+        supportingContent = detail?.let { { Text(it) } },
+        leadingContent = icon?.let { { MdiIcon(it, iconTint, 24.dp) } },
+        trailingContent = if (value != null || trailing != null || chevron) ({
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (value != null) Text(value, style = MaterialTheme.typography.bodyLarge, color = scheme.onSurfaceVariant, textAlign = TextAlign.End,
+                    maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.widthIn(max = 200.dp))
+                trailing?.invoke()
+                if (chevron) MdiIcon("chevron-right", scheme.onSurfaceVariant, 22.dp)
+            }
+        }) else null,
+        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+    )
 }
 
 /** A selectable row of a single-choice list: title and a check mark on the chosen one. */
 @Composable
 fun ChoiceRow(title: String, selected: Boolean, onClick: () -> Unit) {
-    ProfileRow(title, onClick = onClick, trailing = { if (selected) MdiIcon("check", Theme.accent, 22.dp) })
+    ProfileRow(title, onClick = onClick, trailing = { if (selected) MdiIcon("check", MaterialTheme.colorScheme.primary, 22.dp) })
 }
 
-/** A page-sized note ("Couldn't …") in red under the sections. */
+/** A page-sized note ("Couldn't …") in the error colour under the sections. */
 @Composable
 fun ErrorNote(text: String) {
-    Text(text, style = Typo.rowName, color = Destructive, modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp))
+    Text(text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(start = 32.dp, end = 32.dp, top = 12.dp))
 }

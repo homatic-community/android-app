@@ -27,7 +27,17 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.ListItem
+import androidx.compose.material3.ListItemDefaults
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.ui.semantics.Role
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -64,7 +74,6 @@ import com.istvanmakary.homatic.core.tr
 /** The first page: the glowing house, the wordmark, three things the app does, page dots and "Continue". */
 @Composable
 fun OnboardingWelcome(pages: Int, onContinue: () -> Unit) {
-    val palette = LocalPalette.current
     OnboardingBackground(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize().safeDrawingPadding(), horizontalAlignment = Alignment.CenterHorizontally) {
             Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -75,9 +84,9 @@ fun OnboardingWelcome(pages: Int, onContinue: () -> Unit) {
                         Wordmark(40)
                     }
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text(tr("Welcome to Homatic!"), style = TextStyle(fontSize = 22.sp, fontWeight = FontWeight.Bold), color = palette.primary, textAlign = TextAlign.Center)
-                        Text(tr("A native Home Assistant app."), style = TextStyle(fontSize = 17.sp), color = palette.secondary, textAlign = TextAlign.Center)
-                        Text(tr("Get started in a few simple steps"), style = TextStyle(fontSize = 15.sp), color = palette.tertiary, textAlign = TextAlign.Center)
+                        Text(tr("Welcome to Homatic!"), style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.onSurface, textAlign = TextAlign.Center)
+                        Text(tr("A native Home Assistant app."), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
+                        Text(tr("Get started in a few simple steps"), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.outline, textAlign = TextAlign.Center)
                     }
                     Row(Modifier.height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         Feature("home", tr("Control your home"), Modifier.weight(1f))
@@ -91,7 +100,7 @@ fun OnboardingWelcome(pages: Int, onContinue: () -> Unit) {
                 Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
                     repeat(pages) { i ->
                         Box(Modifier.size(if (i == 0) 20.dp else 7.dp, 7.dp).clip(CircleShape)
-                            .background(if (i == 0) Theme.accentGradient else Brush.linearGradient(listOf(palette.separator, palette.separator))))
+                            .background(if (i == 0) Theme.accentGradient else Brush.linearGradient(listOf(MaterialTheme.colorScheme.outlineVariant, MaterialTheme.colorScheme.outlineVariant))))
                     }
                 }
                 PrimaryButton(tr("Continue"), onContinue)
@@ -102,10 +111,12 @@ fun OnboardingWelcome(pages: Int, onContinue: () -> Unit) {
 
 @Composable
 private fun Feature(icon: String, title: String, modifier: Modifier) {
-    Column(modifier.fillMaxHeight().glass(LocalPalette.current, RoundedCornerShape(18.dp)).padding(vertical = 14.dp, horizontal = 6.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        IconTile(icon, 48.dp)
-        Text(title, style = Typo.caption, color = LocalPalette.current.primary, textAlign = TextAlign.Center)
+    Card(modifier.fillMaxHeight(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
+        Column(Modifier.fillMaxHeight().padding(vertical = 14.dp, horizontal = 6.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            IconTile(icon, 48.dp)
+            Text(title, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurface, textAlign = TextAlign.Center)
+        }
     }
 }
 
@@ -128,7 +139,6 @@ fun OnboardingWifiStep(
     /** Saved with "Continue"; "Later" leaves the server's list as it was. */
     onSave: (List<String>) -> Unit,
 ) {
-    val palette = LocalPalette.current
     var ssids by remember { mutableStateOf(saved) }
     var manual by remember { mutableStateOf("") }
     // The current network is taken as home unless the user already picked some.
@@ -148,45 +158,36 @@ fun OnboardingWifiStep(
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
                 IconTile("map-marker", 36.dp)
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
-                    Text(tr("Allow location access"), style = Typo.cardTitle, color = palette.primary)
-                    Text(tr("Android only reveals the Wi-Fi name with it"), style = Typo.caption, color = palette.secondary)
+                    Text(tr("Allow location access"), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurface)
+                    Text(tr("Android only reveals the Wi-Fi name with it"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
-                if (granted) MdiIcon("check-circle", OnboardingGreen, 26.dp, Modifier.semantics { contentDescription = tr("Enabled") })
-                else Switch(false, { if (it) onRequest() }, enabled = !reading, colors = SwitchDefaults.colors(checkedTrackColor = Theme.accent, checkedThumbColor = Color.White))
+                if (granted) MdiIcon("check-circle", MaterialTheme.colorScheme.primary, 26.dp, Modifier.semantics { contentDescription = tr("Enabled") })
+                else Switch(false, { if (it) onRequest() }, enabled = !reading)
             }
             if (denied && !granted) Row(Modifier.fillMaxWidth().padding(top = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text(tr("Location access is off for Homatic."), style = Typo.caption, color = palette.secondary, modifier = Modifier.weight(1f))
-                Text(tr("Open in Settings"), style = Typo.caption, color = Theme.accent, modifier = Modifier.clickable(onClick = onOpenSettings).padding(4.dp))
+                Text(tr("Location access is off for Homatic."), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
+                TextButton(onOpenSettings) { Text(tr("Open in Settings")) }
             }
         }
         if (granted) OnboardingCard {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text(tr("Your home Wi-Fi"), style = Typo.header, color = palette.secondary)
+                Text(tr("Your home Wi-Fi"), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 if (current != null) Network(current, tr("Current network"), current in ssids) { ssids = toggle(ssids, current) }
                 else if (reading) Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 2.dp) }
                 else Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    MdiIcon("wifi-off", palette.secondary, 20.dp)
-                    Text(tr("Not on Wi-Fi right now"), style = Typo.rowName, color = palette.secondary)
+                    MdiIcon("wifi-off", MaterialTheme.colorScheme.onSurfaceVariant, 20.dp)
+                    Text(tr("Not on Wi-Fi right now"), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 ssids.filter { it != current }.forEach { s -> Network(s, null, true) { ssids = toggle(ssids, s) } }
-                Box(Modifier.fillMaxWidth().height(0.5.dp).background(palette.separator))
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-                    MdiIcon("plus-circle-outline", Theme.accent, 22.dp)
-                    androidx.compose.foundation.text.BasicTextField(
-                        manual, { manual = it }, Modifier.weight(1f), singleLine = true,
-                        textStyle = Typo.rowName.copy(color = palette.primary),
-                        cursorBrush = Brush.linearGradient(listOf(Theme.accent, Theme.accent)),
-                        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done, autoCorrectEnabled = false),
-                        keyboardActions = KeyboardActions(onDone = { addManual() }),
-                        decorationBox = { inner ->
-                            Box(Modifier.heightIn(min = 32.dp), contentAlignment = Alignment.CenterStart) {
-                                if (manual.isEmpty()) Text(tr("Other network"), style = Typo.rowName, color = palette.tertiary)
-                                inner()
-                            }
-                        },
-                    )
-                    if (manual.isNotBlank()) Text(tr("Add"), style = Typo.cardTitle, color = Theme.accent, modifier = Modifier.clickable { addManual() }.padding(4.dp))
-                }
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                OutlinedTextField(
+                    manual, { manual = it }, Modifier.fillMaxWidth(), singleLine = true,
+                    placeholder = { Text(tr("Other network")) },
+                    leadingIcon = { MdiIcon("plus-circle-outline", MaterialTheme.colorScheme.primary, 22.dp) },
+                    trailingIcon = { if (manual.isNotBlank()) TextButton({ addManual() }) { Text(tr("Add")) } },
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done, autoCorrectEnabled = false),
+                    keyboardActions = KeyboardActions(onDone = { addManual() }),
+                )
             }
         }
     }
@@ -197,15 +198,14 @@ private fun toggle(list: List<String>, s: String) = if (s in list) list - s else
 /** Tap toggles whether it counts as home. */
 @Composable
 private fun Network(name: String, detail: String?, on: Boolean, onToggle: () -> Unit) {
-    val palette = LocalPalette.current
-    Row(Modifier.fillMaxWidth().clickable(onClick = onToggle), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.width(24.dp), contentAlignment = Alignment.Center) { com.istvanmakary.homatic.ui.onboarding.GradientGlyph("wifi", 20.dp) }
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
-            Text(name, style = Typo.cardTitle, color = palette.primary)
-            detail?.let { Text(it, style = Typo.caption, color = palette.secondary) }
-        }
-        if (on) MdiIcon("check-circle", OnboardingGreen, 24.dp) else MdiIcon("circle-outline", palette.tertiary, 24.dp)
-    }
+    ListItem(
+        headlineContent = { Text(name) },
+        modifier = Modifier.toggleable(on, role = Role.Checkbox, onValueChange = { onToggle() }),
+        supportingContent = detail?.let { { Text(it) } },
+        leadingContent = { MdiIcon("wifi", MaterialTheme.colorScheme.primary, 22.dp) },
+        trailingContent = { if (on) MdiIcon("check-circle", MaterialTheme.colorScheme.primary, 24.dp) else MdiIcon("circle-outline", MaterialTheme.colorScheme.outline, 24.dp) },
+        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+    )
 }
 
 /** Notification permission as the push step sees it. */
@@ -218,7 +218,6 @@ enum class PushPermission { NotAsked, On, Denied }
 @Composable
 fun OnboardingPushStep(nav: OnboardingNav, state: PushPermission, onEnable: () -> Unit = {}, onOpenSettings: () -> Unit = {}, error: String? = null,
                        onLater: () -> Unit = nav.next) {
-    val palette = LocalPalette.current
     OnboardingPage(nav, primary = if (state == PushPermission.NotAsked) tr("Enable push notifications") else tr("Continue"),
         action = { if (state == PushPermission.NotAsked) onEnable() else nav.next() },
         later = if (state == PushPermission.NotAsked) onLater else null) {
@@ -232,13 +231,13 @@ fun OnboardingPushStep(nav: OnboardingNav, state: PushPermission, onEnable: () -
         when (state) {
             PushPermission.On -> EnabledBadge()
             PushPermission.Denied -> Column(verticalArrangement = Arrangement.spacedBy(8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                Text(tr("Notifications are turned off for Homatic in the system settings."), style = Typo.caption, color = palette.secondary, textAlign = TextAlign.Center)
+                Text(tr("Notifications are turned off for Homatic in the system settings."), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
                 OutlinedButton(onOpenSettings) { Text(tr("Open in Settings")) }
             }
             PushPermission.NotAsked -> Column(verticalArrangement = Arrangement.spacedBy(8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(tr("Adds this phone to Home Assistant as a device, so automations can send notifications to Homatic."),
-                    style = Typo.caption, color = palette.secondary, textAlign = TextAlign.Center)
-                error?.let { Text(it, style = Typo.caption, color = Color(0xFFFF3B30), textAlign = TextAlign.Center) }
+                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
+                error?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error, textAlign = TextAlign.Center) }
             }
         }
     }
@@ -278,11 +277,11 @@ private fun Notification(modifier: Modifier) {
         Box(Modifier.size(32.dp).background(Color(0xFF0F1A36), RoundedCornerShape(8.dp)).padding(5.dp)) { HouseMark(Modifier.fillMaxSize()) }
         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text("Homatic", style = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.SemiBold), color = palette.primary, modifier = Modifier.weight(1f))
-                Text(tr("now"), style = TextStyle(fontSize = 11.sp), color = palette.secondary)
+                Text("Homatic", style = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.SemiBold), color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f))
+                Text(tr("now"), style = TextStyle(fontSize = 11.sp), color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            Text(tr("Water leak in the boiler room!"), style = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.SemiBold), color = palette.primary, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(tr("The leak sensor detected water."), style = TextStyle(fontSize = 11.sp), color = palette.secondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(tr("Water leak in the boiler room!"), style = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.SemiBold), color = MaterialTheme.colorScheme.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(tr("The leak sensor detected water."), style = TextStyle(fontSize = 11.sp), color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
 }
@@ -290,23 +289,22 @@ private fun Notification(modifier: Modifier) {
 /** Music Assistant was found: its players, and what the native Music screen does. Only in the flow with MA. */
 @Composable
 fun OnboardingMusicStep(nav: OnboardingNav, players: List<String>) {
-    val palette = LocalPalette.current
     OnboardingPage(nav, primary = tr("Continue"), action = nav.next) {
         Box {
             IconTile("music-note", 52.dp, ring = true)
-            Box(Modifier.align(Alignment.TopEnd).offset(x = (-22).dp, y = 22.dp).size(24.dp).background(Color.White, CircleShape), contentAlignment = Alignment.Center) {
-                MdiIcon("check-circle", OnboardingGreen, 24.dp)
+            Box(Modifier.align(Alignment.TopEnd).offset(x = (-22).dp, y = 22.dp).size(24.dp).background(MaterialTheme.colorScheme.surface, CircleShape), contentAlignment = Alignment.Center) {
+                MdiIcon("check-circle", MaterialTheme.colorScheme.primary, 24.dp)
             }
         }
         OnboardingTitle(tr("Music Assistant found"), tr("Your speakers play natively from Homatic."))
         OnboardingCard {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text(tr("Players found"), style = Typo.header, color = palette.secondary)
+                Text(tr("Players found"), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 players.forEach { name ->
                     Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
                         Box(Modifier.width(24.dp), contentAlignment = Alignment.Center) { GradientGlyph("speaker", 20.dp) }
-                        Text(name, style = Typo.cardTitle, color = palette.primary, modifier = Modifier.weight(1f))
-                        MdiIcon("check-circle", OnboardingGreen, 22.dp)
+                        Text(name, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f))
+                        MdiIcon("check-circle", MaterialTheme.colorScheme.primary, 22.dp)
                     }
                 }
             }
@@ -326,8 +324,10 @@ fun OnboardingMusicStep(nav: OnboardingNav, players: List<String>) {
 
 @Composable
 private fun MusicFeature(icon: String, title: String, modifier: Modifier) {
-    Row(modifier.glass(LocalPalette.current, RoundedCornerShape(16.dp)).padding(10.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-        IconTile(icon, 34.dp)
-        Text(title, style = Typo.cardTitle, color = LocalPalette.current.primary, maxLines = 1)
+    Card(modifier, colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
+        Row(Modifier.padding(10.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+            IconTile(icon, 34.dp)
+            Text(title, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurface, maxLines = 1)
+        }
     }
 }

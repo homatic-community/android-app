@@ -18,6 +18,15 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
+import androidx.compose.material3.CenterAlignedTopAppBar
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ListItem
+import androidx.compose.material3.ListItemDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.ui.semantics.Role
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.ui.graphics.Color
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -46,6 +55,7 @@ import com.istvanmakary.homatic.widgets.Phone
  * starts it (`QS_TILE_PREFERENCES`); it only edits the tile's choice and never performs an action.
  */
 class TileConfigActivity : ComponentActivity() {
+    @OptIn(ExperimentalMaterial3Api::class)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val fromTile = (if (android.os.Build.VERSION.SDK_INT >= 33) intent.getParcelableExtra(Intent.EXTRA_COMPONENT_NAME, ComponentName::class.java)
@@ -66,40 +76,37 @@ class TileConfigActivity : ComponentActivity() {
                     val items by produceState<List<EntityCatalog.Item>?>(null) {
                         value = EntityCatalog.sensorsFirst(phone.exposedItems(WidgetCapacity.domains(WidgetKind.Switches))).filter { it.domain != "sensor" && it.domain != "binary_sensor" }
                     }
-                    val palette = LocalPalette.current
-                    Column(Modifier.fillMaxSize().statusBarsPadding().padding(16.dp)) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text(tr("Device"), color = palette.primary, modifier = Modifier.weight(1f))
-                            TextButton(onClick = { finish() }) { Text(tr("Done"), color = Theme.accent) }
-                        }
-                        if (slot == 0) Row { for (s in 1..TileConfig.SLOTS) Row(Modifier.clickable { chosenSlot = s }, verticalAlignment = Alignment.CenterVertically) {
-                            RadioButton(chosenSlot == s, { chosenSlot = s }); Text("$s", color = palette.primary, modifier = Modifier.padding(end = 12.dp))
+                    Column(Modifier.fillMaxSize()) {
+                        CenterAlignedTopAppBar(
+                            title = { Text(tr("Device")) },
+                            actions = { TextButton(onClick = { finish() }) { Text(tr("Done")) } },
+                            colors = TopAppBarDefaults.centerAlignedTopAppBarColors(containerColor = Color.Transparent),
+                        )
+                        if (slot == 0) Row(Modifier.padding(horizontal = 16.dp)) { for (s in 1..TileConfig.SLOTS) Row(Modifier.selectable(chosenSlot == s, role = Role.RadioButton) { chosenSlot = s }, verticalAlignment = Alignment.CenterVertically) {
+                            RadioButton(chosenSlot == s, null); Text("$s", modifier = Modifier.padding(start = 8.dp, end = 12.dp))
                         } }
-                        OutlinedTextField(query, { query = it }, Modifier.fillMaxWidth(), singleLine = true, placeholder = { Text(tr("Search")) })
+                        OutlinedTextField(query, { query = it }, Modifier.fillMaxWidth().padding(horizontal = 16.dp), singleLine = true, placeholder = { Text(tr("Search")) })
                         val list = items
-                        if (list == null) Text("…", color = palette.secondary, modifier = Modifier.padding(16.dp))
+                        if (list == null) Text("…", color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(16.dp))
                         else if (list.isEmpty()) Text(
                             tr("Nothing is turned on yet. Turn entities on in Homatic: Profile → Assistant, widgets & shortcuts."),
-                            color = palette.secondary, modifier = Modifier.padding(16.dp),
-                        ) else LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(16.dp),
+                        ) else LazyColumn(Modifier.fillMaxSize()) {
                             items(EntityCatalog.search(query, list), key = { it.id }) { item ->
                                 val on = chosenSlot > 0 && TileConfig.get(this@TileConfigActivity, chosenSlot) == item.id
                                 var refresh by remember { mutableIntStateOf(0) }
-                                Row(
-                                    Modifier.fillMaxWidth().clickable(enabled = chosenSlot > 0) {
+                                ListItem(
+                                    headlineContent = { Text(item.name, maxLines = 1) },
+                                    modifier = Modifier.clickable(enabled = chosenSlot > 0, role = Role.RadioButton) {
                                         TileConfig.set(this@TileConfigActivity, chosenSlot, if (on) null else item.id)
                                         refresh++
                                         if (slot != 0 && !on) finish()
-                                    }.padding(vertical = 6.dp),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                ) {
-                                    MdiIcon(item.icon, Theme.accent, 24.dp)
-                                    Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
-                                        Text(item.name, color = palette.primary, maxLines = 1)
-                                        Text(item.id, color = palette.secondary, maxLines = 1)
-                                    }
-                                    RadioButton(refresh >= 0 && on, null)
-                                }
+                                    },
+                                    supportingContent = { Text(item.id, maxLines = 1) },
+                                    leadingContent = { MdiIcon(item.icon, MaterialTheme.colorScheme.primary, 24.dp) },
+                                    trailingContent = { RadioButton(refresh >= 0 && on, null) },
+                                    colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+                                )
                             }
                         }
                     }

@@ -11,6 +11,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
@@ -65,11 +67,10 @@ fun ExposurePage(
     var query by rememberSaveable { mutableStateOf("") }
     val current = category?.let { id -> ExposureCategory.all.firstOrNull { it.id == id } }
     BackHandler(enabled = current != null) { category = null; query = "" }
-    val palette = LocalPalette.current
     val categories = ExposureCategory.all.mapNotNull { c -> items.filter { it.domain in c.domains }.takeIf { it.isNotEmpty() }?.let { c to it } }
 
     ProfilePage(current?.title ?: exposureTitle(), if (current != null) ({ category = null; query = "" }) else onBack) {
-        OutlinedTextField(query, { query = it }, Modifier.fillMaxWidth().padding(top = 12.dp), singleLine = true, placeholder = { Text(tr("Search")) })
+        OutlinedTextField(query, { query = it }, Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 12.dp), singleLine = true, placeholder = { Text(tr("Search")) })
         when {
             current != null -> {
                 val list = items.filter { it.domain in current.domains }
@@ -93,7 +94,7 @@ fun ExposurePage(
                     }
                 }
                 if (items.isEmpty()) Text(
-                    tr("The list fills in once the app has connected to Home Assistant."), color = palette.secondary,
+                    tr("The list fills in once the app has connected to Home Assistant."), color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(16.dp),
                 )
             }
@@ -113,15 +114,15 @@ private fun entityRows(
         ProfileRow(item.name, icon = item.icon, detail = item.id, trailing = {
             if (shortcut) {
                 val fav = item.id in favourites
-                Box(Modifier.size(36.dp).clickable { onFavourite(item.id, !fav) }, contentAlignment = Alignment.Center) {
-                    MdiIcon(if (fav) "mdi:star" else "mdi:star-outline", if (fav) Theme.accent else LocalPalette.current.tertiary, 22.dp)
+                IconButton({ onFavourite(item.id, !fav) }) {
+                    MdiIcon(if (fav) "mdi:star" else "mdi:star-outline", if (fav) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant, 22.dp)
                 }
                 if (onPin != null) {
                     var menu by remember { mutableStateOf(false) }
                     val variants = ShortcutVariants.of(item.domain)
                     Box {
-                        Box(Modifier.size(36.dp).clickable { if (variants.size == 1) onPin(item, variants[0]) else menu = true }, contentAlignment = Alignment.Center) {
-                            MdiIcon("mdi:cellphone-arrow-down", LocalPalette.current.tertiary, 22.dp)
+                        IconButton({ if (variants.size == 1) onPin(item, variants[0]) else menu = true }) {
+                            MdiIcon("mdi:cellphone-arrow-down", MaterialTheme.colorScheme.onSurfaceVariant, 22.dp)
                         }
                         DropdownMenu(menu, { menu = false }) {
                             variants.forEach { kind ->
@@ -138,7 +139,7 @@ private fun entityRows(
 
 @Composable
 private fun Toggle(checked: Boolean, onChange: (Boolean) -> Unit) =
-    Switch(checked, onChange, colors = SwitchDefaults.colors(checkedTrackColor = Theme.accent, checkedThumbColor = Color.White))
+    Switch(checked, onChange)
 
 private fun summary(c: ExposureCategory, list: List<EntityCatalog.Item>, x: Exposure): String {
     val on = list.count { x.isExposed(it.id) }

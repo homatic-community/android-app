@@ -12,12 +12,22 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -47,6 +57,8 @@ import com.istvanmakary.homatic.core.feedback.FeedbackClient
 import com.istvanmakary.homatic.core.feedback.FeedbackSchedule
 import com.istvanmakary.homatic.core.tr
 import com.istvanmakary.homatic.telemetry.AppInfo
+import com.istvanmakary.homatic.ui.common.SectionCard
+import com.istvanmakary.homatic.ui.common.SectionHeader
 import com.istvanmakary.homatic.ui.icons.MdiIcon
 import com.istvanmakary.homatic.ui.theme.AppBackground
 import com.istvanmakary.homatic.ui.theme.HomaticTheme
@@ -77,6 +89,7 @@ sealed interface FeedbackPhase {
  * [haVersion]: `store.connection.haVersion` (the host passes it; null in previews). [onClose]: cancel, or 1.2 s after sending.
  * With a [preset] nothing is sent and no signal goes out.
  */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun FeedbackScreen(trigger: FeedbackSchedule.Trigger, modifier: Modifier = Modifier, preset: FeedbackPreset? = null,
                    haVersion: String? = null, onClose: () -> Unit = {}) {
@@ -90,7 +103,6 @@ fun FeedbackScreen(trigger: FeedbackSchedule.Trigger, modifier: Modifier = Modif
     var phase by remember { mutableStateOf(p.phase) }
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val palette = LocalPalette.current
 
     LaunchedEffect(Unit) { if (preset == null) Telemetry.signal("Feedback.opened", mapOf("trigger" to trigger.raw), null) }
 
@@ -122,32 +134,36 @@ fun FeedbackScreen(trigger: FeedbackSchedule.Trigger, modifier: Modifier = Modif
     }
 
     AppBackground(modifier.fillMaxSize()) {
-        Column(Modifier.fillMaxSize().statusBarsPadding()) {
-            Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp).heightIn(min = 52.dp), verticalAlignment = Alignment.CenterVertically) {
-                TextButton(onClose) { Text(tr("Cancel"), color = Theme.accent) }
-                Text(tr("Feedback"), Modifier.weight(1f), style = Typo.sectionTitle, color = palette.primary, textAlign = TextAlign.Center)
-                Box(Modifier.heightIn(min = 48.dp), contentAlignment = Alignment.Center) {
+        Column(Modifier.fillMaxSize()) {
+            val cancel = tr("Cancel")
+            CenterAlignedTopAppBar(
+                title = { Text(tr("Feedback"), maxLines = 1) },
+                navigationIcon = {
+                    IconButton(onClose, modifier = Modifier.semantics { contentDescription = cancel }) { MdiIcon("mdi:close", MaterialTheme.colorScheme.onSurface, 24.dp) }
+                },
+                actions = {
                     when {
-                        phase == FeedbackPhase.Sending -> CircularProgressIndicator(Modifier.size(22.dp).padding(end = 0.dp), strokeWidth = 2.dp, color = Theme.accent)
-                        phase != FeedbackPhase.Sent -> TextButton(::send, enabled = rating > 0) { Text(tr("Send"), color = if (rating > 0) Theme.accent else palette.tertiary) }
-                        else -> Box(Modifier.size(64.dp))
+                        phase == FeedbackPhase.Sending -> CircularProgressIndicator(Modifier.padding(end = 16.dp).size(24.dp), strokeWidth = 2.dp)
+                        phase != FeedbackPhase.Sent -> TextButton(::send, enabled = rating > 0) { Text(tr("Send")) }
+                        else -> Unit
                     }
-                }
-            }
+                },
+                colors = TopAppBarDefaults.centerAlignedTopAppBarColors(containerColor = Color.Transparent),
+            )
             if (phase == FeedbackPhase.Sent) {
                 Column(Modifier.fillMaxWidth().padding(vertical = 48.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    MdiIcon("mdi:check-circle", Color(0xFF34C759), 44.dp)
-                    Text(tr("Thanks for the feedback!"), style = Typo.sectionTitle, color = palette.primary)
+                    MdiIcon("mdi:check-circle", MaterialTheme.colorScheme.primary, 44.dp)
+                    Text(tr("Thanks for the feedback!"), style = MaterialTheme.typography.titleMedium)
                 }
             } else {
                 val enabled = phase != FeedbackPhase.Sending
-                Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(18.dp)) {
+                Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 24.dp)) {
                     Section(tr("How happy are you with Homatic?")) {
-                        Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(14.dp, Alignment.CenterHorizontally)) {
+                        Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally)) {
                             for (i in 1..5) {
                                 val stars = tr("%lld stars", i)
-                                Box(Modifier.size(40.dp).clickable(enabled) { rating = i }.androidSemantics(stars), contentAlignment = Alignment.Center) {
-                                    MdiIcon(if (i <= rating) "mdi:star" else "mdi:star-outline", if (i <= rating) Color(0xFFFFCC00) else palette.secondary, 32.dp)
+                                IconButton({ rating = i }, enabled = enabled, modifier = Modifier.size(48.dp).semantics { contentDescription = stars }) {
+                                    MdiIcon(if (i <= rating) "mdi:star" else "mdi:star-outline", if (i <= rating) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant, 32.dp)
                                 }
                             }
                         }
@@ -158,30 +174,32 @@ fun FeedbackScreen(trigger: FeedbackSchedule.Trigger, modifier: Modifier = Modif
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
                             for (i in 0..10) {
                                 val on = nps == i
-                                Box(Modifier.weight(1f).heightIn(min = 32.dp).background(if (on) Theme.accent else palette.cardFill, CircleShape)
-                                    .clickable(enabled) { nps = if (on) null else i }, contentAlignment = Alignment.Center) {
-                                    Text("$i", style = Typo.tileValue.copy(fontWeight = if (on) androidx.compose.ui.text.font.FontWeight.Bold else androidx.compose.ui.text.font.FontWeight.Normal),
-                                        color = if (on) Color.White else palette.primary)
+                                Box(Modifier.weight(1f).heightIn(min = 40.dp).clip(CircleShape)
+                                    .background(if (on) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerHighest)
+                                    .selectable(on, enabled, Role.RadioButton) { nps = if (on) null else i }, contentAlignment = Alignment.Center) {
+                                    Text("$i", style = MaterialTheme.typography.labelLarge.copy(fontWeight = if (on) FontWeight.Bold else FontWeight.Normal),
+                                        color = if (on) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface)
                                 }
                             }
                         }
                         Row(Modifier.fillMaxWidth().padding(top = 4.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-                            Text(tr("Not at all"), style = Typo.caption, color = palette.secondary)
-                            Text(tr("Very likely"), style = Typo.caption, color = palette.secondary)
+                            Text(tr("Not at all"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(tr("Very likely"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }
                     Section(null) {
                         OutlinedTextField(email, { email = it }, Modifier.fillMaxWidth(), enabled = enabled, singleLine = true,
                             label = { Text(tr("Email")) }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email))
                         Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Text(tr("Attach diagnostic log"), Modifier.weight(1f), style = Typo.rowName, color = palette.primary)
+                            Text(tr("Attach diagnostic log"), Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
                             Switch(attachLog, { attachLog = it }, enabled = enabled)
                         }
                         Text(tr("Email only if we may write back. Sent along: app and Android version, device model, language, Home Assistant version – nothing that names your home."),
-                            Modifier.padding(top = 6.dp), style = Typo.caption, color = palette.secondary)
+                            Modifier.padding(top = 6.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     (phase as? FeedbackPhase.Failed)?.let {
-                        Text(tr("Couldn't send: %@", it.message), style = Typo.rowName, color = Color(0xFFFF453A))
+                        Text(tr("Couldn't send: %@", it.message), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error,
+                            modifier = Modifier.padding(start = 32.dp, end = 32.dp, top = 12.dp))
                     }
                 }
             }
@@ -193,10 +211,10 @@ private fun Modifier.androidSemantics(label: String) = this.then(Modifier.semant
 
 @Composable
 private fun Section(title: String?, content: @Composable () -> Unit) {
-    val palette = LocalPalette.current
-    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        title?.let { Text(it, style = Typo.header, color = palette.secondary) }
-        Column(Modifier.fillMaxWidth().background(palette.cardFill, Theme.cardShape).padding(12.dp)) { content() }
+    Column {
+        if (title != null) SectionHeader(title)
+        else Spacer(Modifier.height(12.dp))
+        SectionCard { Column(Modifier.fillMaxWidth().padding(12.dp)) { content() } }
     }
 }
 

@@ -104,7 +104,7 @@ fun RootScreen(store: HAStore, settings: AppSettings, onSignOut: () -> Unit, onO
                     LoadingView(statusText(status))
                     if (connectFailed) {
                         OutlinedButton({ showServerSettings = true }, Modifier.padding(top = 16.dp)) { Text(tr("Server settings")) }
-                        TextButton(onSignOut, Modifier.padding(top = 4.dp)) { Text(tr("Sign out"), color = Color(0xFFFF453A)) }
+                        TextButton(onSignOut, Modifier.padding(top = 4.dp), colors = androidx.compose.material3.ButtonDefaults.textButtonColors(contentColor = androidx.compose.material3.MaterialTheme.colorScheme.error)) { Text(tr("Sign out")) }
                     }
                 }
                 else -> Scaffold(
@@ -170,12 +170,11 @@ private fun ReloginScreen(credentials: com.istvanmakary.homatic.core.Credentials
     val scope = androidx.compose.runtime.rememberCoroutineScope()
     var signingIn by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
-    val palette = LocalPalette.current
     Column(Modifier.fillMaxSize().padding(horizontal = 32.dp), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
-        com.istvanmakary.homatic.ui.icons.MdiIcon("mdi:account-alert-outline", palette.secondary, 44.dp)
-        Text(tr("The session has expired. Please sign in again."), color = palette.primary, textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+        com.istvanmakary.homatic.ui.icons.MdiIcon("mdi:account-alert-outline", androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant, 44.dp)
+        Text(tr("The session has expired. Please sign in again."), style = androidx.compose.material3.MaterialTheme.typography.bodyLarge, color = androidx.compose.material3.MaterialTheme.colorScheme.onSurface, textAlign = androidx.compose.ui.text.style.TextAlign.Center,
             modifier = Modifier.padding(top = 14.dp))
-        error?.let { Text(it, color = Color(0xFFFF453A), style = com.istvanmakary.homatic.ui.theme.Typo.caption,
+        error?.let { Text(it, color = androidx.compose.material3.MaterialTheme.colorScheme.error, style = androidx.compose.material3.MaterialTheme.typography.bodySmall,
             textAlign = androidx.compose.ui.text.style.TextAlign.Center, modifier = Modifier.padding(top = 8.dp)) }
         androidx.compose.material3.Button(
             onClick = {
@@ -189,7 +188,7 @@ private fun ReloginScreen(credentials: com.istvanmakary.homatic.core.Credentials
                 }
             },
             enabled = !signingIn, modifier = Modifier.padding(top = 20.dp),
-        ) { if (signingIn) androidx.compose.material3.CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp, color = Color.White) else Text(tr("Sign in")) }
-        TextButton(onSignOut, Modifier.padding(top = 4.dp)) { Text(tr("Sign out"), color = Color(0xFFFF453A)) }
+        ) { if (signingIn) androidx.compose.material3.CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp, color = androidx.compose.material3.MaterialTheme.colorScheme.onPrimary) else Text(tr("Sign in")) }
+        TextButton(onSignOut, Modifier.padding(top = 4.dp), colors = androidx.compose.material3.ButtonDefaults.textButtonColors(contentColor = androidx.compose.material3.MaterialTheme.colorScheme.error)) { Text(tr("Sign out")) }
     }
 }

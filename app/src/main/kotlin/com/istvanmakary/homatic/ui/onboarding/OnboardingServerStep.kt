@@ -18,7 +18,15 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.ListItem
+import androidx.compose.material3.ListItemDefaults
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
@@ -208,24 +216,23 @@ private fun Form(
     testing: Boolean, canConnect: Boolean, onConnect: () -> Unit,
     certificate: CertificateState, showCertificate: Boolean, onShowCertificate: (Boolean) -> Unit,
 ) {
-    val palette = LocalPalette.current
     OnboardingCard {
         Field("home-outline", tr("Local address"), if (vpn) tr("Through your VPN, on any network") else tr("On your home network"),
             local, onLocal, if (vpn) "http://192.168.1.10:8123" else "http://homeassistant.local:8123")
         if (vpn) ServerAddress.vpnWarning(local)?.let { warning ->
             Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.Top) {
-                MdiIcon("alert", Color(0xFFFF9F0A), 14.dp, Modifier.padding(top = 1.dp))
-                Text(warning, style = Typo.caption, color = Color(0xFFFF9F0A))
+                MdiIcon("alert", MaterialTheme.colorScheme.tertiary, 14.dp, Modifier.padding(top = 1.dp))
+                Text(warning, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.tertiary)
             }
         }
         Divider()
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
             IconTile("shield-lock-outline", 36.dp)
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
-                Text(tr("Connect over VPN"), style = Typo.cardTitle, color = palette.primary)
-                Text(tr("WireGuard, Tailscale… – no remote address needed"), style = Typo.caption, color = palette.secondary)
+                Text(tr("Connect over VPN"), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurface)
+                Text(tr("WireGuard, Tailscale… – no remote address needed"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            Switch(vpn, onVpn, colors = SwitchDefaults.colors(checkedTrackColor = com.istvanmakary.homatic.ui.theme.Theme.accent, checkedThumbColor = Color.White))
+            Switch(vpn, onVpn)
         }
         if (!vpn) {
             Divider()
@@ -235,27 +242,27 @@ private fun Form(
     }
     error?.let {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.Top) {
-            MdiIcon("alert", ErrorRed, 14.dp, Modifier.padding(top = 1.dp))
-            Text(it, style = Typo.caption, color = ErrorRed)
+            MdiIcon("alert", MaterialTheme.colorScheme.error, 14.dp, Modifier.padding(top = 1.dp))
+            Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
         }
     }
     // No Home Assistant (yet), or App Review: the shared demo home, signed in with its published account.
-    OnboardingCard(Modifier.clickable(enabled = !busyElsewhere, onClick = onDemo)) {
+    OnboardingCard(onClick = onDemo, enabled = !busyElsewhere) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
             IconTile("creation", 36.dp)
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
-                Text(tr("Try the demo home"), style = Typo.cardTitle, color = palette.primary)
-                Text(tr("No Home Assistant? Explore a shared demo home."), style = Typo.caption, color = palette.secondary)
+                Text(tr("Try the demo home"), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurface)
+                Text(tr("No Home Assistant? Explore a shared demo home."), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             if (demoBusy) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
-            else MdiIcon("chevron-right", palette.tertiary, 22.dp)
+            else MdiIcon("chevron-right", MaterialTheme.colorScheme.outline, 22.dp)
         }
     }
     Disclosure(tr("Use a token instead"), showToken, onShowToken) {
         Column(Modifier.fillMaxWidth().padding(top = 10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             FieldBox(token, onToken, tr("Long-lived access token"), secret = true)
             Text(tr("HA → Profile → Security → Long-lived access tokens. The token is stored in the Android Keystore, only on this device."),
-                style = Typo.caption, color = palette.secondary)
+                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             OutlinedButton(onConnect, enabled = canConnect) {
                 if (testing) CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp) else Text(tr("Connect"))
             }
@@ -265,89 +272,79 @@ private fun Form(
         Column(Modifier.fillMaxWidth().padding(top = 10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             ClientCertificateRow(certificate)
             Text(tr("Only if your server or its reverse proxy asks for one (.p12 / .pfx). Sent only to your Home Assistant; then the sign-in page opens in the app."),
-                style = Typo.caption, color = palette.secondary)
+                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }
 
-private val ErrorRed = Color(0xFFFF453A)
-
 @Composable
 private fun Divider() {
-    Box(Modifier.padding(vertical = 12.dp).fillMaxWidth().height(0.5.dp).background(LocalPalette.current.separator))
+    HorizontalDivider(Modifier.padding(vertical = 12.dp), color = MaterialTheme.colorScheme.outlineVariant)
 }
 
-/** The iOS `DisclosureGroup`: a caption-style header with a chevron, content folded away. */
+/** A Material expandable row: the title with an expand icon, content folded away. */
 @Composable
 private fun Disclosure(title: String, expanded: Boolean, onToggle: (Boolean) -> Unit, content: @Composable () -> Unit) {
-    val palette = LocalPalette.current
     Column(Modifier.fillMaxWidth().animateContentSize()) {
-        Row(Modifier.fillMaxWidth().clickable { onToggle(!expanded) }.padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(title, style = Typo.header, color = palette.secondary, modifier = Modifier.weight(1f))
-            MdiIcon(if (expanded) "chevron-down" else "chevron-right", palette.secondary, 20.dp)
-        }
+        ListItem(
+            headlineContent = { Text(title) },
+            modifier = Modifier.clickable(role = Role.Button) { onToggle(!expanded) }.semantics { stateDescription = if (expanded) "expanded" else "collapsed" },
+            trailingContent = { MdiIcon(if (expanded) "chevron-up" else "chevron-down", MaterialTheme.colorScheme.onSurfaceVariant, 24.dp) },
+            colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+        )
         if (expanded) content()
     }
 }
 
 @Composable
 private fun Field(icon: String, title: String, detail: String, value: String, onValue: (String) -> Unit, placeholder: String) {
-    val palette = LocalPalette.current
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.Top) {
         IconTile(icon, 36.dp)
-        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
-                Text(title, style = Typo.cardTitle, color = palette.primary)
-                Text(detail, style = Typo.caption, color = palette.secondary)
+                Text(title, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurface)
+                Text(detail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             FieldBox(value, onValue, placeholder)
         }
     }
 }
 
-/** A rounded, quiet text field (Material 3 `TextField` without its underline). */
+/** A Material 3 outlined text field. */
 @Composable
 internal fun FieldBox(value: String, onValue: (String) -> Unit, placeholder: String, secret: Boolean = false, modifier: Modifier = Modifier) {
-    val palette = LocalPalette.current
-    TextField(
-        value, onValue, modifier.fillMaxWidth(), singleLine = true, textStyle = Typo.rowName.copy(fontSize = 14.sp),
-        placeholder = { Text(placeholder, color = palette.tertiary, style = Typo.rowName.copy(fontSize = 14.sp)) },
+    OutlinedTextField(
+        value, onValue, modifier.fillMaxWidth(), singleLine = true, textStyle = MaterialTheme.typography.bodyMedium,
+        placeholder = { Text(placeholder) },
         visualTransformation = if (secret) PasswordVisualTransformation() else VisualTransformation.None,
         keyboardOptions = KeyboardOptions(keyboardType = if (secret) KeyboardType.Password else KeyboardType.Uri, autoCorrectEnabled = false),
-        shape = RoundedCornerShape(12.dp),
-        colors = TextFieldDefaults.colors(
-            focusedContainerColor = palette.separator, unfocusedContainerColor = palette.separator,
-            focusedIndicatorColor = Color.Transparent, unfocusedIndicatorColor = Color.Transparent,
-            focusedTextColor = palette.primary, unfocusedTextColor = palette.primary,
-        ),
     )
 }
 
 @Composable
 private fun StatusCard(status: ServerStatus) {
-    val palette = LocalPalette.current
     OnboardingCard {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(38.dp), contentAlignment = Alignment.Center) {
                 when (status) {
                     ServerStatus.Loading -> CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 2.dp)
-                    is ServerStatus.Ready -> MdiIcon("check-circle", OnboardingGreen, 30.dp)
-                    is ServerStatus.Failed -> MdiIcon("wifi-alert", Color(0xFFFF9F0A), 26.dp)
+                    is ServerStatus.Ready -> MdiIcon("check-circle", MaterialTheme.colorScheme.primary, 30.dp)
+                    is ServerStatus.Failed -> MdiIcon("wifi-alert", MaterialTheme.colorScheme.tertiary, 26.dp)
                 }
             }
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 when (status) {
                     ServerStatus.Loading -> {
-                        Text(tr("Signed in"), style = Typo.cardTitle, color = palette.primary)
-                        Text(tr("Loading your home…"), style = Typo.caption, color = palette.secondary)
+                        Text(tr("Signed in"), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurface)
+                        Text(tr("Loading your home…"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     is ServerStatus.Ready -> {
-                        Text(tr("Connected"), style = Typo.cardTitle, color = palette.primary)
-                        Text(tr("%lld entities · %lld dashboards", status.entities, status.dashboards), style = Typo.caption, color = palette.secondary)
+                        Text(tr("Connected"), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurface)
+                        Text(tr("%lld entities · %lld dashboards", status.entities, status.dashboards), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     is ServerStatus.Failed -> {
-                        Text(tr("Signed in"), style = Typo.cardTitle, color = palette.primary)
-                        Text(status.message, style = Typo.caption, color = palette.secondary)
+                        Text(tr("Signed in"), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurface)
+                        Text(status.message, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
             }

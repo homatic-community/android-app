@@ -2,12 +2,12 @@ package com.istvanmakary.homatic.ui.profile
 
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.istvanmakary.homatic.core.Clock
 import com.istvanmakary.homatic.core.tr
-import com.istvanmakary.homatic.ui.theme.Theme
 import java.time.Instant
 
 /**
@@ -61,19 +61,19 @@ fun NotificationsPage(state: NotificationsState, onAction: (NotificationsAction)
                 state.isOn -> {
                     ProfileRow(tr("Service"), value = "notify.${state.service.orEmpty()}")
                     RowDivider()
-                    ProfileRow(tr("Send test notification"), icon = "bell-badge-outline", titleColor = Theme.accent,
+                    ProfileRow(tr("Send test notification"), icon = "bell-badge-outline", titleColor = MaterialTheme.colorScheme.primary,
                         onClick = if (state.busy) null else ({ onAction(NotificationsAction.SendTest) }))
                     RowDivider()
                     ProfileRow(tr("Turn off"), titleColor = Destructive, onClick = { onAction(NotificationsAction.TurnOff) })
                 }
                 state.permission == PermissionState.Denied -> {
-                    ProfileRow(tr("Open system settings"), titleColor = Theme.accent, onClick = { onAction(NotificationsAction.OpenSystemSettings) })
+                    ProfileRow(tr("Open system settings"), titleColor = MaterialTheme.colorScheme.primary, onClick = { onAction(NotificationsAction.OpenSystemSettings) })
                     if (state.registered) {
                         RowDivider()
                         ProfileRow(tr("Turn off"), titleColor = Destructive, onClick = { onAction(NotificationsAction.TurnOff) })
                     }
                 }
-                else -> ProfileRow(tr("Turn on notifications"), icon = "bell-outline", titleColor = Theme.accent,
+                else -> ProfileRow(tr("Turn on notifications"), icon = "bell-outline", titleColor = MaterialTheme.colorScheme.primary,
                     onClick = if (state.busy) null else ({ onAction(NotificationsAction.TurnOn) }),
                     trailing = { if (state.busy) Busy() })
             }
@@ -105,20 +105,20 @@ fun LocationPage(state: LocationState, onAction: (LocationAction) -> Unit, onBac
                     })
                     RowDivider()
                     if (state.permission != LocationPermission.Always) {
-                        ProfileRow(tr("Open system settings"), titleColor = Theme.accent, onClick = { onAction(LocationAction.OpenSystemSettings) })
+                        ProfileRow(tr("Open system settings"), titleColor = MaterialTheme.colorScheme.primary, onClick = { onAction(LocationAction.OpenSystemSettings) })
                         RowDivider()
                     }
                     ProfileRow(tr("Zones watched"), value = "${state.zones}")
                     RowDivider()
                     ProfileRow(tr("Last sent"), value = state.lastReport?.let { relative(it) } ?: tr("Not yet"))
                     RowDivider()
-                    ProfileRow(tr("Send location now"), icon = "navigation-variant", titleColor = Theme.accent,
+                    ProfileRow(tr("Send location now"), icon = "navigation-variant", titleColor = MaterialTheme.colorScheme.primary,
                         onClick = if (state.busy) null else ({ onAction(LocationAction.SendNow) }), trailing = { if (state.busy) Busy() })
                     RowDivider()
                     ProfileRow(tr("Turn off"), titleColor = Destructive, onClick = { onAction(LocationAction.TurnOff) })
                 }
-                denied -> ProfileRow(tr("Open system settings"), titleColor = Theme.accent, onClick = { onAction(LocationAction.OpenSystemSettings) })
-                else -> ProfileRow(tr("Turn on location"), icon = "navigation-variant-outline", titleColor = Theme.accent,
+                denied -> ProfileRow(tr("Open system settings"), titleColor = MaterialTheme.colorScheme.primary, onClick = { onAction(LocationAction.OpenSystemSettings) })
+                else -> ProfileRow(tr("Turn on location"), icon = "navigation-variant-outline", titleColor = MaterialTheme.colorScheme.primary,
                     onClick = if (state.busy) null else ({ onAction(LocationAction.TurnOn) }), trailing = { if (state.busy) Busy() })
             }
         }

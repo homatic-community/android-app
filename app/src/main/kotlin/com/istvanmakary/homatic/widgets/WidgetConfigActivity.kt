@@ -18,6 +18,14 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Checkbox
+import androidx.compose.ui.graphics.Color
+import androidx.compose.material3.CenterAlignedTopAppBar
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ListItem
+import androidx.compose.material3.ListItemDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.ui.semantics.Role
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -101,43 +109,38 @@ class WidgetConfigActivity : ComponentActivity() {
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun WidgetPicker(items: List<EntityCatalog.Item>?, picked: MutableList<String>, max: Int, kind: WidgetKind, onDone: () -> Unit) {
-    val palette = LocalPalette.current
     var query by remember { mutableStateOf("") }
-    Column(Modifier.fillMaxSize().statusBarsPadding().padding(16.dp)) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                when (kind) { WidgetKind.State -> tr("Sensor or device"); WidgetKind.States -> tr("Sensors or devices"); WidgetKind.Switches -> tr("Devices") },
-                color = palette.primary, modifier = Modifier.weight(1f),
-            )
-            TextButton(onClick = onDone) { Text(tr("Done"), color = Theme.accent) }
-        }
-        OutlinedTextField(query, { query = it }, Modifier.fillMaxWidth(), singleLine = true, placeholder = { Text(tr("Search")) })
+    Column(Modifier.fillMaxSize()) {
+        CenterAlignedTopAppBar(
+            title = { Text(when (kind) { WidgetKind.State -> tr("Sensor or device"); WidgetKind.States -> tr("Sensors or devices"); WidgetKind.Switches -> tr("Devices") }) },
+            actions = { TextButton(onClick = onDone) { Text(tr("Done")) } },
+            colors = TopAppBarDefaults.centerAlignedTopAppBarColors(containerColor = Color.Transparent),
+        )
+        OutlinedTextField(query, { query = it }, Modifier.fillMaxWidth().padding(horizontal = 16.dp), singleLine = true, placeholder = { Text(tr("Search")) })
         when {
-            items == null -> Text("…", color = palette.secondary, modifier = Modifier.padding(16.dp))
+            items == null -> Text("…", color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(16.dp))
             items.isEmpty() -> Text(
                 tr("Nothing is turned on yet. Turn entities on in Homatic: Profile → Assistant, widgets & shortcuts."),
-                color = palette.secondary, modifier = Modifier.padding(16.dp),
+                color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(16.dp),
             )
-            else -> LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            else -> LazyColumn(Modifier.fillMaxSize()) {
                 items(EntityCatalog.search(query, items), key = { it.id }) { item ->
                     val on = item.id in picked
-                    Row(
-                        Modifier.fillMaxWidth().clickable {
+                    ListItem(
+                        headlineContent = { Text(item.name, maxLines = 1) },
+                        modifier = Modifier.clickable(role = Role.Checkbox) {
                             if (on) picked.remove(item.id)
                             else if (max == 1) { picked.clear(); picked.add(item.id) }
                             else if (picked.size < max) picked.add(item.id)
-                        }.padding(vertical = 6.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        MdiIcon(item.icon, Theme.accent, 24.dp)
-                        Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
-                            Text(item.name, color = palette.primary, maxLines = 1)
-                            Text(item.id, color = palette.secondary, maxLines = 1)
-                        }
-                        Checkbox(on, null)
-                    }
+                        },
+                        supportingContent = { Text(item.id, maxLines = 1) },
+                        leadingContent = { MdiIcon(item.icon, MaterialTheme.colorScheme.primary, 24.dp) },
+                        trailingContent = { Checkbox(on, null) },
+                        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+                    )
                 }
             }
         }

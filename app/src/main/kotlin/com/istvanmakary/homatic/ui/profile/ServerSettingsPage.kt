@@ -9,6 +9,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
@@ -56,7 +58,6 @@ fun ServerSettingsPage(
     onSave: (Credentials) -> Unit,
     onAddWifi: suspend () -> Result<String>,
 ) {
-    val palette = LocalPalette.current
     val scope = rememberCoroutineScope()
     var local by remember { mutableStateOf(credentials.localURL?.toString()?.trimEnd('/').orEmpty()) }
     var remote by remember { mutableStateOf(credentials.remoteURL?.toString()?.trimEnd('/').orEmpty()) }
@@ -83,7 +84,7 @@ fun ServerSettingsPage(
         }
         ProfileSection(footer = tr("The local address is used everywhere, through your own VPN (WireGuard, Tailscale…). No remote address needed.")) {
             ProfileRow(tr("Connect over VPN"), trailing = {
-                Switch(vpn, { vpn = it }, colors = SwitchDefaults.colors(checkedTrackColor = Theme.accent, checkedThumbColor = Color.White))
+                Switch(vpn, { vpn = it })
             })
         }
         val warning = if (vpn) ServerAddress.vpnWarning(local) else null
@@ -109,13 +110,13 @@ fun ServerSettingsPage(
             ) {
                 ssids.forEach { ssid ->
                     ProfileRow(ssid, icon = "wifi", trailing = {
-                        Box(Modifier.size(32.dp).clickable { ssids.remove(ssid) }, contentAlignment = Alignment.Center) {
-                            MdiIcon("close-circle-outline", palette.secondary, 22.dp)
+                        IconButton({ ssids.remove(ssid) }) {
+                            MdiIcon("close-circle-outline", MaterialTheme.colorScheme.onSurfaceVariant, 22.dp)
                         }
                     })
                     RowDivider(inset = true)
                 }
-                ProfileRow(tr("Add current Wi-Fi"), icon = "plus-circle-outline", titleColor = Theme.accent,
+                ProfileRow(tr("Add current Wi-Fi"), icon = "plus-circle-outline", titleColor = MaterialTheme.colorScheme.primary,
                     onClick = if (addingSSID) null else ({
                         error = null
                         addingSSID = true
@@ -138,8 +139,8 @@ fun ServerSettingsPage(
                 log.asReversed().forEach { e ->
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         val mono = TextStyle(fontSize = 12.sp, fontFamily = FontFamily.Monospace)
-                        Text(time.format(e.date), style = mono, color = palette.secondary)
-                        Text(e.text, style = mono, color = palette.primary, modifier = Modifier.weight(1f))
+                        Text(time.format(e.date), style = mono, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(e.text, style = mono, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f))
                     }
                 }
             }
@@ -149,5 +150,5 @@ fun ServerSettingsPage(
 
 @Composable
 private fun UrlField(value: String, onValue: (String) -> Unit, placeholder: String) {
-    Box(Modifier.fillMaxWidth().padding(10.dp)) { FieldBox(value, onValue, placeholder) }
+    Box(Modifier.fillMaxWidth().padding(12.dp)) { FieldBox(value, onValue, placeholder) }
 }

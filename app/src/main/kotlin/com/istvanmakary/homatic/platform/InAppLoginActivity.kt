@@ -15,14 +15,20 @@ import android.webkit.WebViewClient
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.material3.CenterAlignedTopAppBar
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.ui.Alignment
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
+import com.istvanmakary.homatic.ui.icons.MdiIcon
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
@@ -33,7 +39,6 @@ import com.istvanmakary.homatic.core.Credentials
 import com.istvanmakary.homatic.core.tr
 import com.istvanmakary.homatic.ui.theme.AppBackground
 import com.istvanmakary.homatic.ui.theme.HomaticTheme
-import com.istvanmakary.homatic.ui.theme.LocalPalette
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -61,10 +66,7 @@ class InAppLoginActivity : ComponentActivity() {
                 (appearance == com.istvanmakary.homatic.AppSettings.Appearance.dark || androidx.compose.foundation.isSystemInDarkTheme())) {
                 AppBackground(Modifier.fillMaxSize()) {
                     Column(Modifier.fillMaxSize().statusBarsPadding()) {
-                        Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                            TextButton({ finish() }) { Text(tr("Cancel")) }
-                            Text(host, color = LocalPalette.current.secondary, modifier = Modifier.padding(start = 8.dp))
-                        }
+                        LoginBar(host) { finish() }
                         AndroidView({ ctx ->
                             WebView(ctx).apply {
                                 settings.javaScriptEnabled = true // HA's login page is a web app
@@ -109,6 +111,17 @@ class InAppLoginActivity : ComponentActivity() {
                 }
             }
         }
+    }
+
+    @OptIn(ExperimentalMaterial3Api::class)
+    @Composable
+    private fun LoginBar(host: String, onCancel: () -> Unit) {
+        val cancel = tr("Cancel")
+        CenterAlignedTopAppBar(
+            title = { Text(host, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.titleMedium) },
+            navigationIcon = { IconButton(onCancel, Modifier.semantics { contentDescription = cancel }) { MdiIcon("mdi:close", MaterialTheme.colorScheme.onSurface, 24.dp) } },
+            colors = TopAppBarDefaults.centerAlignedTopAppBarColors(containerColor = Color.Transparent),
+        )
     }
 
     private fun failLogin(text: String) {

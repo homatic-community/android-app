@@ -22,7 +22,15 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.ListItem
+import androidx.compose.material3.ListItemDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -64,7 +72,6 @@ data class OnboardingNav(
     val back: (() -> Unit)? = null,
 )
 
-internal val OnboardingGreen = Color(0xFF30D158)
 
 /**
  * One onboarding page: logo + step indicator on top, the step's content scrolling, the primary button and an optional
@@ -84,7 +91,6 @@ fun OnboardingPage(
     scrolls: Boolean = true,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    val palette = LocalPalette.current
     OnboardingBackground(modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize().safeDrawingPadding(), horizontalAlignment = Alignment.CenterHorizontally) {
             Column(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 6.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -92,9 +98,8 @@ fun OnboardingPage(
                     OnboardingLogo()
                     nav.back?.let { back ->
                         Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterStart) {
-                            Box(Modifier.size(36.dp).clip(CircleShape).clickable(onClick = back)
-                                .semantics { contentDescription = tr("Back") }, contentAlignment = Alignment.Center) {
-                                MdiIcon("chevron-left", palette.secondary, 26.dp)
+                            IconButton(back, modifier = Modifier.semantics { contentDescription = tr("Back") }) {
+                                MdiIcon("mdi:arrow-left", MaterialTheme.colorScheme.onSurface, 24.dp)
                             }
                         }
                     }
@@ -114,9 +119,7 @@ fun OnboardingPage(
                 verticalArrangement = Arrangement.spacedBy(4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 PrimaryButton(primary, action, busy = primaryBusy, enabled = !primaryDisabled && !primaryBusy)
                 if (later != null) {
-                    Box(Modifier.height(36.dp).clickable(onClick = later), contentAlignment = Alignment.Center) {
-                        Text(tr("Later"), style = Typo.header, color = palette.secondary)
-                    }
+                    TextButton(later) { Text(tr("Later")) }
                 }
             }
         }
@@ -198,19 +201,12 @@ private fun Dot(i: Int, done: Boolean, current: Boolean) {
     }
 }
 
-/** The gradient capsule button at the bottom of every page. */
+/** The filled Material button at the bottom of every page. */
 @Composable
 fun PrimaryButton(title: String, onClick: () -> Unit, modifier: Modifier = Modifier, busy: Boolean = false, enabled: Boolean = true) {
-    Box(
-        modifier.fillMaxWidth().heightIn(min = 54.dp)
-            .alpha(if (enabled || busy) 1f else 0.5f)
-            .then(if (enabled) Modifier.shadow(12.dp, CircleShape, ambientColor = Theme.violet, spotColor = Theme.violet) else Modifier)
-            .clip(CircleShape).background(Theme.accentGradient)
-            .clickable(enabled = enabled, onClick = onClick),
-        contentAlignment = Alignment.Center,
-    ) {
-        if (busy) CircularProgressIndicator(Modifier.size(22.dp), color = Color.White, strokeWidth = 2.dp)
-        else Text(title, style = TextStyle(fontSize = 17.sp, fontWeight = FontWeight.SemiBold), color = Color.White)
+    Button(onClick, modifier.fillMaxWidth().heightIn(min = 54.dp), enabled = enabled || busy) {
+        if (busy) CircularProgressIndicator(Modifier.size(22.dp), color = MaterialTheme.colorScheme.onPrimary, strokeWidth = 2.dp)
+        else Text(title, style = MaterialTheme.typography.titleMedium)
     }
 }
 
@@ -219,8 +215,8 @@ fun PrimaryButton(title: String, onClick: () -> Unit, modifier: Modifier = Modif
 fun OnboardingTitle(title: String, subtitle: String) {
     val palette = LocalPalette.current
     Column(verticalArrangement = Arrangement.spacedBy(8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(title, style = TextStyle(fontSize = 22.sp, fontWeight = FontWeight.Bold), color = palette.primary, textAlign = TextAlign.Center)
-        Text(subtitle, style = TextStyle(fontSize = 15.sp), color = palette.secondary, textAlign = TextAlign.Center)
+        Text(title, style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.onSurface, textAlign = TextAlign.Center)
+        Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
     }
 }
 
@@ -264,23 +260,21 @@ fun GradientGlyph(icon: String, size: Dp) {
 /** Icon tile + title + one-line detail. */
 @Composable
 fun BenefitRow(icon: String, title: String, detail: String) {
-    val palette = LocalPalette.current
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
-        IconTile(icon, 38.dp)
-        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(title, style = Typo.cardTitle, color = palette.primary)
-            Text(detail, style = Typo.caption, color = palette.secondary)
-        }
-    }
+    ListItem(
+        headlineContent = { Text(title) },
+        supportingContent = { Text(detail) },
+        leadingContent = { IconTile(icon, 38.dp) },
+        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+    )
 }
 
 /** Green "Enabled ✓" capsule for a step whose permission is already given. */
 @Composable
 fun EnabledBadge() {
-    Row(Modifier.background(OnboardingGreen.copy(alpha = 0.14f), CircleShape).padding(horizontal = 14.dp, vertical = 8.dp),
+    Row(Modifier.background(MaterialTheme.colorScheme.primaryContainer, CircleShape).padding(horizontal = 14.dp, vertical = 8.dp),
         horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-        MdiIcon("check-circle", OnboardingGreen, 18.dp)
-        Text(tr("Enabled"), style = Typo.cardTitle, color = OnboardingGreen)
+        MdiIcon("check-circle", MaterialTheme.colorScheme.onPrimaryContainer, 18.dp)
+        Text(tr("Enabled"), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onPrimaryContainer)
     }
 }
 
@@ -324,8 +318,10 @@ private fun wave(width: Float, height: Float, phase: Double, flip: Boolean): Pat
     return p
 }
 
-/** Rounded glass card around a step's form / list content. */
+/** Material card around a step's form / list content. */
 @Composable
-fun OnboardingCard(modifier: Modifier = Modifier, padding: Dp = 16.dp, content: @Composable ColumnScope.() -> Unit) {
-    Column(modifier.fillMaxWidth().glass(LocalPalette.current, RoundedCornerShape(22.dp)).padding(padding), content = content)
+fun OnboardingCard(modifier: Modifier = Modifier, padding: Dp = 16.dp, onClick: (() -> Unit)? = null, enabled: Boolean = true, content: @Composable ColumnScope.() -> Unit) {
+    val colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
+    if (onClick != null) Card(onClick, modifier.fillMaxWidth(), enabled = enabled, colors = colors) { Column(Modifier.fillMaxWidth().padding(padding), content = content) }
+    else Card(modifier.fillMaxWidth(), colors = colors) { Column(Modifier.fillMaxWidth().padding(padding), content = content) }
 }

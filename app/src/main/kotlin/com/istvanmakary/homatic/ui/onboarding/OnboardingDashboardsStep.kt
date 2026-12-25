@@ -17,6 +17,11 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ListItem
+import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -80,10 +85,11 @@ fun OnboardingDashboardsStep(
             OnboardingTitle(tr("Your dashboards"), tr("Drag to reorder. The first 4 go to the tab bar."))
             TabBarPreview(tabs)
         }
-        Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)
-            .glass(LocalPalette.current, RoundedCornerShape(22.dp))) {
-            ReorderColumn(ordered, { it.id }, { from, to -> onOrder(Onboarding.moved(ordered, from, to)) }) { d, handle ->
-                DashboardOrderRow(d, d.id in tabIDs, reports, handle)
+        Card(Modifier.weight(1f).fillMaxWidth().padding(horizontal = 16.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
+            Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
+                ReorderColumn(ordered, { it.id }, { from, to -> onOrder(Onboarding.moved(ordered, from, to)) }) { d, handle ->
+                    DashboardOrderRow(d, d.id in tabIDs, reports, handle)
+                }
             }
         }
     }
@@ -126,7 +132,7 @@ private fun <T> ReorderColumn(items: List<T>, key: (T) -> String, onMove: (Int, 
                     Modifier.fillMaxWidth().onSizeChanged { heights[id] = it.height }
                         .zIndex(if (lifted) 1f else 0f)
                         .offset { IntOffset(0, if (lifted) offset.roundToInt() else 0) }
-                        .then(if (lifted) Modifier.shadow(8.dp, RoundedCornerShape(12.dp)).background(LocalPalette.current.cardFill, RoundedCornerShape(12.dp)) else Modifier),
+                        .then(if (lifted) Modifier.shadow(8.dp, RoundedCornerShape(12.dp)).background(MaterialTheme.colorScheme.surfaceContainerHigh, RoundedCornerShape(12.dp)) else Modifier),
                 ) { row(item, handle) }
             }
         }
@@ -139,9 +145,8 @@ private fun <T> rememberUpdatedStateOf(v: T) = androidx.compose.runtime.remember
 /** The bottom bar as it will look: the tab dashboards + Profile, with brackets for "Tab bar" and "Under Profile". */
 @Composable
 fun TabBarPreview(tabs: List<DashboardInfo>) {
-    val palette = LocalPalette.current
     Column(Modifier.fillMaxWidth().semantics { contentDescription = tabs.joinToString(", ") { it.title } }, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Row(Modifier.fillMaxWidth().glass(palette, CircleShape).padding(vertical = 8.dp, horizontal = 6.dp)) {
+        Row(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceContainer, CircleShape).padding(vertical = 8.dp, horizontal = 6.dp)) {
             tabs.forEachIndexed { i, d -> TabItem(d.icon ?: "mdi:view-dashboard", d.title, i == 0, Modifier.weight(1f)) }
             TabItem("account-circle-outline", tr("Profile"), false, Modifier.weight(1f))
         }
@@ -154,7 +159,7 @@ fun TabBarPreview(tabs: List<DashboardInfo>) {
 
 @Composable
 private fun TabItem(icon: String, title: String, selected: Boolean, modifier: Modifier) {
-    val c = if (selected) Theme.accent else LocalPalette.current.secondary
+    val c = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
     Column(modifier, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(3.dp)) {
         MdiIcon(icon, c, 22.dp)
         Text(title, style = TextStyle(fontSize = 10.sp, fontWeight = FontWeight.Medium), color = c, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -175,50 +180,48 @@ private fun Bracket(label: String, modifier: Modifier) {
             drawPath(p, Brush.horizontalGradient(listOf(Theme.cyan, Theme.violet)), alpha = 0.7f,
                 style = Stroke(1.5.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
         }
-        Text(label, style = Typo.badgeLabel, color = LocalPalette.current.secondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 
 /** One dashboard in the order list: icon, title, where it goes (tab bar / under Profile) and how much of it is native. */
 @Composable
 fun DashboardOrderRow(dashboard: DashboardInfo, inTabs: Boolean, reports: Map<String, DashboardCompatibility.Report>?, handle: Modifier = Modifier) {
-    val palette = LocalPalette.current
     val place = if (inTabs) tr("Tab bar") else if (dashboard.showInSidebar) tr("Under Profile") else tr("Under Profile · hidden")
-    Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.Top) {
-        Box(Modifier.width(28.dp).height(22.dp), contentAlignment = Alignment.Center) { GradientGlyph(dashboard.icon ?: "mdi:view-dashboard", 22.dp) }
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+    ListItem(
+        headlineContent = {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(dashboard.title, style = Typo.cardTitle, color = palette.primary, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
-                val c = if (inTabs) Theme.accent else palette.secondary
-                Text(place, style = Typo.badgeLabel, color = c, maxLines = 1,
+                Text(dashboard.title, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+                val c = if (inTabs) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+                Text(place, style = MaterialTheme.typography.labelSmall, color = c, maxLines = 1,
                     modifier = Modifier.background(c.copy(alpha = 0.14f), CircleShape).padding(horizontal = 8.dp, vertical = 3.dp))
             }
-            Compatibility(dashboard, reports)
-        }
-        Box(handle.size(32.dp, 22.dp), contentAlignment = Alignment.Center) { MdiIcon("drag-horizontal-variant", palette.tertiary, 22.dp) }
-    }
+        },
+        supportingContent = { Column(verticalArrangement = Arrangement.spacedBy(3.dp)) { Compatibility(dashboard, reports) } },
+        leadingContent = { MdiIcon(dashboard.icon ?: "mdi:view-dashboard", MaterialTheme.colorScheme.primary, 24.dp) },
+        trailingContent = { Box(handle.size(40.dp, 40.dp), contentAlignment = Alignment.Center) { MdiIcon("drag-horizontal-variant", MaterialTheme.colorScheme.onSurfaceVariant, 24.dp) } },
+        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+    )
 }
 
 @Composable
 private fun Compatibility(d: DashboardInfo, reports: Map<String, DashboardCompatibility.Report>?) {
-    val palette = LocalPalette.current
     val r = reports?.get(d.id)
     if (d.kind == DashboardInfo.Kind.music) {
-        Text(tr("Native screen"), style = Typo.caption, color = palette.secondary)
+        Text(tr("Native screen"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     } else if (r != null) {
-        if (r.total == 0) Text(tr("No cards"), style = Typo.caption, color = palette.secondary)
-        else Text(tr("Compatibility: %lld / %lld cards (%lld%%)", r.supported, r.total, r.percent), style = Typo.caption, color = palette.secondary)
+        if (r.total == 0) Text(tr("No cards"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        else Text(tr("Compatibility: %lld / %lld cards (%lld%%)", r.supported, r.total, r.percent), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         if (r.viaPlugin.isNotEmpty()) Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.Top) {
-            MdiIcon("puzzle-outline", palette.secondary, 13.dp, Modifier.padding(top = 1.dp))
-            Text(tr("With plugin: %@", r.viaPluginText), style = Typo.caption, color = palette.secondary)
+            MdiIcon("puzzle-outline", MaterialTheme.colorScheme.onSurfaceVariant, 13.dp, Modifier.padding(top = 1.dp))
+            Text(tr("With plugin: %@", r.viaPluginText), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         if (r.unsupported.isNotEmpty()) Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.Top) {
-            MdiIcon("alert", Orange, 13.dp, Modifier.padding(top = 1.dp))
-            Text(tr("Not supported: %@", r.unsupportedText), style = Typo.caption, color = Orange)
+            MdiIcon("alert", MaterialTheme.colorScheme.tertiary, 13.dp, Modifier.padding(top = 1.dp))
+            Text(tr("Not supported: %@", r.unsupportedText), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.tertiary)
         }
     } else if (reports == null) {
-        Text(tr("Checking…"), style = Typo.caption, color = palette.tertiary)
+        Text(tr("Checking…"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline)
     }
 }
 
-private val Orange = Color(0xFFFF9F0A)

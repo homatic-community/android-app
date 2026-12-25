@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -90,7 +91,7 @@ fun LanguagePage(
             }
         } else {
             ProfileSection(footer = tr("A language just for this app needs Android 13 or newer. Change the system language in the Android settings.")) {
-                ProfileRow(tr("Open system settings"), icon = "translate", titleColor = Theme.accent, onClick = onOpenSystem)
+                ProfileRow(tr("Open system settings"), icon = "translate", titleColor = MaterialTheme.colorScheme.primary, onClick = onOpenSystem)
             }
         }
     }
@@ -121,7 +122,7 @@ fun DashboardOrderPage(
             }
         }
         if (order.isNotEmpty()) ProfileSection {
-            ProfileRow(tr("Reset to HA order"), titleColor = Theme.accent, onClick = { onOrder("") })
+            ProfileRow(tr("Reset to HA order"), titleColor = MaterialTheme.colorScheme.primary, onClick = { onOrder("") })
         }
     }
 }
@@ -163,7 +164,7 @@ private fun <T> ReorderColumn(items: List<T>, key: (T) -> String, onMove: (Int, 
                     Modifier.fillMaxWidth().onSizeChanged { heights[id] = it.height }
                         .zIndex(if (lifted) 1f else 0f)
                         .offset { IntOffset(0, if (lifted) offset.roundToInt() else 0) }
-                        .then(if (lifted) Modifier.shadow(8.dp, RoundedCornerShape(12.dp)).background(LocalPalette.current.cardFill, RoundedCornerShape(12.dp)) else Modifier),
+                        .then(if (lifted) Modifier.shadow(8.dp, RoundedCornerShape(12.dp)).background(MaterialTheme.colorScheme.surfaceContainerHigh, RoundedCornerShape(12.dp)) else Modifier),
                 ) { row(item, handle) }
             }
         }

@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -120,7 +121,6 @@ fun rememberCertificateState(host: String?, port: Int, onChange: () -> Unit): Ce
  */
 @Composable
 fun ClientCertificateRow(state: CertificateState) {
-    val palette = LocalPalette.current
     val info = state.info
     val locale = androidx.compose.ui.platform.LocalConfiguration.current.locales[0]
     Column(Modifier.fillMaxWidth()) {
@@ -132,15 +132,14 @@ fun ClientCertificateRow(state: CertificateState) {
                     val date = DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(locale).format(it.atZone(ZoneId.systemDefault()))
                     if (expired) tr("Expired %@", date) else tr("Expires %@", date)
                 },
-                trailing = { Text(tr("Remove"), style = TextStyle(fontSize = 16.sp), color = Destructive, modifier = Modifier.padding(start = 8.dp)) },
-                onClick = { state.confirmRemove = true },
+                trailing = { TextButton({ state.confirmRemove = true }) { Text(tr("Remove"), color = Destructive) } },
             )
         } else {
-            ProfileRow(tr("Import certificate…"), icon = "file-plus-outline", titleColor = Theme.accent, onClick = state.launchPicker)
+            ProfileRow(tr("Import certificate…"), icon = "file-plus-outline", titleColor = MaterialTheme.colorScheme.primary, onClick = state.launchPicker)
             RowDivider(inset = true)
-            ProfileRow(tr("Choose an installed certificate…"), icon = "shield-key-outline", titleColor = Theme.accent, onClick = state.chooseFromSystem)
+            ProfileRow(tr("Choose an installed certificate…"), icon = "shield-key-outline", titleColor = MaterialTheme.colorScheme.primary, onClick = state.chooseFromSystem)
         }
-        state.error?.let { Text(it, style = TextStyle(fontSize = 12.sp), color = Destructive, modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp)) }
+        state.error?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = Destructive, modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp)) }
     }
     if (state.picked != null) PasswordDialog(state)
     if (state.confirmRemove) AlertDialog(

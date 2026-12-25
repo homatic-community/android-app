@@ -19,6 +19,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -74,27 +77,27 @@ class SharedScheduleStore(context: Context) : ScheduleStore {
  */
 @Composable
 fun FeedbackBanner(onOpen: () -> Unit, onDismiss: (byUser: Boolean) -> Unit, modifier: Modifier = Modifier, autoHide: Boolean = true) {
-    val palette = LocalPalette.current
     val label = tr("Not now")
-    Row(
-        modifier.widthIn(max = 500.dp).fillMaxWidth()
-            .background(if (palette.dark) androidx.compose.ui.graphics.Color(0xF2142044) else androidx.compose.ui.graphics.Color(0xF2FFFFFF), CircleShape)
-            .border(1.dp, palette.cardBorder, CircleShape)
-            .clickable(onClick = onOpen)
+    Surface(
+        onClick = onOpen,
+        modifier = modifier.widthIn(max = 500.dp).fillMaxWidth()
             .pointerInput(Unit) {
                 var total = 0f
                 detectVerticalDragGestures(onDragStart = { total = 0f }, onDragEnd = { if (total < -12f) onDismiss(true) }) { _, dy -> total += dy }
-            }
-            .padding(start = 18.dp, end = 10.dp, top = 10.dp, bottom = 10.dp),
-        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
+            },
+        shape = MaterialTheme.shapes.extraLarge,
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        tonalElevation = 3.dp, shadowElevation = 6.dp,
     ) {
-        MdiIcon("mdi:comment-text-multiple", Theme.accent, 24.dp)
-        Column(Modifier.weight(1f)) {
-            Text(tr("How do you like Homatic?"), style = Typo.cardTitle, color = palette.primary, maxLines = 1)
-            Text(tr("1 minute of feedback"), style = Typo.caption, color = palette.secondary, maxLines = 1)
-        }
-        Box(Modifier.size(32.dp).clickable { onDismiss(true) }.semantics { contentDescription = label }, contentAlignment = Alignment.Center) {
-            MdiIcon("mdi:close", palette.secondary, 16.dp)
+        Row(Modifier.padding(start = 18.dp, end = 6.dp, top = 6.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            MdiIcon("mdi:comment-text-multiple", MaterialTheme.colorScheme.primary, 24.dp)
+            Column(Modifier.weight(1f)) {
+                Text(tr("How do you like Homatic?"), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurface, maxLines = 1)
+                Text(tr("1 minute of feedback"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+            }
+            IconButton({ onDismiss(true) }, modifier = Modifier.semantics { contentDescription = label }) {
+                MdiIcon("mdi:close", MaterialTheme.colorScheme.onSurfaceVariant, 18.dp)
+            }
         }
     }
     if (autoHide) LaunchedEffect(Unit) { delay(10_000); onDismiss(false) }

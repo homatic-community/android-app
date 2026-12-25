@@ -14,11 +14,19 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.ListItem
+import androidx.compose.material3.ListItemDefaults
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -33,6 +41,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
@@ -47,6 +57,10 @@ import com.istvanmakary.homatic.core.tr
 import com.istvanmakary.homatic.telemetry.AppInfo
 import com.istvanmakary.homatic.telemetry.ExitReportCollector
 import com.istvanmakary.homatic.telemetry.TelemetryDeck
+import com.istvanmakary.homatic.ui.common.HomaticTopBar
+import com.istvanmakary.homatic.ui.common.SectionCard
+import com.istvanmakary.homatic.ui.common.SectionDivider
+import com.istvanmakary.homatic.ui.common.SectionHeader
 import com.istvanmakary.homatic.ui.icons.MdiIcon
 import com.istvanmakary.homatic.ui.theme.AppBackground
 import com.istvanmakary.homatic.ui.theme.HomaticTheme
@@ -75,7 +89,6 @@ private val dayTime = DateTimeFormatter.ofPattern("MMM d HH:mm").withZone(ZoneId
 @Composable
 fun DiagnosticsScreen(modifier: Modifier = Modifier, preset: DiagnosticsPreset? = null, onBack: (() -> Unit)? = null) {
     val context = LocalContext.current
-    val palette = LocalPalette.current
     var lines by remember { mutableStateOf(preset?.lines) }
     var reports by remember { mutableStateOf(preset?.reports ?: emptyList()) }
     var category by remember { mutableStateOf("all") }
@@ -94,72 +107,69 @@ fun DiagnosticsScreen(modifier: Modifier = Modifier, preset: DiagnosticsPreset? 
     val shown = (lines ?: emptyList()).filter { l -> (category == "all" || l.category == category) && (!errorsOnly || l.level == "error") }
 
     AppBackground(modifier.fillMaxSize()) {
-        Column(Modifier.fillMaxSize().statusBarsPadding()) {
-            Row(Modifier.fillMaxWidth().heightIn(min = 52.dp).padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                if (onBack != null) {
-                    val back = tr("Back")
-                    Box(Modifier.size(48.dp).clickable(onClick = onBack).semantics { contentDescription = back }, contentAlignment = Alignment.Center) {
-                        MdiIcon("mdi:arrow-left", palette.primary, 24.dp)
-                    }
+        Column(Modifier.fillMaxSize()) {
+            val share = tr("Share")
+            HomaticTopBar(tr("Diagnostics"), onBack, actions = {
+                IconButton({ shareText(context, AppLog.export(shown, header(context))) }, enabled = shown.isNotEmpty(), modifier = Modifier.semantics { contentDescription = share }) {
+                    MdiIcon("mdi:share-variant", if (shown.isEmpty()) MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f) else MaterialTheme.colorScheme.onSurface, 24.dp)
                 }
-                Text(tr("Diagnostics"), Modifier.weight(1f).padding(start = if (onBack == null) 12.dp else 0.dp), style = Typo.sectionTitle, color = palette.primary)
-                val share = tr("Share")
-                Box(Modifier.size(48.dp).clickable(enabled = shown.isNotEmpty()) { shareText(context, AppLog.export(shown, header(context))) }
-                    .semantics { contentDescription = share }, contentAlignment = Alignment.Center) {
-                    MdiIcon("mdi:share-variant", if (shown.isEmpty()) palette.tertiary else Theme.accent, 24.dp)
-                }
-            }
-            LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(10.dp), contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 16.dp, vertical = 8.dp)) {
+            })
+            LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(top = 4.dp, bottom = 16.dp)) {
                 item {
-                    Card {
-                        SwitchRow(tr("Anonymous usage statistics"), telemetryOn) { telemetryOn = it; if (preset == null) TelemetryDeck.turn(it) }
-                        Note(tr("Which features and settings are used, where setup gets stuck, which card types are missing. Never names, addresses, Wi-Fi names or entity IDs."))
+                    SectionCard {
+                        SwitchRow(tr("Anonymous usage statistics"), telemetryOn,
+                            note = tr("Which features and settings are used, where setup gets stuck, which card types are missing. Never names, addresses, Wi-Fi names or entity IDs.")) {
+                            telemetryOn = it; if (preset == null) TelemetryDeck.turn(it)
+                        }
                     }
                 }
                 item {
-                    Card {
-                        SwitchRow(tr("Crash and exit reports"), reportsOn) {
+                    SectionCard {
+                        SwitchRow(tr("Crash and exit reports"), reportsOn,
+                            note = tr("Crashes, ANRs and unexpected exits, collected from Android when the app starts and from the app's own crash log. They stay on this phone until you share one; turning this off deletes them.")) {
                             reportsOn = it
                             if (preset == null) { ExitReportCollector.turn(it); if (!it) reports = emptyList() }
                         }
                         if (reportsOn) reports.forEach { r ->
-                            Column(Modifier.fillMaxWidth().clickable(enabled = preset == null) {
-                                scope.launch { shareText(context, withContext(Dispatchers.IO) { readReport(r.file) }) }
-                            }.padding(vertical = 6.dp)) {
-                                Row {
-                                    Text(if (r.kind == ExitReports.Kind.diagnostics) tr("Error report") else tr("Exit summary"), Modifier.weight(1f), style = Typo.rowName, color = palette.primary)
-                                    Text(dayTime.format(Instant.ofEpochMilli(r.endMs)), style = Typo.rowName, color = palette.secondary)
-                                }
-                                Text(r.summary, style = Typo.caption, color = palette.secondary)
-                            }
+                            SectionDivider()
+                            ListItem(
+                                headlineContent = { Text(if (r.kind == ExitReports.Kind.diagnostics) tr("Error report") else tr("Exit summary")) },
+                                supportingContent = { Text(r.summary) },
+                                trailingContent = { Text(dayTime.format(Instant.ofEpochMilli(r.endMs)), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) },
+                                colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+                                modifier = Modifier.clickable(enabled = preset == null, role = Role.Button) {
+                                    scope.launch { shareText(context, withContext(Dispatchers.IO) { readReport(r.file) }) }
+                                },
+                            )
                         }
-                        Note(tr("Crashes, ANRs and unexpected exits, collected from Android when the app starts and from the app's own crash log. They stay on this phone until you share one; turning this off deletes them."))
                     }
                 }
                 item {
-                    Card {
-                        Row(Modifier.fillMaxWidth().padding(bottom = 4.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    SectionCard {
+                        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             categories.forEach { c ->
-                                FilterChip(category == c, { category = c }, label = { Text(if (c == "all") tr("All") else c, maxLines = 1, fontSize = 12.sp) })
+                                FilterChip(category == c, { category = c }, label = { Text(if (c == "all") tr("All") else c, maxLines = 1) })
                             }
                         }
-                        SwitchRow(tr("Errors only"), errorsOnly) { errorsOnly = it }
-                        Note(tr("Since the app was last started. Tokens and full addresses are never logged."))
+                        SectionDivider()
+                        SwitchRow(tr("Errors only"), errorsOnly, note = tr("Since the app was last started. Tokens and full addresses are never logged.")) { errorsOnly = it }
                     }
                 }
                 val all = lines
-                if (all == null) item { Box(Modifier.fillMaxWidth().padding(16.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator(Modifier.size(28.dp), color = Theme.accent) } }
+                if (all == null) item { Box(Modifier.fillMaxWidth().padding(16.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator(Modifier.size(28.dp)) } }
                 else {
-                    item { Text(tr("%lld of %lld", shown.size, all.size), style = Typo.header, color = palette.secondary, modifier = Modifier.padding(start = 4.dp)) }
+                    item { SectionHeader(tr("%lld of %lld", shown.size, all.size)) }
                     items(shown.asReversed(), key = { it.id }) { l ->
                         SelectionContainer {
-                            Column(Modifier.fillMaxWidth().background(palette.cardFill, Theme.cardShape).padding(horizontal = 12.dp, vertical = 8.dp)) {
-                                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                    Text(time.format(l.date), style = mono, color = palette.secondary)
-                                    Text(l.category, style = mono, color = palette.secondary)
-                                    if (l.level == "error") Text(l.level, style = mono, color = Color(0xFFFF453A))
+                            Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer), modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
+                                Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp)) {
+                                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                        Text(time.format(l.date), style = mono, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                        Text(l.category, style = mono, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                        if (l.level == "error") Text(l.level, style = mono, color = MaterialTheme.colorScheme.error)
+                                    }
+                                    Text(l.text, style = mono, color = MaterialTheme.colorScheme.onSurface)
                                 }
-                                Text(l.text, style = mono, color = palette.primary)
                             }
                         }
                     }
@@ -169,7 +179,7 @@ fun DiagnosticsScreen(modifier: Modifier = Modifier, preset: DiagnosticsPreset? 
     }
 }
 
-private val mono = Typo.caption.copy(fontFamily = FontFamily.Monospace)
+private val mono: TextStyle @Composable get() = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace)
 
 private fun header(c: Context) = "Homatic ${AppInfo.versionName(c)} (${AppInfo.build(c)}) · Android ${Build.VERSION.RELEASE} · ${Build.MODEL}"
 
@@ -182,20 +192,14 @@ private fun shareText(context: Context, text: String) {
 }
 
 @Composable
-private fun Card(content: @Composable () -> Unit) {
-    Column(Modifier.fillMaxWidth().background(LocalPalette.current.cardFill, Theme.cardShape).padding(horizontal = 14.dp, vertical = 10.dp)) { content() }
+private fun SwitchRow(title: String, on: Boolean, note: String? = null, onChange: (Boolean) -> Unit) {
+    ListItem(
+        headlineContent = { Text(title) },
+        supportingContent = note?.let { { Text(it) } },
+        trailingContent = { Switch(on, onChange) },
+        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+    )
 }
-
-@Composable
-private fun SwitchRow(title: String, on: Boolean, onChange: (Boolean) -> Unit) {
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Text(title, Modifier.weight(1f), style = Typo.rowName, color = LocalPalette.current.primary)
-        Switch(on, onChange)
-    }
-}
-
-@Composable
-private fun Note(text: String) = Text(text, Modifier.padding(top = 4.dp), style = Typo.caption, color = LocalPalette.current.secondary, textAlign = TextAlign.Start)
 
 internal val previewLines = run {
     val start = Instant.parse("2026-12-01T09:41:00Z")
