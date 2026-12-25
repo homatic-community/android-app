@@ -162,11 +162,8 @@ fun TileCard(config: JSON) {
                             slider.touch()
                         },
                         onDragEnd = {
-                            if (holdStart == null) {
-                                // Unavailable: no slider, a plain hold.
-                                runAction(config["hold_action"], "more-info", e.id, icon, source, store, ctx)
-                                return@detectDragGesturesAfterLongPress
-                            }
+                            // Unavailable: no slider and the hold does nothing (iOS `HoldDragGesture` returns early).
+                            if (holdStart == null) return@detectDragGesturesAfterLongPress
                             holdStart = null
                             slider.model.adjusting = false
                             suppressTapUntil = System.currentTimeMillis() + 400
@@ -218,7 +215,7 @@ private fun TileHeader(config: JSON, e: Entity?, id: String?, color: Color?, ver
             } else {
                 TileIcon(
                     iconName, e, color,
-                    disc.clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {
+                    disc.clickable(role = androidx.compose.ui.semantics.Role.Button) {
                         val def = e?.let { if (Actions.isToggleable(it.domain)) "toggle" else "more-info" } ?: "none"
                         runAction(config["icon_tap_action"], def, id, iconName, source, store, ctx)
                     },

@@ -38,7 +38,11 @@ import com.istvanmakary.homatic.core.JSON
 import com.istvanmakary.homatic.core.Telemetry
 import com.istvanmakary.homatic.core.array
 import com.istvanmakary.homatic.core.get
+import com.istvanmakary.homatic.core.lovelace.DashboardCompatibility
 import com.istvanmakary.homatic.core.lovelace.DashboardStrategy
+import com.istvanmakary.homatic.core.lovelace.Grid
+import com.istvanmakary.homatic.ui.cards.CardSupport
+import com.istvanmakary.homatic.ui.cards.CardView
 import com.istvanmakary.homatic.core.string
 import com.istvanmakary.homatic.core.tr
 import com.istvanmakary.homatic.ui.DashboardContext
@@ -64,12 +68,25 @@ var PopupPresenter: @Composable (hash: String, onDismiss: () -> Unit) -> Unit = 
  * One dashboard (iOS `DashboardScreen`): loads its config on every (re)connect / saved change, resolves strategies,
  * renders the selected view; pull to refresh; view picker when it has several; more-info, pop-ups, confirmations.
  */
+/**
+ * Once per dashboard and launch: its shape and native coverage; once per card type: the ones without a native view
+ * (iOS `reportUsage`). The id is a random per-dashboard key, never a path or title.
+ */
+private fun reportUsage(dashboard: DashboardInfo, config: JSON, strategy: String?, status: (String) -> DashboardCompatibility.CardStatus) {
+    val r = DashboardCompatibility.report(config, CardSupport.nativeTypes, status)
+    Telemetry.once("Dashboard.loaded", "dashboard.${dashboard.id}", r.loadedParams(config["views"].array.orEmpty(), strategy), r.percent.toDouble())
+    // Only cards nothing can render: no native view, no installed plugin, none to install.
+    for ((type, n) in r.unsupported) Telemetry.once("Dashboard.unsupportedCard", "card.$type", r.unsupportedParams(type), n.toDouble())
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DashboardScreen(dashboard: DashboardInfo, onOpenDashboard: (DashboardInfo) -> Unit, isRoot: Boolean = false, onOpenUrl: (String) -> Unit = {}) {
     val store = LocalStore.current
     val ctx = remember(dashboard.id) { DashboardContext() }
     ctx.openUrl = onOpenUrl
+    val haptics = androidx.compose.ui.platform.LocalHapticFeedback.current
+    ctx.haptic = { haptics.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.TextHandleMove) }
     val epoch by store.epoch.collectAsState()
     val versions by store.configVersions.collectAsState()
     val path = dashboard.urlPath ?: "lovelace"
@@ -95,7 +112,12 @@ fun DashboardScreen(dashboard: DashboardInfo, onOpenDashboard: (DashboardInfo) -
             // Community plugins: refresh the signed index (at most every 6 h), then offer plugins for this dashboard's
             // unknown card types – matched on the device, never sent anywhere. Off the load path.
             val plugins = com.istvanmakary.homatic.ui.plugins.PluginHosts.of(store, context)
-            launch { plugins.refreshAndDetect(c) }
+            // Usage goes after the refresh, so plugin cards aren't reported as unsupported.
+            val strategy = raw["strategy"]["type"].string
+            launch {
+                plugins.refreshAndDetect(c)
+                reportUsage(dashboard, c, strategy) { plugins.status(it).compatibility }
+            }
         } catch (e: kotlinx.coroutines.CancellationException) {
             throw e
         } catch (e: Throwable) {
@@ -137,8 +159,17 @@ fun DashboardScreen(dashboard: DashboardInfo, onOpenDashboard: (DashboardInfo) -
                         scope.launch { refreshing = true; store.hardRefresh(); refreshing = false }
                     }, modifier = Modifier.fillMaxSize()) {
                         when {
-                            views.isNotEmpty() -> Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-                                ViewRenderer(views[minOf(viewIndex, views.size - 1)], Modifier.padding(start = 12.dp, end = 12.dp, top = 8.dp, bottom = 24.dp))
+                            views.isNotEmpty() -> {
+                                val view = views[minOf(viewIndex, views.size - 1)]
+                                val map = Grid.fullScreenMap(view)
+                                if (map != null) {
+                                    // Panel view with a map: the map fills the screen and pans; in a scroll view it would fight the scroll.
+                                    CompositionLocalProvider(com.istvanmakary.homatic.ui.cards.LocalFillsPanel provides true) {
+                                        CardView(map, Modifier.fillMaxSize().padding(start = 12.dp, end = 12.dp, top = 8.dp, bottom = 12.dp))
+                                    }
+                                } else Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+                                    ViewRenderer(view, Modifier.padding(start = 12.dp, end = 12.dp, top = 8.dp, bottom = 24.dp))
+                                }
                             }
                             error != null -> Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
                                 com.istvanmakary.homatic.ui.common.LoadError(error!!, Modifier.fillMaxWidth().padding(top = 120.dp))
@@ -149,7 +180,11 @@ fun DashboardScreen(dashboard: DashboardInfo, onOpenDashboard: (DashboardInfo) -
                 }
             }
         }
-        ctx.moreInfoEntity?.let { id -> MoreInfoPresenter(id, ctx.moreInfoIcon) { ctx.moreInfoEntity = null } }
+        ctx.moreInfoEntity?.let { id ->
+            // The domain only, never the entity (iOS `Feature.moreInfo`).
+            LaunchedEffect(id) { Telemetry.signal("Feature.moreInfo", mapOf("domain" to id.substringBefore('.'))) }
+            MoreInfoPresenter(id, ctx.moreInfoIcon) { ctx.moreInfoEntity = null }
+        }
         statistics?.let { r ->
             com.istvanmakary.homatic.ui.statistics.StatisticsDialog(r.title, r.entities, com.istvanmakary.homatic.core.charts.StatsRange.ofHours(r.hours)) { statistics = null }
         }

@@ -71,7 +71,7 @@ import com.istvanmakary.homatic.ui.charts.OpensStatistics
 import com.istvanmakary.homatic.ui.charts.RingGauge
 import com.istvanmakary.homatic.ui.charts.SemiGauge
 import com.istvanmakary.homatic.ui.charts.chartColor
-import com.istvanmakary.homatic.ui.charts.clickableNoRipple
+import com.istvanmakary.homatic.ui.charts.clickableRipple
 import com.istvanmakary.homatic.ui.icons.MdiIcon
 import com.istvanmakary.homatic.ui.theme.LocalPalette
 import com.istvanmakary.homatic.ui.theme.Theme
@@ -220,16 +220,16 @@ private fun EnergyDateSelectionCard() {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Segmented(EnergyRange.Unit.entries, range.unit, { it.label }) { period.range = range.copy(unit = it) }
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.size(36.dp).clickableNoRipple { period.range = range.step(-1) }, contentAlignment = Alignment.Center) {
+                Box(Modifier.size(36.dp).clickableRipple { period.range = range.step(-1) }, contentAlignment = Alignment.Center) {
                     MdiIcon("mdi:chevron-left", palette.primary, 26.dp)
                 }
                 Text(range.title(), Modifier.weight(1f), style = Typo.tileName, color = palette.primary, textAlign = TextAlign.Center)
                 Box(
-                    Modifier.size(36.dp).alpha(if (current) 0.3f else 1f).let { if (current) it else it.clickableNoRipple { period.range = range.step(1) } },
+                    Modifier.size(36.dp).alpha(if (current) 0.3f else 1f).let { if (current) it else it.clickableRipple { period.range = range.step(1) } },
                     contentAlignment = Alignment.Center,
                 ) { MdiIcon("mdi:chevron-right", palette.secondary, 26.dp) }
             }
-            if (!current) Text(tr("Back to now"), Modifier.clickableNoRipple { period.range = range.copy(anchor = Clock.now()) }, style = Typo.caption, color = Theme.accent)
+            if (!current) Text(tr("Back to now"), Modifier.clickableRipple { period.range = range.copy(anchor = Clock.now()) }, style = Typo.caption, color = Theme.accent)
         }
     }
 }
@@ -244,7 +244,7 @@ private fun <T> Segmented(items: List<T>, selected: T, label: (T) -> String, onS
         for (it in items) {
             val on = it == selected
             Box(
-                Modifier.weight(1f).height(30.dp).background(if (on) thumb else Color.Transparent, CircleShape).clickableNoRipple { onSelect(it) },
+                Modifier.weight(1f).height(30.dp).background(if (on) thumb else Color.Transparent, CircleShape).clickableRipple { onSelect(it) },
                 contentAlignment = Alignment.Center,
             ) { Text(label(it), style = Typo.rowName.copy(fontWeight = if (on) FontWeight.SemiBold else FontWeight.Normal), color = palette.primary) }
         }

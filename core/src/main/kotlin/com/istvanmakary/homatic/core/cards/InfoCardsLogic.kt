@@ -155,6 +155,13 @@ object InfoCardsLogic {
     /** Only http(s) addresses load. */
     fun iframeURL(config: JSON): String? = config["url"].string?.takeIf { it.startsWith("http://") || it.startsWith("https://") }
 
+    /** Only http(s) pages load in the iframe, also after a redirect or a link. */
+    fun iframeAllowsScheme(scheme: String?): Boolean = scheme == "http" || scheme == "https"
+
+    /** mTLS: the client certificate goes to HA's own host, no other site (case-insensitive host compare). */
+    fun iframeAnswersCertificate(requestHost: String?, haHost: String?): Boolean =
+        requestHost != null && haHost != null && requestHost.equals(haHost, ignoreCase = true)
+
     // MARK: clock
 
     /** Digit size by `clock_size`. */

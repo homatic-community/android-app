@@ -6,6 +6,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -14,6 +16,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.istvanmakary.homatic.core.Entity
@@ -24,7 +27,10 @@ import com.istvanmakary.homatic.core.format.Format
 import com.istvanmakary.homatic.core.get
 import com.istvanmakary.homatic.core.jsonOf
 import com.istvanmakary.homatic.core.string
+import com.istvanmakary.homatic.ui.cards.ActionArea
+import com.istvanmakary.homatic.ui.cards.PendingIndicator
 import com.istvanmakary.homatic.ui.entityState
+import com.istvanmakary.homatic.ui.images.HAImage
 import com.istvanmakary.homatic.ui.icons.EntityIcon
 import com.istvanmakary.homatic.ui.theme.LocalPalette
 import com.istvanmakary.homatic.ui.theme.Theme
@@ -42,7 +48,7 @@ fun Badges(list: List<JSON>) {
     }
 }
 
-/** An entity badge: icon (or picture), optional name, state (iOS `BadgeView`). Picture support comes with images. */
+/** An entity badge: icon (or entity picture), optional name, state; tap / hold actions, pending spinner (iOS `BadgeView`). */
 @Composable
 fun BadgeView(config: JSON) {
     if (!visibleWhen(config["visibility"])) return
@@ -53,19 +59,26 @@ fun BadgeView(config: JSON) {
     val tint = color ?: palette.secondary
     val showName = config["show_name"].bool == true
     val showState = config["show_state"].bool != false
-    Row(
-        Modifier.height(Theme.badgeHeight).glass(palette, CircleShape).padding(start = 6.dp, end = 10.dp),
-        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp),
-    ) {
-        if (config["show_icon"].bool != false) {
-            Box(Modifier.size(28.dp).background(tint.copy(alpha = if (color != null) 0.2f else 0.1f), CircleShape), contentAlignment = Alignment.Center) {
-                EntityIcon(config["icon"].string, e, tint, size = 16.dp)
+    val picture = if (config["show_entity_picture"].bool == true) e.attributes["entity_picture"].string else null
+    // Tap / hold like every card (default more-info); the ripple stays inside the capsule.
+    ActionArea(config, id, Modifier.height(Theme.badgeHeight).glass(palette, CircleShape).clip(CircleShape)) {
+        Row(
+            Modifier.fillMaxHeight().padding(start = 6.dp, end = 10.dp),
+            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            if (picture != null) {
+                HAImage(picture, Modifier.size(28.dp).clip(CircleShape), diskCache = true,
+                    placeholder = { Box(Modifier.fillMaxSize().background(tint.copy(alpha = 0.15f))) })
+            } else if (config["show_icon"].bool != false) {
+                Box(Modifier.size(28.dp).background(tint.copy(alpha = if (color != null) 0.2f else 0.1f), CircleShape), contentAlignment = Alignment.Center) {
+                    PendingIndicator(16.dp) { EntityIcon(config["icon"].string, e, tint, size = 16.dp) }
+                }
             }
-        }
-        Column {
-            if (showName) Text(config["name"].string ?: e.name, style = if (showState) Typo.badgeLabel else Typo.badgeValue,
-                color = if (showState) palette.secondary else palette.primary, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            if (showState) Text(stateText(e, config), style = Typo.badgeValue, color = palette.primary, maxLines = 1)
+            Column {
+                if (showName) Text(config["name"].string ?: e.name, style = if (showState) Typo.badgeLabel else Typo.badgeValue,
+                    color = if (showState) palette.secondary else palette.primary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                if (showState) Text(stateText(e, config), style = Typo.badgeValue, color = palette.primary, maxLines = 1)
+            }
         }
     }
 }

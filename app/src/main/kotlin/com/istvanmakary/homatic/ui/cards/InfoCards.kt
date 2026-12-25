@@ -75,7 +75,10 @@ import com.istvanmakary.homatic.ui.theme.Theme
 import com.istvanmakary.homatic.ui.theme.Typo
 import com.istvanmakary.homatic.ui.theme.color
 import com.istvanmakary.homatic.ui.theme.glass
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.time.Instant
 
 /** Info cards (iOS `InfoCards.swift`): sensor, distribution, clock, plant-status, statistic, iframe, map, entity-filter, alarm-panel. */
@@ -169,7 +172,7 @@ private fun DistributionCard(config: JSON) {
                 Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
                     shown.forEachIndexed { i, it ->
                         Box(Modifier.width(usable * fractions[i].toFloat()).fillMaxSize().background(it.color)
-                            .clickable(remember { MutableInteractionSource() }, null) { ctx.moreInfoEntity = it.id })
+                            .clickable(role = androidx.compose.ui.semantics.Role.Button) { ctx.moreInfoEntity = it.id })
                     }
                 }
             }
@@ -177,7 +180,7 @@ private fun DistributionCard(config: JSON) {
                 legend.forEach { it ->
                     val off = it.id in hidden
                     Row(
-                        Modifier.clickable(remember { MutableInteractionSource() }, null) { hidden = if (off) hidden - it.id else hidden + it.id },
+                        Modifier.clickable(role = androidx.compose.ui.semantics.Role.Button) { hidden = if (off) hidden - it.id else hidden + it.id },
                         horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Box(Modifier.size(9.dp).let { m -> if (off) m.border(1.5.dp, it.color, CircleShape) else m.background(it.color, CircleShape) })
@@ -189,7 +192,7 @@ private fun DistributionCard(config: JSON) {
                 }
                 if (collapsible) {
                     Text(if (expanded) tr("Less") else tr("More"), style = Typo.caption.copy(fontWeight = FontWeight.Medium), color = Theme.accent,
-                        modifier = Modifier.clickable(remember { MutableInteractionSource() }, null) { expanded = !expanded })
+                        modifier = Modifier.clickable(role = androidx.compose.ui.semantics.Role.Button) { expanded = !expanded })
                 }
             }
         }
@@ -285,29 +288,62 @@ private fun StatisticCard(config: JSON) {
     }
 }
 
-/** iframe card: a web page in a WebView without cookies or storage kept. Only http(s) addresses load. */
+/**
+ * iframe card: a web page in a WebView (iOS `WebView`, non-persistent data store). Only http(s) addresses load, in the
+ * card and on every navigation; the HA server's host gets the client certificate (mTLS), no other site does; cookies and
+ * storage are wiped when the card leaves.
+ */
 @SuppressLint("SetJavaScriptEnabled")
 @Composable
 private fun IframeCard(config: JSON) {
     val palette = LocalPalette.current
     val url = InfoCardsLogic.iframeURL(config)
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val store = LocalStore.current
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    val holder = remember { arrayOfNulls<WebView>(1) }
+    androidx.compose.runtime.DisposableEffect(Unit) {
+        onDispose {
+            holder[0]?.let { w -> w.stopLoading(); w.destroy() }
+            // Nothing of the page's session outlives the card (the HTTP cache may stay).
+            android.webkit.CookieManager.getInstance().removeAllCookies(null)
+            android.webkit.WebStorage.getInstance().deleteAllData()
+        }
+    }
     Column(Modifier.fillMaxWidth().glass(palette).clip(Theme.cardShape), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         config["title"].string?.let { Text(it, style = Typo.cardTitle, color = palette.primary, modifier = Modifier.padding(start = 12.dp, end = 12.dp, top = 10.dp)) }
         if (url != null) {
             AndroidView(
                 factory = { ctx ->
                     WebView(ctx).apply {
+                        holder[0] = this
                         setBackgroundColor(android.graphics.Color.TRANSPARENT)
                         settings.javaScriptEnabled = true
-                        settings.domStorageEnabled = false
+                        settings.domStorageEnabled = true
                         settings.allowFileAccess = false
                         settings.allowContentAccess = false
-                        settings.cacheMode = android.webkit.WebSettings.LOAD_NO_CACHE
+                        settings.mixedContentMode = android.webkit.WebSettings.MIXED_CONTENT_NEVER_ALLOW
+                        settings.setSupportMultipleWindows(false)
+                        settings.javaScriptCanOpenWindowsAutomatically = false
+                        webViewClient = object : android.webkit.WebViewClient() {
+                            // Only http(s) loads, also on redirects and links (no intent:, file:, ...).
+                            override fun shouldOverrideUrlLoading(view: WebView, request: android.webkit.WebResourceRequest): Boolean =
+                                !InfoCardsLogic.iframeAllowsScheme(request.url.scheme)
+
+                            /** mTLS: the client certificate goes to HA's own host only. */
+                            override fun onReceivedClientCertRequest(view: WebView, request: android.webkit.ClientCertRequest) {
+                                if (!InfoCardsLogic.iframeAnswersCertificate(request.host, store.connection.baseURL.value?.host)) { request.cancel(); return }
+                                val app = context.applicationContext as com.istvanmakary.homatic.HomaticApp
+                                scope.launch {
+                                    val kc = withContext(Dispatchers.IO) { app.clientCertificates.keyAndChain() }
+                                    if (kc != null) request.proceed(kc.first, kc.second) else request.cancel()
+                                }
+                            }
+                        }
                         loadUrl(url)
                     }
                 },
                 modifier = Modifier.fillMaxWidth().aspectRatio(InfoCardsLogic.iframeRatio(config).toFloat()),
-                onRelease = { it.destroy() },
             )
         } else {
             Text(tr("Invalid address"), style = Typo.caption, color = palette.secondary, modifier = Modifier.padding(12.dp))
@@ -349,7 +385,7 @@ private fun AlarmPanelCard(config: JSON) {
     fun GlassButton(title: String, minHeight: androidx.compose.ui.unit.Dp, modifier: Modifier, enabled: Boolean = true, style: androidx.compose.ui.text.TextStyle = Typo.tileName, onClick: () -> Unit) {
         Box(
             modifier.heightIn(min = minHeight).glass(palette, capsule).clip(capsule)
-                .clickable(remember { MutableInteractionSource() }, null, enabled = enabled, onClick = onClick),
+                .clickable(enabled = enabled, role = androidx.compose.ui.semantics.Role.Button, onClick = onClick),
             contentAlignment = Alignment.Center,
         ) { Text(title, style = style, color = palette.primary.copy(alpha = if (enabled) 1f else 0.4f)) }
     }

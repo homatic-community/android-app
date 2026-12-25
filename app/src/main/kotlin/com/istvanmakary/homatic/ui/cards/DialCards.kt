@@ -107,7 +107,7 @@ private fun LightCard(config: JSON) {
                     },
                 ) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Box(Modifier.clickable(remember { MutableInteractionSource() }, null) {
+                        Box(Modifier.clickable(role = androidx.compose.ui.semantics.Role.Button) {
                             store.toggle(e); haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                         }) { InfoIconBadge(Icons.mdiName(config["icon"].string, e), tint, 52.dp, on) }
                         Text(

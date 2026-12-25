@@ -17,6 +17,20 @@ class DashboardCompatibilityTest {
     private fun report(config: JSON) = DashboardCompatibility.report(config, native)
     private fun card(t: String) = jsonOf("type" to t)
 
+    @Test fun telemetryParamsAreBucketsAndPublicNamesOnly() {
+        val views = listOf(jsonOf("type" to "sections"), jsonOf(), jsonOf("type" to "sections"))
+        val r = Report(total = 25, unsupported = mapOf("custom:kovacs-garazs-card" to 5), plugins = mapOf("custom:a" to 2), viaPlugin = mapOf("custom:b" to 1),
+            incompatible = setOf("custom:kovacs-garazs-card"))
+        assertEquals(
+            mapOf("views" to "3", "layouts" to "masonry,sections", "strategy" to "none", "cards" to "10-99", "coverage" to "80",
+                "plugins" to "2", "viaPlugin" to "1"),
+            r.loadedParams(views, null),
+        )
+        assertEquals("map", r.loadedParams(views, "map")["strategy"])
+        assertEquals(mapOf("cardType" to "custom:(other)", "status" to "incompatible"), r.unsupportedParams("custom:kovacs-garazs-card"))
+        assertEquals(mapOf("cardType" to "distribution", "status" to "none"), r.unsupportedParams("distribution"))
+    }
+
     @Test fun countsLeafCardsInsideContainers() {
         val config = jsonOf("views" to listOf(jsonOf("cards" to listOf(
             card("tile"),

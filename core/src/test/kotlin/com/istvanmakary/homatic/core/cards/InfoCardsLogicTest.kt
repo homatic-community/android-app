@@ -14,6 +14,17 @@ class InfoCardsLogicTest {
     private val now = Instant.parse("2026-12-01T09:41:00Z")
     private val utc = ZoneId.of("UTC")
 
+    @Test fun iframeOnlyHttpAndCertificateOnlyForTheHaHost() {
+        assertEquals(true, InfoCardsLogic.iframeAllowsScheme("https"))
+        assertEquals(true, InfoCardsLogic.iframeAllowsScheme("http"))
+        assertEquals(false, InfoCardsLogic.iframeAllowsScheme("intent"))
+        assertEquals(false, InfoCardsLogic.iframeAllowsScheme("file"))
+        assertEquals(false, InfoCardsLogic.iframeAllowsScheme(null))
+        assertEquals(true, InfoCardsLogic.iframeAnswersCertificate("Ha.Example.org", "ha.example.org"))
+        assertEquals(false, InfoCardsLogic.iframeAnswersCertificate("evil.example.org", "ha.example.org"))
+        assertEquals(false, InfoCardsLogic.iframeAnswersCertificate("ha.example.org", null))
+    }
+
     @Test fun filterWrapsEntitiesCard() {
         val w = InfoCardsLogic.filterWrapped(jsonOf("type" to "entity-filter"), listOf(json("light.a")))
         assertEquals("""{"type":"entities","entities":["light.a"]}""", w.toString())

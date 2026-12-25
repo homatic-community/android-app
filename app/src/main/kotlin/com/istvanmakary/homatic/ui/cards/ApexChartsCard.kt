@@ -64,7 +64,7 @@ import com.istvanmakary.homatic.ui.charts.areaMark
 import com.istvanmakary.homatic.ui.charts.barColumn
 import com.istvanmakary.homatic.ui.charts.barMark
 import com.istvanmakary.homatic.ui.charts.chartColor
-import com.istvanmakary.homatic.ui.charts.clickableNoRipple
+import com.istvanmakary.homatic.ui.charts.clickableRipple
 import com.istvanmakary.homatic.ui.charts.lineMark
 import com.istvanmakary.homatic.ui.charts.pointMarks
 import com.istvanmakary.homatic.ui.charts.px
@@ -134,7 +134,7 @@ private fun HeaderStates(states: List<com.istvanmakary.homatic.core.charts.ApexH
     FlowRow(modifier, horizontalArrangement = Arrangement.spacedBy(18.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         for (s in states) {
             Column(
-                Modifier.alpha(if (s.series in hidden) 0.35f else 1f).clickableNoRipple { toggle(s.series) },
+                Modifier.alpha(if (s.series in hidden) 0.35f else 1f).clickableRipple { toggle(s.series) },
                 verticalArrangement = Arrangement.spacedBy(2.dp),
             ) {
                 Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(2.dp)) {

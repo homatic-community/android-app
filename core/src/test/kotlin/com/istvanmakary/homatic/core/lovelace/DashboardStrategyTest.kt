@@ -29,6 +29,16 @@ class DashboardStrategyTest {
         assertEquals(listOf("person.a", "zone.home"), view["cards"].array!!.single()["entities"].array!!.map { it.string })
     }
 
+    @Test fun fullScreenMapIsAPanelViewsMapCard() {
+        val map = jsonOf("type" to "map")
+        assertSame(map, Grid.fullScreenMap(jsonOf("type" to "panel", "cards" to listOf(map))))
+        assertEquals(null, Grid.fullScreenMap(jsonOf("type" to "masonry", "cards" to listOf(map))))
+        assertEquals(null, Grid.fullScreenMap(jsonOf("type" to "panel", "cards" to listOf(jsonOf("type" to "tile")))))
+        assertEquals(null, Grid.fullScreenMap(jsonOf("type" to "panel")))
+        // A map that comes from the map strategy is one.
+        assertEquals("map", Grid.fullScreenMap(resolve(jsonOf("strategy" to jsonOf("type" to "map")))["views"].array!!.single())?.get("type").string)
+    }
+
     @Test fun configsWithoutStrategyOrWithViewsPass() {
         val plain = jsonOf("views" to emptyList<String>())
         assertSame(plain, resolve(plain))

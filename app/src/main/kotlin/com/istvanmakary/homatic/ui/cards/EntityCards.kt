@@ -181,17 +181,13 @@ private fun HeadingBadge(b: JSON) {
     }
 }
 
-/**
- * Mushroom title card: title + subtitle. Literal text only - HA templates (`{{ }}`) need the template subscription
- * the Android host doesn't have yet, they show nothing (iOS: nothing until the first result arrives).
- */
+/** Mushroom title card: title + subtitle, both rendered as live templates (iOS `TemplateText`; nothing until the first result). */
 @Composable
 fun MushroomTitleCard(config: JSON) {
     val palette = LocalPalette.current
-    fun literal(s: String?) = s?.takeIf { !it.contains("{{") && !it.contains("{%") }
     Column(Modifier.fillMaxWidth().padding(start = 4.dp, end = 4.dp, top = 6.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        config["title"].string?.let { Text(literal(it) ?: "", style = Typo.sectionTitle, color = palette.primary) }
-        config["subtitle"].string?.let { Text(literal(it) ?: "", style = Typo.sectionSubtitle, color = palette.secondary) }
+        config["title"].string?.let { t -> TemplateText(t) { Text(it, style = Typo.sectionTitle, color = palette.primary) } }
+        config["subtitle"].string?.let { s -> TemplateText(s) { Text(it, style = Typo.sectionSubtitle, color = palette.secondary) } }
     }
 }
 
@@ -231,18 +227,23 @@ fun EntityRow(id: String, config: JSON) {
     val store = LocalStore.current
     val palette = LocalPalette.current
     val e = entityState(id).value
+    val haptics = androidx.compose.ui.platform.LocalHapticFeedback.current
+    val toggles = e.domain in TileLogic.rowToggleDomains && !e.isUnavailable
     ActionArea(config, id, Modifier.fillMaxWidth()) {
-        Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+        // The 96 x 48 toggle area is the row's height already (like iOS, where it sits behind the 31 pt switch).
+        Row(Modifier.fillMaxWidth().padding(vertical = if (toggles) 0.dp else 6.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.width(26.dp), contentAlignment = Alignment.Center) {
                 PendingIndicator(20.dp) { EntityIcon(config["icon"].string, e, Format.stateColor(e)?.color ?: palette.secondary, 20.dp) }
             }
             Text(config["name"].string ?: e.name, style = Typo.rowName, color = palette.primary, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
             val attr = config["attribute"].string
-            if (e.domain in TileLogic.rowToggleDomains && !e.isUnavailable) {
+            if (toggles) {
                 // A near miss beside the switch toggles too, instead of opening the details.
                 Box(
-                    Modifier.size(width = 96.dp, height = 32.dp)
-                        .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { store.toggle(e) },
+                    Modifier.size(width = 96.dp, height = 48.dp)
+                        .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {
+                            store.toggle(e); haptics.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.TextHandleMove)
+                        },
                     contentAlignment = Alignment.CenterEnd,
                 ) { Switch(checked = e.state == "on", onCheckedChange = { store.toggle(e) }) }
             } else {
@@ -404,7 +405,7 @@ private fun RoundButton(icon: String, onClick: () -> Unit) {
     val palette = LocalPalette.current
     Box(
         Modifier.size(34.dp).clip(CircleShape).background(if (palette.dark) Color.Black.copy(alpha = 0.35f) else palette.primary.copy(alpha = 0.08f))
-            .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onClick),
+            .clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) { MdiIcon(icon, Theme.accent, 17.dp) }
 }

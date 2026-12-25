@@ -123,7 +123,7 @@ fun ChartLegend(items: List<LegendItem>, modifier: Modifier = Modifier, onToggle
     FlowRow(modifier, horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         items.forEachIndexed { i, item ->
             Row(
-                Modifier.let { m -> if (onToggle != null) m.clickableNoRipple { onToggle(i) } else m },
+                Modifier.let { m -> if (onToggle != null) m.clickableRipple { onToggle(i) } else m },
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Box(Modifier.let { if (item.line) it.size(10.dp, 3.dp).background(item.color, RoundedCornerShape(1.5.dp)) else it.size(8.dp).background(item.color, CircleShape) })
@@ -140,7 +140,7 @@ fun ChartLoading(height: Dp = 120.dp, modifier: Modifier = Modifier) {
     Box(modifier.fillMaxWidth().height(height), contentAlignment = Alignment.Center) { PendingSpinner(20.dp) }
 }
 
-/** Clickable without the ripple (the cards' own tap handling has none either). */
-fun Modifier.clickableNoRipple(onClick: () -> Unit): Modifier = composed {
-    clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onClick)
+/** Clickable with the Material ripple, announced as a button. */
+fun Modifier.clickableRipple(onClick: () -> Unit): Modifier = composed {
+    clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onClick)
 }

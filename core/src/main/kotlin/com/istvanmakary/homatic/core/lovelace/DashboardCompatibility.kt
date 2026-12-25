@@ -4,6 +4,7 @@ import com.istvanmakary.homatic.core.JSON
 import com.istvanmakary.homatic.core.array
 import com.istvanmakary.homatic.core.get
 import com.istvanmakary.homatic.core.string
+import com.istvanmakary.homatic.core.telemetry.TelemetryShape
 
 /**
  * How much of a Lovelace dashboard renders natively: leaf cards in views, sections, view headers and container
@@ -36,6 +37,23 @@ object DashboardCompatibility {
         /** "button-card ×2, foo-card" – most frequent first, without the `custom:` prefix. */
         val unsupportedText: String get() = text(unsupported)
         val viaPluginText: String get() = text(viaPlugin)
+
+        /** `Dashboard.loaded` parameters (iOS `DashboardScreen.reportUsage`): shape and coverage buckets, never names or ids. */
+        fun loadedParams(views: List<JSON>, strategy: String?): Map<String, String> = mapOf(
+            "views" to views.size.toString(),
+            "layouts" to views.map { it["type"].string ?: "masonry" }.toSortedSet().joinToString(","),
+            "strategy" to (strategy ?: "none"),
+            "cards" to TelemetryShape.bucket(total),
+            "coverage" to (percent / 10 * 10).toString(),
+            "plugins" to plugins.values.sum().toString(),
+            "viaPlugin" to viaPlugin.values.sum().toString(),
+        )
+
+        /** `Dashboard.unsupportedCard` parameters for one unsupported type: only the public type name, never a private one. */
+        fun unsupportedParams(type: String): Map<String, String> = mapOf(
+            "cardType" to TelemetryShape.cardType(type),
+            "status" to if (type in incompatible) "incompatible" else "none",
+        )
 
         private fun text(types: Map<String, Int>): String =
             types.entries.sortedWith(compareBy({ -it.value }, { it.key })).joinToString(", ") { (t, n) ->

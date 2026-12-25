@@ -20,6 +20,13 @@ object Grid {
     /** A Bubble Card pop-up: never rendered in place (opens as a sheet). */
     fun isPopup(card: JSON): Boolean = card["type"].string == "custom:bubble-card" && card["card_type"].string == "pop-up"
 
+    /** The map card of a panel view (one card, shown full size), if that card is a map (iOS `DashboardScreen.fullScreenMap`). */
+    fun fullScreenMap(view: JSON): JSON? {
+        if (view["type"].string != "panel") return null
+        val card = view["cards"].array?.firstOrNull() ?: return null
+        return card.takeIf { it["type"].string == "map" }
+    }
+
     /** A section holding only a Bubble pop-up renders nothing. */
     fun hasContent(section: JSON): Boolean = section["cards"].array.orEmpty().any { !isPopup(it) }
 

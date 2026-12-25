@@ -201,7 +201,7 @@ private fun PictureElement(el: JSON, lightPicture: Boolean) {
             val title = el["title"].string ?: svc
             Text(title, style = Typo.caption, color = Theme.accent,
                 modifier = Modifier.clip(RoundedCornerShape(8.dp)).background(Theme.accent.copy(alpha = 0.15f))
-                    .clickable(remember { MutableInteractionSource() }, null) {
+                    .clickable(role = androidx.compose.ui.semantics.Role.Button) {
                         val parts = svc.split('.', limit = 2)
                         if (parts.size != 2) return@clickable
                         val data = HashMap<String, JSON>()
@@ -226,6 +226,9 @@ private fun ShadowIcon(name: String, tint: Color) {
 
 // MARK: - map
 
+/** The card is a panel view's only card, shown full size (iOS `fillsPanel`): the map fills the height instead of a fixed one. */
+val LocalFillsPanel = androidx.compose.runtime.compositionLocalOf { false }
+
 /**
  * map card: entities with coordinates (person, device_tracker, zone) as pins on OpenStreetMap tiles (zones as discs of
  * their radius), panned and zoomed inside the card. Without tiles (gallery screenshots, so shots stay offline and
@@ -249,16 +252,17 @@ private fun MapCard(config: JSON) {
     }
     val coords = pins.map { it.lat to it.lon } + zones.map { it.lat to it.lon }
     val zoneColor = HAColor.orange.color.copy(alpha = 0.2f)
-    Column(Modifier.fillMaxWidth().glass(palette).clip(Theme.cardShape)) {
+    val fills = LocalFillsPanel.current
+    Column((if (fills) Modifier.fillMaxSize() else Modifier.fillMaxWidth()).glass(palette).clip(Theme.cardShape)) {
         config["title"].string?.let { Text(it, style = Typo.cardTitle, color = palette.primary, modifier = Modifier.padding(12.dp)) }
         if (coords.isEmpty()) {
-            Box(Modifier.fillMaxWidth().heightIn(min = 120.dp), contentAlignment = Alignment.Center) {
+            Box(Modifier.fillMaxWidth().heightIn(min = 120.dp).then(if (fills) Modifier.weight(1f) else Modifier), contentAlignment = Alignment.Center) {
                 Text(com.istvanmakary.homatic.core.tr("No location to show"), style = Typo.caption, color = palette.secondary)
             }
         } else {
             val region = InfoCardsLogic.mapRegion(config, coords)
             val height = config["aspect_ratio"].string?.dropLast(1)?.toDoubleOrNull()?.let { (it * 3.4).dp } ?: 240.dp
-            val box = Modifier.fillMaxWidth().height(height)
+            val box = if (fills) Modifier.fillMaxWidth().weight(1f) else Modifier.fillMaxWidth().height(height)
             if (LocalStillFrames.current) {
                 PlainMap(box, region, pins, zones, zoneColor)
             } else {
@@ -266,7 +270,7 @@ private fun MapCard(config: JSON) {
                     OsmMap(region.lat, region.lon, region.latSpan, region.lonSpan, pins, zones, zoneColor, Modifier.fillMaxSize())
                     Text("© OpenStreetMap contributors", fontSize = 10.sp, color = Color.Black.copy(alpha = 0.75f),
                         modifier = Modifier.align(Alignment.BottomEnd).padding(4.dp).clip(RoundedCornerShape(4.dp)).background(Color.White.copy(alpha = 0.7f))
-                            .clickable(remember { MutableInteractionSource() }, null) { ctx.openUrl("https://www.openstreetmap.org/copyright") }
+                            .clickable(role = androidx.compose.ui.semantics.Role.Button) { ctx.openUrl("https://www.openstreetmap.org/copyright") }
                             .padding(horizontal = 4.dp, vertical = 1.dp))
                 }
             }

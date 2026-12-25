@@ -131,7 +131,7 @@ private fun TodoListCard(config: JSON) {
                 if (done.isNotEmpty() && config["hide_completed"].bool != true) {
                     Row(
                         Modifier.fillMaxWidth().padding(top = 6.dp)
-                            .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { showDone = !showDone },
+                            .clickable(role = androidx.compose.ui.semantics.Role.Button) { showDone = !showDone },
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Text(tr("Completed (%lld)", done.size), style = Typo.caption, color = palette.secondary, modifier = Modifier.weight(1f))
@@ -150,7 +150,7 @@ private fun TodoRow(item: JSON, done: Boolean, entity: String, haptics: androidx
     val store = LocalStore.current
     Row(Modifier.padding(vertical = 5.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         Box(
-            Modifier.width(26.dp).clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {
+            Modifier.width(26.dp).clickable(role = androidx.compose.ui.semantics.Role.Button) {
                 val uid = item["uid"].string ?: return@clickable
                 haptics.performHapticFeedback(HapticFeedbackType.LongPress)
                 store.perform("todo", "update_item", entityID = entity, data = TodoLogic.toggleData(uid, done))
@@ -299,7 +299,7 @@ private fun AreaCard(config: JSON) {
                         toggles.forEach { t ->
                             val on = t.state == "on"
                             val tint = if (on) (Format.stateColor(t) ?: HAColor.amber).color else palette.secondary
-                            Box(Modifier.clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {
+                            Box(Modifier.clickable(role = androidx.compose.ui.semantics.Role.Button) {
                                 store.toggle(t); haptics.performHapticFeedback(HapticFeedbackType.LongPress)
                             }) { GlyphCircle(Icons.mdiName(null, t), tint, 40.dp, filled = on) }
                         }

@@ -36,7 +36,7 @@ fun OpensStatistics(
     }
     val open = LocalOpenStatistics.current
     val source = remember { MutableInteractionSource() }
-    val tap = if (open != null) Modifier.clickable(source, indication = null) {
+    val tap = if (open != null) Modifier.clickable(role = androidx.compose.ui.semantics.Role.Button) {
         open(StatisticsRequest(title, entities, hours, config))
     } else Modifier
     Box(modifier.then(tap)) { content() }

@@ -190,7 +190,7 @@ private fun StepButton(icon: String, description: String, onClick: () -> Unit) {
     val palette = LocalPalette.current
     Box(
         Modifier.size(30.dp).clip(CircleShape).background(palette.primary.copy(alpha = 0.14f))
-            .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onClick)
+            .clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onClick)
             .semantics { contentDescription = description },
         contentAlignment = Alignment.Center,
     ) { MdiIcon(icon, palette.primary, 16.dp) }

@@ -5,6 +5,7 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
@@ -21,6 +22,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.istvanmakary.homatic.core.HAStore
@@ -38,8 +40,9 @@ import com.istvanmakary.homatic.ui.theme.LocalPalette
 
 /**
  * A card's action area (iOS `ActionArea` / `.lovelaceActions`): tap → `tap_action` (default `defaultTap`), long press →
- * `hold_action` (default more-info, with a haptic), double tap → `double_tap_action` when configured. Its subtree gets
- * the card's pending state, so [PendingIndicator]s spin while the call is slow.
+ * `hold_action` (default more-info, with a haptic). There is no double tap (iOS has none, and it would delay every single
+ * tap). Material ripple on press. Its subtree gets the card's pending state, so [PendingIndicator]s spin while the call
+ * is slow.
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -56,7 +59,6 @@ fun ActionArea(
     val source = remember(config, entityID) { Actions.sourceKey(config, entityID) }
     val slow by store.slow.collectAsState()
     val icon = config["icon"].string
-    val double = config["double_tap_action"]
     CompositionLocalProvider(LocalActionPending provides (source in slow)) {
         // A fixed height (grid row, square cell) reaches the content so it can fill and centre in it; a loose minimum or any
         // width minimum never does, so nothing else stretches.
@@ -66,15 +68,13 @@ fun ActionArea(
                 layout(maxOf(p.width, c.minWidth), maxOf(p.height, c.minHeight)) { p.place(0, 0) }
             }.combinedClickable(
                 interactionSource = remember { MutableInteractionSource() },
-                indication = null,
+                indication = LocalIndication.current,
+                role = Role.Button,
                 onClick = { runAction(config["tap_action"], defaultTap, entityID, icon, source, store, ctx) },
                 onLongClick = {
                     haptics.performHapticFeedback(HapticFeedbackType.LongPress)
                     runAction(config["hold_action"], "more-info", entityID, icon, source, store, ctx)
                 },
-                onDoubleClick = if (double != null && double["action"].string != "none") {
-                    { runAction(double, "none", entityID, icon, source, store, ctx) }
-                } else null,
             ),
             propagateMinConstraints = true,
         ) { content() }
@@ -91,11 +91,11 @@ fun runAction(action: JSON?, defaultAction: String, entityID: String?, icon: Str
 private fun execute(plan: Actions.Plan, source: String, store: HAStore, ctx: DashboardContext) {
     when (plan) {
         Actions.Plan.None -> {}
-        is Actions.Plan.Toggle -> store.existingEntity(plan.entityID)?.let { store.toggle(it, source) }
+        is Actions.Plan.Toggle -> store.existingEntity(plan.entityID)?.let { store.toggle(it, source); ctx.haptic() }
         is Actions.Plan.MoreInfo -> { ctx.moreInfoIcon = plan.icon; ctx.moreInfoEntity = plan.entityID }
         is Actions.Plan.Popup -> ctx.presentedPopup = plan.hash
         is Actions.Plan.Navigate -> ctx.navigateToPath = plan.path
-        is Actions.Plan.CallService -> store.perform(plan.domain, plan.service, data = plan.data, source = source, label = plan.label)
+        is Actions.Plan.CallService -> { store.perform(plan.domain, plan.service, data = plan.data, source = source, label = plan.label); ctx.haptic() }
         is Actions.Plan.OpenUrl -> ctx.openUrl(plan.url)
     }
 }
