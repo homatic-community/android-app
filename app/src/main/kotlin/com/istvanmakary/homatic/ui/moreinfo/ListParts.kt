@@ -173,6 +173,8 @@ internal fun HomaticSlider(
     onChange: (Double) -> Unit = {},
     onEnd: (Double) -> Unit = {},
 ) {
+    // An entity reporting min > max (or a NaN bound) would make every coerceIn below throw: collapse it instead.
+    val range = if (range.start.isNaN() || range.endInclusive.isNaN() || range.endInclusive < range.start) range.start.takeUnless { it.isNaN() }.let { (it ?: 0.0)..((it ?: 0.0) + 1.0) } else range
     var last by remember { mutableStateOf(value) }
     // The thumb follows the finger even when the caller does not feed the value back while dragging.
     var drag by remember { mutableStateOf<Double?>(null) }

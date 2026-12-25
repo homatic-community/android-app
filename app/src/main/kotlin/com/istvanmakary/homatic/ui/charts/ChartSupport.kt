@@ -87,11 +87,16 @@ object ChartText {
  */
 @Immutable
 class Plot(
-    val rect: Rect,
+    rect: Rect,
     val x0: Double, val x1: Double,
     val y0: Double, val y1: Double,
     val logY: Boolean = false,
 ) {
+    /**
+     * Never inverted: while a sheet or card is still tiny (opening animation, first layout) the axis padding can be wider
+     * than the canvas, and a negative plot width made every `coerceIn(left, right)` throw.
+     */
+    val rect: Rect = Rect(rect.left, rect.top, maxOf(rect.left, rect.right), maxOf(rect.top, rect.bottom))
     val left get() = rect.left
     val top get() = rect.top
     val right get() = rect.right
