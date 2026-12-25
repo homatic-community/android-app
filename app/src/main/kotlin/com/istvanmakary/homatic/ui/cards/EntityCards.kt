@@ -289,11 +289,11 @@ fun GaugeCard(config: JSON) {
     val fraction = TileLogic.gaugeFraction(v, minV, maxV).toFloat()
     ActionArea(config, id, Modifier.fillMaxWidth().glass(palette)) {
         Column(Modifier.fillMaxWidth().padding(12.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Box(Modifier.height(70.dp), contentAlignment = Alignment.Center) {
+            Box(Modifier.height(94.dp), contentAlignment = Alignment.Center) {
                 val ring = listOf(Color(0xFF34C759), Color(0xFFFFCC00), Color(0xFFFF3B30))
                 val cardColor = if (palette.dark) Color(0xFF1B2339) else Color(0xFFF1F4FB)
-                Canvas(Modifier.size(78.dp)) {
-                    val w = 7.dp.toPx()
+                Canvas(Modifier.size(105.dp)) {
+                    val w = 9.dp.toPx()
                     val inset = w / 2 + 2.dp.toPx()
                     val arc = Size(size.width - inset * 2, size.height - inset * 2)
                     val tl = Offset(inset, inset)
