@@ -230,7 +230,8 @@ fun EntityRow(id: String, config: JSON) {
     val haptics = androidx.compose.ui.platform.LocalHapticFeedback.current
     val toggles = e.domain in TileLogic.rowToggleDomains && !e.isUnavailable
     ActionArea(config, id, Modifier.fillMaxWidth()) {
-        // The 96 x 48 toggle area is the row's height already (like iOS, where it sits behind the 31 pt switch).
+        // The toggle's touch area (96 dp wide, the whole 44 dp row height) fills the row without changing its height
+        // (iOS: 96 x 48 behind the switch; touch targets can't reach past the row's bounds here).
         Row(Modifier.fillMaxWidth().padding(vertical = if (toggles) 0.dp else 6.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.width(26.dp), contentAlignment = Alignment.Center) {
                 PendingIndicator(20.dp) { EntityIcon(config["icon"].string, e, Format.stateColor(e)?.color ?: palette.secondary, 20.dp) }
@@ -240,7 +241,7 @@ fun EntityRow(id: String, config: JSON) {
             if (toggles) {
                 // A near miss beside the switch toggles too, instead of opening the details.
                 Box(
-                    Modifier.size(width = 96.dp, height = 48.dp)
+                    Modifier.size(width = 96.dp, height = 44.dp)
                         .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {
                             store.toggle(e); haptics.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.TextHandleMove)
                         },
