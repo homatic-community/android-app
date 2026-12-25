@@ -50,9 +50,9 @@ data class Palette(
 )
 
 private val darkPalette = Palette(true, Color.White, Color(0x99EBEBF5), Color(0x4DEBEBF5), Color(0x1FFFFFFF), Color(0x14FFFFFF), Color(0x26FFFFFF),
-    cardSurface = Color(0xFF18223F), cardOutline = Color(0x29FFFFFF))
+    cardSurface = Color(0xFF18223F), cardOutline = Color(0x17FFFFFF))
 private val lightPalette = Palette(false, Color.Black, Color(0x993C3C43), Color(0x4D3C3C43), Color(0xB8FFFFFF), Color(0x0F000000), Color(0x1F000000),
-    cardSurface = Color(0xFFFFFFFF), cardOutline = Color(0x1A1A1C24))
+    cardSurface = Color(0xFFFFFFFF), cardOutline = Color(0x0F1A1C24))
 
 val LocalPalette = staticCompositionLocalOf { darkPalette }
 

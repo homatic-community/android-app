@@ -31,7 +31,9 @@ import com.istvanmakary.homatic.ui.theme.Typo
 fun PopupSheet(hash: String, onDismiss: () -> Unit) {
     val palette = LocalPalette.current
     val popup = LocalDashboard.current.popups[hash]
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = false)) {
+    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = false),
+        containerColor = com.istvanmakary.homatic.ui.common.translucentSheetColor()) {
+        com.istvanmakary.homatic.ui.common.BlurBehindSheet()
         com.istvanmakary.homatic.ui.common.ToastAbove { Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).navigationBarsPadding().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             popup?.get("name").string?.takeIf { it.isNotEmpty() }?.let {
                 Text(it, style = Typo.cardTitle, color = palette.primary, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(bottom = 4.dp))

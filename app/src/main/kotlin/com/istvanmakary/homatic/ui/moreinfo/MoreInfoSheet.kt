@@ -81,8 +81,10 @@ fun MoreInfoSheet(entityID: String, icon: String?, onDismiss: () -> Unit) {
     } else {
         ModalBottomSheet(
             onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = false),
+            containerColor = com.istvanmakary.homatic.ui.common.translucentSheetColor(),
         ) {
-            com.istvanmakary.homatic.ui.common.ToastAbove(Modifier.fillMaxHeight()) { MoreInfoContent(entityID, icon, Modifier.fillMaxHeight()) }
+            com.istvanmakary.homatic.ui.common.BlurBehindSheet()
+            com.istvanmakary.homatic.ui.common.ToastAbove(Modifier.fillMaxHeight()) { MoreInfoContent(entityID, icon, Modifier.fillMaxHeight(), pageBackground = false) }
         }
     }
 }
@@ -92,10 +94,11 @@ fun MoreInfoSheet(entityID: String, icon: String?, onDismiss: () -> Unit) {
  * A camera in a short, wide box (a phone turned sideways) shows only its picture.
  */
 @Composable
-fun MoreInfoContent(entityID: String, icon: String?, modifier: Modifier = Modifier) {
+fun MoreInfoContent(entityID: String, icon: String?, modifier: Modifier = Modifier, pageBackground: Boolean = true) {
     val e by entityState(entityID)
     val colors = groupedColors()
-    BoxWithConstraints(modifier.fillMaxWidth().background(colors.page)) {
+    // In the translucent sheet the sheet itself is the background (pageBackground = false).
+    BoxWithConstraints(modifier.fillMaxWidth().then(if (pageBackground) Modifier.background(colors.page) else Modifier)) {
         if (e.domain == "camera" && maxWidth > maxHeight && maxHeight < 500.dp) {
             Box(Modifier.fillMaxSize().background(Color.Black)) { CameraFeed(e.id, contain = true, live = true, modifier = Modifier.fillMaxSize()) }
         } else {
