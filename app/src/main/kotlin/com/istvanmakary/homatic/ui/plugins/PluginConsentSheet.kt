@@ -26,7 +26,6 @@ import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -70,7 +69,6 @@ fun PluginConsentContent(request: PluginHost.ConsentRequest, preview: Boolean = 
     val store = LocalStore.current
     val host = rememberPluginHost()
     val palette = LocalPalette.current
-    val scope = rememberCoroutineScope()
     val uri = LocalUriHandler.current
     val e = request.entry
     val installed by host.installedFlow.collectAsState()
@@ -133,7 +131,8 @@ fun PluginConsentContent(request: PluginHost.ConsentRequest, preview: Boolean = 
         ) {
             Box(
                 Modifier.fillMaxWidth().height(50.dp).clip(CircleShape).background(Theme.accent)
-                    .clickable { if (!preview) scope.launch { host.accept(request) } },
+                    // The host's scope, not this sheet's: accepting closes the sheet, which would cancel the install mid-download.
+                    .clickable { if (!preview) host.scope.launch { host.accept(request) } },
                 contentAlignment = Alignment.Center,
             ) { Text(if (install) tr("Install") else tr("Update"), style = TextStyle(fontSize = 17.sp, fontWeight = FontWeight.SemiBold), color = Color.White) }
             Box(Modifier.fillMaxWidth().heightIn(min = 44.dp).clickable { if (!preview) host.skip(request) }, contentAlignment = Alignment.Center) {

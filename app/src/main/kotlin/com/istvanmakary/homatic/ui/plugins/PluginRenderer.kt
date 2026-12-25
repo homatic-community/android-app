@@ -6,6 +6,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
@@ -99,7 +100,8 @@ val LocalPluginContext = staticCompositionLocalOf { PluginContext() }
 sealed interface PluginParent {
     data object None : PluginParent
     /** `siblingsFill`: another child of the stack has `fillWidth` / `fillHeight`, so a Spacer gets no more than its minimum. */
-    class Row(val scope: RowScope, val siblingsFill: Boolean = false) : PluginParent
+    /** Inside a [PluginHStack]: children say how they share the width with [hstackRole]. */
+    class Row(val siblingsFill: Boolean = false) : PluginParent
     class Col(val scope: ColumnScope, val siblingsFill: Boolean = false) : PluginParent
 }
 
@@ -173,9 +175,9 @@ fun PluginNodeView(tree: PluginTree, id: Int, parent: PluginParent = PluginParen
                 "VStack" -> Column(
                     horizontalAlignment = hAlign(props), verticalArrangement = Arrangement.spacedBy((props["spacing"].double ?: 0.0).toFloat().dp),
                 ) { Children(tree, kids, "fillHeight") { PluginParent.Col(this, it) } }
-                "HStack" -> Row(
-                    verticalAlignment = vAlign(props), horizontalArrangement = Arrangement.spacedBy((props["spacing"].double ?: 0.0).toFloat().dp),
-                ) { Children(tree, kids, "fillWidth") { PluginParent.Row(this, it) } }
+                "HStack" -> PluginHStack((props["spacing"].double ?: 0.0).toFloat().dp, vAlign(props)) {
+                    Children(tree, kids, "fillWidth") { PluginParent.Row(it) }
+                }
                 "ZStack" -> Box(contentAlignment = align9(props["align"].string)) { Children(tree, kids) { PluginParent.None } }
                 "ScrollView" -> PluginScroll(tree, props, kids)
                 "Text" -> PluginTextView(props, labelOf(tree, kids))
@@ -229,7 +231,7 @@ private fun labelOf(tree: PluginTree, kids: List<Int>): String {
 private fun PluginSpacer(p: Map<String, JSON>, parent: PluginParent) {
     val min = (p["minLength"].double ?: 0.0).toFloat().dp
     when (parent) {
-        is PluginParent.Row -> with(parent.scope) { Spacer(if (parent.siblingsFill) Modifier.width(min) else Modifier.weight(1f).widthIn(min = min)) }
+        is PluginParent.Row -> Spacer(Modifier.hstackRole(HStackRole.Spacer(with(LocalDensity.current) { min.roundToPx() })))
         is PluginParent.Col -> with(parent.scope) { Spacer(if (parent.siblingsFill) Modifier.height(min) else Modifier.weight(1f).heightIn(min = min)) }
         PluginParent.None -> Spacer(Modifier.size(min))
     }
@@ -304,7 +306,9 @@ private fun Styled(type: String, p: Map<String, JSON>, parent: PluginParent, con
     if (bg != null) m = m.background(bg.copy(alpha = bg.alpha * (p["backgroundOpacity"].double ?: 0.15).toFloat().coerceIn(0f, 1f)), shape)
     // Inside a stack a `fill` shares the room left by its siblings (SwiftUI's flexible frame); elsewhere it takes all of it.
     m = when {
-        fillW && parent is PluginParent.Row -> with(parent.scope) { m.weight(1f) }
+        fillW && parent is PluginParent.Row -> m.hstackRole(HStackRole.Fill)
+        // Text and nested stacks wrap inside what the fixed siblings leave (SwiftUI's layout priority).
+        parent is PluginParent.Row && w == null && type in flexibleInRow -> m.hstackRole(HStackRole.Flexible)
         fillW -> m.fillMaxWidth()
         else -> m
     }
@@ -322,6 +326,9 @@ private fun Styled(type: String, p: Map<String, JSON>, parent: PluginParent, con
         } else inner()
     }
 }
+
+/** Children that wrap / shrink in an `HStack` instead of taking their full natural width first. */
+private val flexibleInRow = setOf("Text", "VStack", "HStack", "ZStack")
 
 private fun Modifier.widthFixed(w: Dp) = this.then(Modifier.widthIn(min = w, max = w))
 private fun Modifier.heightFixed(h: Dp) = this.then(Modifier.heightIn(min = h, max = h))
@@ -402,8 +409,8 @@ private fun PluginToggle(p: Map<String, JSON>, dispatch: PluginDispatch?) {
 private fun PluginScroll(tree: PluginTree, p: Map<String, JSON>, kids: List<Int>) {
     val spacing = (p["spacing"].double ?: 0.0).toFloat().dp
     if (p["axis"].string == "horizontal") {
-        Row(Modifier.horizontalScroll(rememberScrollState()), verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(spacing)) {
-            Children(tree, kids) { PluginParent.Row(this) }
+        PluginHStack(spacing, Alignment.Top, Modifier.horizontalScroll(rememberScrollState())) {
+            Children(tree, kids) { PluginParent.Row() }
         }
     } else {
         val max = p["maxHeight"].double?.toFloat()?.dp
