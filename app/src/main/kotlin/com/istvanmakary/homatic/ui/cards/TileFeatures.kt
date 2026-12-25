@@ -1,5 +1,9 @@
 package com.istvanmakary.homatic.ui.cards
 
+import com.istvanmakary.homatic.core.get
+import com.istvanmakary.homatic.core.string
+import com.istvanmakary.homatic.core.obj
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
@@ -88,6 +92,17 @@ fun rememberSliderState(): SliderState {
  */
 @Composable
 fun TileFeatureView(feature: JSON, entity: Entity, color: Color, state: SliderState?, modifier: Modifier = Modifier) {
+    // A community plugin's tile feature (`custom:` type), drawn inside the tile.
+    val type = feature["type"].string
+    if (type != null && type.startsWith("custom:")) {
+        val plugin = com.istvanmakary.homatic.ui.plugins.rememberInstalledPlugin(type, com.istvanmakary.homatic.plugins.install.PluginMount.feature) ?: return
+        androidx.compose.foundation.layout.Box(modifier) {
+            // The tile's entity goes into the feature's config when it has none (iOS `TileFeatures.pluginConfig`).
+            val cfg = if (feature["entity"] != null) feature else kotlinx.serialization.json.JsonObject(feature.obj.orEmpty() + ("entity" to kotlinx.serialization.json.JsonPrimitive(entity.id)))
+            com.istvanmakary.homatic.ui.plugins.PluginCardView(cfg, plugin, placement = com.istvanmakary.homatic.plugins.install.PluginMount.feature, entity = entity.id)
+        }
+        return
+    }
     val spec = remember(feature) { SliderSpec.of(feature) } ?: return
     FeatureSlider(entity, spec, color, state ?: rememberSliderState(), modifier)
 }

@@ -130,7 +130,8 @@ dependencies {
     debugImplementation(libs.compose.ui.test.manifest)
 
     // Plugin stories run QuickJS on the host JVM: its JVM natives (the Android AAR that :plugins brings in has only .so files for devices).
-    testImplementation("io.github.dokar3:quickjs-kt-jvm:${libs.versions.quickjs.get()}")
+    // The Android AAR only has device .so files: JVM screenshot tests (plugin stories) need the desktop natives.
+    testImplementation(libs.quickjs.jvm)
     testImplementation(libs.junit4)
     testImplementation(libs.robolectric)
     testImplementation(platform(libs.compose.bom))

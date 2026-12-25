@@ -215,8 +215,13 @@ fun EntitiesCardRow(row: JSON) {
     when {
         type == "divider" -> Box(Modifier.padding(vertical = 4.dp).fillMaxWidth().height(0.5.dp).background(palette.separator))
         type == "section" -> Text(row["label"].string ?: "", style = Typo.caption, color = palette.secondary, modifier = Modifier.padding(top = 8.dp))
+        type != null && type.startsWith("custom:") -> {
+            // A community plugin's entities-card row, if one is installed for it.
+            val plugin = com.istvanmakary.homatic.ui.plugins.rememberInstalledPlugin(type, com.istvanmakary.homatic.plugins.install.PluginMount.row)
+            if (plugin != null) com.istvanmakary.homatic.ui.plugins.PluginCardView(row, plugin, placement = com.istvanmakary.homatic.plugins.install.PluginMount.row)
+            else if (id != null) EntityRow(id, row) else Text(type, style = Typo.caption, color = palette.secondary)
+        }
         id != null -> EntityRow(id, if (row.string == null) row else jsonOf("entity" to id))
-        type != null && type.startsWith("custom:") -> Text(type, style = Typo.caption, color = palette.secondary)
     }
 }
 

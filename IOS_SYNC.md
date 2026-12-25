@@ -9,4 +9,6 @@ Each Android chunk records the `ios-app` commit it was ported from. Before a pha
 | Phase 1 core (skeleton + lanes A–D) | b16397a…c7c29b7 | 33ddf19 | parity vectors + Swift runners committed in ios-app abf6b52 |
 | Phase 2 cards 2A–2G, harness, shell | 415c35e…94dce1b | 33ddf19 | stories exported from iOS (fixtures/stories.json) |
 
+| Phases 2H–6A, 5B/5C (more-info, onboarding, profile, music, diagnostics, integrations, plugins) | 589df82…(this) | 33ddf19 + abf6b52 | gallery parity 322/322 renderable (+8 iOS-only) |
+
 Last synced iOS commit: **33ddf19**

@@ -196,7 +196,7 @@ fun PluginConsentPresenter() {
     val request by host.consent.collectAsState()
     val r = request ?: return
     ModalBottomSheet(
-        onDismissRequest = { host.skip(r) },
+        onDismissRequest = { host.dismissConsent() },
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
     ) {
         PluginConsentContent(r, modifier = Modifier.fillMaxWidth().heightIn(max = 760.dp))

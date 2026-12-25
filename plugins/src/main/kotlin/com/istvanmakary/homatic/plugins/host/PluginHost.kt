@@ -268,6 +268,11 @@ class PluginHost(
         _consent.value = ConsentRequest(entry, kind, cards)
     }
 
+    /** The sheet was swiped away: closed without recording a skip (it comes back with the next detection, like iOS). */
+    fun dismissConsent() {
+        _consent.value = null
+    }
+
     fun skip(r: ConsentRequest) {
         synchronized(lock) { skipped += r.entry.key }
         saveState()

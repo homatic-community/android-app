@@ -95,7 +95,11 @@ fun TileCard(config: JSON) {
     val stateColor = e?.let { Format.stateColor(it, configColor) }
     val tint = if (e != null && Format.tintsCard(e)) stateColor?.color else null
     val vertical = TileLogic.vertical(config)
-    val features = if (e != null) TileFeatures.list(config, e) else emptyList()
+    val pluginHost = com.istvanmakary.homatic.ui.plugins.rememberPluginHost()
+    val installed by pluginHost.installedFlow.collectAsState()
+    val features = if (e != null) remember(config, e, installed) {
+        TileFeatures.list(config, e) { t -> pluginHost.status(t, com.istvanmakary.homatic.plugins.install.PluginMount.feature) is com.istvanmakary.homatic.plugins.host.PluginHost.CardStatus.Installed }
+    } else emptyList()
     val inline = TileLogic.inline(config)
     val sliderColor = (stateColor ?: configColor?.let(Format::namedColor) ?: e?.let(Format::domainColorWhenOn))?.color ?: Theme.accent
     val source = remember(config, id) { Actions.sourceKey(config, id) }

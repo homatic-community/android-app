@@ -123,6 +123,8 @@ object PluginGallery {
                 (host.status(hello) as? PluginHost.CardStatus.Available)?.let { host.requestConsent(it.entry, listOf(helloConfig)) }
             }
             "beallitasok-telepitve" -> host.preinstall(listOf("hello"))
+            // An entities card + a tile around the plugin's row / feature types (the story's own config is the stack).
+            "entitassor-es-csempe-funkcio" -> host.runForTests(manifest("story-mount", specs.getValue("story-mount")), bundle(bodies.getValue("story-mount")))
             else -> {
                 // SDK 0.2 primitive stories: `custom:<id>-card`.
                 val id = story.config["type"].string?.removePrefix("custom:")?.removeSuffix("-card") ?: return
