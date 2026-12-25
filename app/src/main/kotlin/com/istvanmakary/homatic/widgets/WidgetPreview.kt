@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -52,6 +51,12 @@ object WidgetPreview {
         WidgetSize.Medium -> 320.dp to 160.dp
         WidgetSize.Large -> 320.dp to 320.dp
     }
+}
+
+/** A value's font size shrunk (never below 11sp) so `text` fits `widthDp` on one line; short values keep `base`. */
+internal fun fitSp(text: String, base: Int, widthDp: Int): Int {
+    val needed = text.length * base * 0.56f
+    return if (needed <= widthDp) base else (base * widthDp / needed).toInt().coerceIn(11, base)
 }
 
 @Composable
@@ -117,7 +122,7 @@ fun SwitchesPreview(items: List<WidgetItem>, size: WidgetSize, status: WidgetSta
                 }
             }
         }
-        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopEnd) { OfflineMark(status) }
+        Box(Modifier.fillMaxSize().padding(top = if (size == WidgetSize.Small) 0.dp else 8.dp, end = if (size == WidgetSize.Small) 0.dp else 10.dp), contentAlignment = Alignment.TopEnd) { OfflineMark(status) }
     }
 }
 
@@ -161,7 +166,7 @@ fun StatePreview(item: WidgetItem?, size: WidgetSize, status: WidgetStatus) = Wi
             OfflineMark(status)
         }
         Spacer(Modifier.weight(1f))
-        Text(it.valueText, maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(fontSize = if (size == WidgetSize.Small) 28.sp else 34.sp, fontWeight = FontWeight.Bold), color = primary())
+        Text(it.valueText, maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(fontSize = fitSp(it.valueText, if (size == WidgetSize.Small) 28 else 34, if (size == WidgetSize.Small) 136 else 296).sp, fontWeight = FontWeight.Bold), color = primary())
         Text(it.name, maxLines = if (size == WidgetSize.Small) 2 else 1, overflow = TextOverflow.Ellipsis, style = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.Medium), color = secondary())
         if (size != WidgetSize.Small && e != null && e.lastChanged.toEpochMilli() > 0) {
             Text(Format.relative(e.lastChanged), maxLines = 1, style = TextStyle(fontSize = 11.sp), color = secondary())
@@ -183,7 +188,7 @@ fun StatesPreview(items: List<WidgetItem>, size: WidgetSize, status: WidgetStatu
                         Spacer(Modifier.width(6.dp))
                         Text(item.name, maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(fontSize = 11.sp, fontWeight = FontWeight.Medium), color = secondary())
                     }
-                    Text(item.valueText, maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(fontSize = 20.sp, fontWeight = FontWeight.Bold), color = primary())
+                    Text(item.valueText, maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(fontSize = fitSp(item.valueText, 20, 136).sp, fontWeight = FontWeight.Bold), color = primary())
                 }
             }
             WidgetSize.Medium -> Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.Center) {
@@ -196,7 +201,7 @@ fun StatesPreview(items: List<WidgetItem>, size: WidgetSize, status: WidgetStatu
                                 Disc(item, 28.dp)
                                 Spacer(Modifier.width(8.dp))
                                 Column {
-                                    Text(item.valueText, maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.Bold), color = primary())
+                                    Text(item.valueText, maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(fontSize = fitSp(item.valueText, 15, 92).sp, fontWeight = FontWeight.Bold), color = primary())
                                     Text(item.name, maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(fontSize = 10.sp), color = secondary())
                                 }
                             }
@@ -218,7 +223,7 @@ fun StatesPreview(items: List<WidgetItem>, size: WidgetSize, status: WidgetStatu
                 }
             }
         }
-        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopEnd) { OfflineMark(status) }
+        Box(Modifier.fillMaxSize().padding(top = if (size == WidgetSize.Small) 0.dp else 8.dp, end = if (size == WidgetSize.Small) 0.dp else 10.dp), contentAlignment = Alignment.TopEnd) { OfflineMark(status) }
     }
 }
 
@@ -246,6 +251,10 @@ fun FollowPreview(name: String, state: EntityActivityState) {
             }
         }
         state.detail?.let { Text(it, maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(fontSize = 13.sp), color = secondary()) }
-        state.progress?.let { LinearProgressIndicator(progress = { it.toFloat() }, Modifier.fillMaxWidth(), color = Theme.accent, trackColor = Theme.accent.copy(alpha = 0.2f)) }
+        state.progress?.let {
+            Box(Modifier.fillMaxWidth().height(6.dp).clip(CircleShape).background(Theme.accent.copy(alpha = 0.2f))) {
+                Box(Modifier.fillMaxWidth(it.toFloat().coerceIn(0f, 1f)).fillMaxSize().background(Theme.accent))
+            }
+        }
     }
 }

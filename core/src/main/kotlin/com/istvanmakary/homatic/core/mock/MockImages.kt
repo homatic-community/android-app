@@ -117,12 +117,18 @@ object MockImages {
         }
     }
 
-    /** The frame a live camera streams (PNG): a night scene with a lit door and a red dot (the iOS "LIVE" text is not drawn). */
+    /** The frame a live camera streams (PNG): a night scene with a lit door and a red dot and a bold "LIVE" tag (blocky glyphs: core has no fonts). */
     val liveFrame: ByteArray by lazy {
         png(Canvas(640, 360).also { c ->
             c.gradient(rgb(0.05, 0.08, 0.16), rgb(0.16, 0.22, 0.30)) { _, y -> y / 360.0 }
             c.rect(280, 150, 80, 110, rgb(0.95, 0.85, 0.45))
             c.ellipse(24, 24, 16, 16, rgb(1.0, 0.23, 0.19))
+            val w = rgb(1.0, 1.0, 1.0)
+            val top = 25; val h = 15; val t = 3
+            c.rect(48, top, t, h, w); c.rect(48, top + h - t, 11, t, w)                       // L
+            c.rect(66, top, t, h, w)                                                          // I
+            for (i in 0 until h) { val d = i * 6 / 14; c.rect(75 + d, top + i, t, 1, w); c.rect(87 - d, top + i, t, 1, w) } // V
+            c.rect(95, top, t, h, w); c.rect(95, top, 11, t, w); c.rect(95, top + 6, 9, t, w); c.rect(95, top + h - t, 11, t, w) // E
         })
     }
 

@@ -200,7 +200,8 @@ private fun bucketTicks(start: Instant, end: Instant, unit: CalUnit, cal: ChartC
     while (t < end && guard++ < 400) {
         val next = cal.add(unit, 1, t)
         out += XTick(t, null)
-        out += XTick(t.plusSec(secondsBetween(t, next) / 2), ChartText.time(ApexSpec.xFormat(unit), t, cal), line = false)
+        val mid = t.plusSec(secondsBetween(t, next) / 2)
+        out += XTick(mid, ChartText.time(ApexSpec.xFormat(unit), t, cal), line = false, labelAt = mid)
         t = next
     }
     out += XTick(end, null)

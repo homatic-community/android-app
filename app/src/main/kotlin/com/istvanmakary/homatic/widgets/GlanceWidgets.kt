@@ -216,7 +216,7 @@ fun SwitchesContent(data: WidgetData, appWidgetId: Int) {
                     }
                 }
             }
-            Box(GlanceModifier.fillMaxSize(), contentAlignment = Alignment.TopEnd) { OfflineMark(data.status) }
+            Box(GlanceModifier.fillMaxSize().padding(top = if (size == WidgetSize.Small) 0.dp else 8.dp, end = if (size == WidgetSize.Small) 0.dp else 10.dp), contentAlignment = Alignment.TopEnd) { OfflineMark(data.status) }
         }
     }
 }
@@ -268,7 +268,7 @@ fun StateContent(data: WidgetData, appWidgetId: Int) {
                 OfflineMark(data.status)
             }
             Spacer(GlanceModifier.defaultWeight())
-            Text(item.valueText, maxLines = 1, style = TextStyle(color = WidgetColors.primary, fontSize = if (size == WidgetSize.Small) 28.sp else 34.sp, fontWeight = FontWeight.Bold))
+            Text(item.valueText, maxLines = 1, style = TextStyle(color = WidgetColors.primary, fontSize = fitSp(item.valueText, if (size == WidgetSize.Small) 28 else 34, if (size == WidgetSize.Small) 136 else 296).sp, fontWeight = FontWeight.Bold))
             Text(item.name, maxLines = if (size == WidgetSize.Small) 2 else 1, style = TextStyle(color = WidgetColors.secondary, fontSize = 13.sp, fontWeight = FontWeight.Medium))
             if (size != WidgetSize.Small && e != null && e.lastChanged.toEpochMilli() > 0) {
                 Text(Format.relative(e.lastChanged), maxLines = 1, style = TextStyle(color = WidgetColors.secondary, fontSize = 11.sp))
@@ -295,7 +295,7 @@ fun StatesContent(data: WidgetData, appWidgetId: Int) {
                             Spacer(GlanceModifier.width(6.dp))
                             Text(item.name, maxLines = 1, style = TextStyle(color = WidgetColors.secondary, fontSize = 11.sp, fontWeight = FontWeight.Medium))
                         }
-                        Text(item.valueText, maxLines = 1, style = TextStyle(color = WidgetColors.primary, fontSize = 20.sp, fontWeight = FontWeight.Bold))
+                        Text(item.valueText, maxLines = 1, style = TextStyle(color = WidgetColors.primary, fontSize = fitSp(item.valueText, 20, 136).sp, fontWeight = FontWeight.Bold))
                     }
                 }
                 WidgetSize.Medium -> Column(GlanceModifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
@@ -312,7 +312,7 @@ fun StatesContent(data: WidgetData, appWidgetId: Int) {
                                     Disc(item, 28)
                                     Spacer(GlanceModifier.width(8.dp))
                                     Column {
-                                        Text(item.valueText, maxLines = 1, style = TextStyle(color = WidgetColors.primary, fontSize = 15.sp, fontWeight = FontWeight.Bold))
+                                        Text(item.valueText, maxLines = 1, style = TextStyle(color = WidgetColors.primary, fontSize = fitSp(item.valueText, 15, 92).sp, fontWeight = FontWeight.Bold))
                                         Text(item.name, maxLines = 1, style = TextStyle(color = WidgetColors.secondary, fontSize = 10.sp))
                                     }
                                 }
@@ -337,7 +337,7 @@ fun StatesContent(data: WidgetData, appWidgetId: Int) {
                     }
                 }
             }
-            Box(GlanceModifier.fillMaxSize(), contentAlignment = Alignment.TopEnd) { OfflineMark(data.status) }
+            Box(GlanceModifier.fillMaxSize().padding(top = if (size == WidgetSize.Small) 0.dp else 8.dp, end = if (size == WidgetSize.Small) 0.dp else 10.dp), contentAlignment = Alignment.TopEnd) { OfflineMark(data.status) }
         }
     }
 }
