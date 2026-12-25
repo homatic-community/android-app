@@ -78,9 +78,24 @@ fun NotificationsPage(state: NotificationsState, onAction: (NotificationsAction)
                     trailing = { if (state.busy) Busy() })
             }
         }
+        // Xiaomi phones turn "floating notifications" off for new apps: notifications then never pop up (also while the
+        // app is open, where iOS shows a banner). The system setting is the native fix; the app can't switch it itself.
+        if (state.isOn && floatingNotificationsOffByDefault) {
+            ProfileSection(
+                header = tr("Pop-up notifications"),
+                footer = tr("On Xiaomi phones notifications only pop up if “Floating notifications” is turned on for Homatic in the system settings."),
+            ) {
+                ProfileRow(tr("Open notification settings"), icon = "bell-ring-outline", titleColor = MaterialTheme.colorScheme.primary,
+                    onClick = { onAction(NotificationsAction.OpenSystemSettings) })
+            }
+        }
         state.error?.let { ErrorNote(it) }
     }
 }
+
+/** MIUI / HyperOS (Xiaomi, Redmi, POCO) ship new apps with floating (heads-up) notifications off. */
+private val floatingNotificationsOffByDefault: Boolean =
+    android.os.Build.MANUFACTURER.lowercase() in setOf("xiaomi", "redmi", "poco")
 
 /** Profile → Location: this phone's location in Home Assistant (zones, `person`). UI only until phase 6. */
 @Composable

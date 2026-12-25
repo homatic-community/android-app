@@ -395,6 +395,7 @@
     <string name="on_this_phone" formatted="false">On this phone</string>
     <string name="on_time" formatted="false">On time</string>
     <string name="on_time_per_day" formatted="false">On time per day</string>
+    <string name="on_xiaomi_phones_notifications_only_pop_up_if_fl_f06b67" formatted="false">On Xiaomi phones notifications only pop up if “Floating notifications” is turned on for Homatic in the system settings.</string>
     <string name="on_your_home_network" formatted="false">On your home network</string>
     <string name="only_if_your_server_or_its_reverse_proxy_asks_fo_c0c60c" formatted="false">Only if your server or its reverse proxy asks for one (.p12 / .pfx). Sent only to your Home Assistant; then the sign-in page opens in the app.</string>
     <string name="only_if_your_server_or_its_reverse_proxy_asks_fo_88e9f1" formatted="false">Only if your server or its reverse proxy asks for one. Sent only to your Home Assistant, only when it asks; kept in the Keychain on this device.</string>
@@ -407,6 +408,7 @@
     <string name="open_entity" formatted="false">Open ${entity}</string>
     <string name="open_in_settings" formatted="false">Open in Settings</string>
     <string name="open_ios_settings" formatted="false">Open iOS Settings</string>
+    <string name="open_notification_settings" formatted="false">Open notification settings</string>
     <string name="open_or_close" formatted="false">Open or Close</string>
     <string name="open_or_unlock" formatted="false">Open or Unlock</string>
     <string name="open_system_settings" formatted="false">Open system settings</string>
@@ -440,6 +442,7 @@
     <string name="plugins_are_off_until_the_app_restarts" formatted="false">Plugins are off until the app restarts</string>
     <string name="podcast" formatted="false">Podcast</string>
     <string name="podcasts" formatted="false">Podcasts</string>
+    <string name="pop_up_notifications" formatted="false">Pop-up notifications</string>
     <string name="power" formatted="false">Power</string>
     <string name="preset" formatted="false">Preset</string>
     <string name="previous" formatted="false">Previous</string>

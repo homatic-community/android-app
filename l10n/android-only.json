@@ -113,5 +113,14 @@
   },
   "Previous": {
     "hu": "Előző"
+  },
+  "Pop-up notifications": {
+    "hu": "Felugró értesítések"
+  },
+  "On Xiaomi phones notifications only pop up if “Floating notifications” is turned on for Homatic in the system settings.": {
+    "hu": "Xiaomi telefonokon az értesítések csak akkor ugranak fel, ha a rendszerbeállításokban a Homaticnál be van kapcsolva a „Lebegő értesítések”."
+  },
+  "Open notification settings": {
+    "hu": "Értesítési beállítások megnyitása"
   }
 }

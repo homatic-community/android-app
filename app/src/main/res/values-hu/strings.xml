@@ -395,6 +395,7 @@
     <string name="on_this_phone" formatted="false">Ezen a telefonon</string>
     <string name="on_time" formatted="false">Bekapcsolva</string>
     <string name="on_time_per_day" formatted="false">Bekapcsolva naponta</string>
+    <string name="on_xiaomi_phones_notifications_only_pop_up_if_fl_f06b67" formatted="false">Xiaomi telefonokon az értesítések csak akkor ugranak fel, ha a rendszerbeállításokban a Homaticnál be van kapcsolva a „Lebegő értesítések”.</string>
     <string name="on_your_home_network" formatted="false">Az otthoni hálózaton</string>
     <string name="only_if_your_server_or_its_reverse_proxy_asks_fo_c0c60c" formatted="false">Csak ha a szervered vagy a reverse proxyja kér ilyet (.p12 / .pfx). Csak a Home Assistantodnak megy; ilyenkor a bejelentkezési oldal az appon belül nyílik meg.</string>
     <string name="only_if_your_server_or_its_reverse_proxy_asks_fo_88e9f1" formatted="false">Csak ha a szervered vagy a reverse proxyja kér ilyet. Csak a Home Assistantodnak megy, és csak ha kéri; a Keychainben marad, ezen az eszközön.</string>
@@ -407,6 +408,7 @@
     <string name="open_entity" formatted="false">${entity} nyitása</string>
     <string name="open_in_settings" formatted="false">Megnyitás a Beállításokban</string>
     <string name="open_ios_settings" formatted="false">iOS Beállítások megnyitása</string>
+    <string name="open_notification_settings" formatted="false">Értesítési beállítások megnyitása</string>
     <string name="open_or_close" formatted="false">Nyitás vagy zárás</string>
     <string name="open_or_unlock" formatted="false">Nyitás / zár feloldása</string>
     <string name="open_system_settings" formatted="false">Rendszerbeállítások megnyitása</string>
@@ -440,6 +442,7 @@
     <string name="plugins_are_off_until_the_app_restarts" formatted="false">A bővítmények az app újraindításáig ki vannak kapcsolva</string>
     <string name="podcast" formatted="false">Podcast</string>
     <string name="podcasts" formatted="false">Podcastok</string>
+    <string name="pop_up_notifications" formatted="false">Felugró értesítések</string>
     <string name="power" formatted="false">Fogyasztás</string>
     <string name="preset" formatted="false">Preset</string>
     <string name="previous" formatted="false">Előző</string>
