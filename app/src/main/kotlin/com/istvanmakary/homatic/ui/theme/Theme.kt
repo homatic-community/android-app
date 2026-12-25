@@ -69,10 +69,48 @@ object Typo {
     val bigValue = TextStyle(fontSize = 22.sp, fontWeight = FontWeight.SemiBold, fontFeatureSettings = tnum)
 }
 
+/**
+ * Material 3 colour roles from the brand colours (accent blue, violet, cyan on navy): Material components (top app bars,
+ * lists, sliders, segmented buttons, chips, snackbars, switches) take these, so Android screens look like Android while
+ * keeping the app's colours. Surfaces sit on [AppBackground]'s navy / pale blue.
+ */
+private val darkScheme = darkColorScheme(
+    primary = Theme.accent, onPrimary = Color.White,
+    primaryContainer = Color(0xFF2B3F7A), onPrimaryContainer = Color(0xFFDCE3FF),
+    secondary = Theme.violet, onSecondary = Color.White,
+    secondaryContainer = Color(0xFF3A2D6E), onSecondaryContainer = Color(0xFFE6DEFF),
+    tertiary = Theme.cyan, onTertiary = Color(0xFF00363F),
+    tertiaryContainer = Color(0xFF0E4A57), onTertiaryContainer = Color(0xFFB8EEFF),
+    background = Color(0xFF080D1F), onBackground = Color(0xFFE3E6F2),
+    surface = Color(0xFF0B1328), onSurface = Color(0xFFE3E6F2),
+    surfaceVariant = Color(0xFF2A3350), onSurfaceVariant = Color(0xFFB6BCD2),
+    surfaceContainerLowest = Color(0xFF060A18), surfaceContainerLow = Color(0xFF111A33),
+    surfaceContainer = Color(0xFF16203B), surfaceContainerHigh = Color(0xFF1C2744), surfaceContainerHighest = Color(0xFF232F4F),
+    outline = Color(0xFF7F87A3), outlineVariant = Color(0xFF353F5E),
+    error = Color(0xFFFF8A80), onError = Color(0xFF5C0A05), errorContainer = Color(0xFF8C1D18), onErrorContainer = Color(0xFFFFDAD6),
+    inverseSurface = Color(0xFFE3E6F2), inverseOnSurface = Color(0xFF1C2238), inversePrimary = Color(0xFF3D5BB8),
+)
+
+private val lightScheme = lightColorScheme(
+    primary = Color(0xFF3D5BB8), onPrimary = Color.White,
+    primaryContainer = Color(0xFFDCE3FF), onPrimaryContainer = Color(0xFF0E1A47),
+    secondary = Color(0xFF6A4FD0), onSecondary = Color.White,
+    secondaryContainer = Color(0xFFE6DEFF), onSecondaryContainer = Color(0xFF21115A),
+    tertiary = Color(0xFF00677A), onTertiary = Color.White,
+    tertiaryContainer = Color(0xFFB8EEFF), onTertiaryContainer = Color(0xFF001F26),
+    background = Color(0xFFF7F5FF), onBackground = Color(0xFF1A1C24),
+    surface = Color(0xFFF7F8FF), onSurface = Color(0xFF1A1C24),
+    surfaceVariant = Color(0xFFE1E3F0), onSurfaceVariant = Color(0xFF454857),
+    surfaceContainerLowest = Color.White, surfaceContainerLow = Color(0xFFF1F3FC),
+    surfaceContainer = Color(0xFFEBEEF9), surfaceContainerHigh = Color(0xFFE5E8F4), surfaceContainerHighest = Color(0xFFDFE2EF),
+    outline = Color(0xFF757889), outlineVariant = Color(0xFFC5C7D6),
+    error = Color(0xFFBA1A1A), onError = Color.White, errorContainer = Color(0xFFFFDAD6), onErrorContainer = Color(0xFF410002),
+    inverseSurface = Color(0xFF2F313A), inverseOnSurface = Color(0xFFF0F0FA), inversePrimary = Color(0xFFB4C4FF),
+)
+
 @Composable
 fun HomaticTheme(dark: Boolean = isSystemInDarkTheme(), content: @Composable () -> Unit) {
-    val scheme = if (dark) darkColorScheme(primary = Theme.accent, onPrimary = Color.White, background = Color(0xFF080D1F), surface = Color(0xFF0F1A36))
-    else lightColorScheme(primary = Theme.accent, onPrimary = Color.White, background = Color(0xFFF7F5FF), surface = Color(0xFFEDF2FF))
+    val scheme = if (dark) darkScheme else lightScheme
     CompositionLocalProvider(LocalPalette provides if (dark) darkPalette else lightPalette) {
         MaterialTheme(colorScheme = scheme, content = content)
     }
