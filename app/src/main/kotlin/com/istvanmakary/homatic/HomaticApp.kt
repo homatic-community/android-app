@@ -44,6 +44,7 @@ class HomaticApp : Application() {
         com.istvanmakary.homatic.plugins.registry.RegistryChannel.debugChannels = BuildConfig.DEBUG_TOOLS
         HAQuickClient.currentPath = { network.snapshot() }
         HAQuickClient.currentSSID = { network.currentSSID() }
+        com.istvanmakary.homatic.push.Notifier.createChannel(this)
     }
 }
 

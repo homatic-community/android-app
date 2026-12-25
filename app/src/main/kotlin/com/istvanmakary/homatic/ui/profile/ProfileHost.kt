@@ -36,6 +36,7 @@ import com.istvanmakary.homatic.core.profile.AppLanguage
 import com.istvanmakary.homatic.core.profile.ConnectionText
 import com.istvanmakary.homatic.core.tr
 import com.istvanmakary.homatic.location.LocationTracker
+import com.istvanmakary.homatic.push.PushManager
 import com.istvanmakary.homatic.ui.LocalStore
 import com.istvanmakary.homatic.ui.cards.CardSupport
 import com.istvanmakary.homatic.ui.settings.HASettingsScreen
@@ -44,17 +45,13 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-/**
- * Seams for phase 6 (push and location tracking). Until then the pages show the system permission and the actions open
- * the system settings; phase 6 replaces these with the real registration / tracker state and actions.
- */
+/** The Notifications / Location pages' state and the actions that need no permission flow. */
 object ProfileHooks {
-    var notifications: (Context) -> NotificationsState = { c ->
-        NotificationsState(registered = false, permission = if (notificationsPermitted(c)) PermissionState.Granted else PermissionState.NotGranted)
-    }
+    var notifications: (Context) -> NotificationsState = { c -> PushManager.of(c).state() }
     var location: (Context) -> LocationState = { c -> LocationTracker.of(c).state() }
+    /** Turning on needs the permission flow (a composable): [rememberNotificationActions]. */
     var onNotifications: (Context, NotificationsAction) -> Unit = { c, a ->
-        if (a == NotificationsAction.TurnOn || a == NotificationsAction.OpenSystemSettings) c.openNotificationSettings()
+        if (a == NotificationsAction.OpenSystemSettings) c.openNotificationSettings()
     }
     /** Turning on needs the permission flow (a composable): [rememberLocationActions]; the rest runs here. */
     var onLocation: (Context, LocationAction) -> Unit = { c, a ->
@@ -81,7 +78,8 @@ fun ProfileHost(others: List<DashboardInfo>, onOpen: (DashboardInfo) -> Unit, on
     val prefs = remember { ProfilePrefs.of(context) }
     // Permissions are changed in the system settings: read again on every return.
     val resumed = rememberResumeCounter()
-    val notifications = remember(resumed) { ProfileHooks.notifications(context) }
+    val pushVersion by PushManager.of(context).changes.collectAsState()
+    val notifications = remember(resumed, pushVersion) { ProfileHooks.notifications(context) }
     val locationVersion by LocationTracker.of(context).changes.collectAsState()
     val location = remember(resumed, locationVersion) { ProfileHooks.location(context) }
     val language = remember(resumed, current) { currentLanguage(context) }
@@ -128,7 +126,7 @@ fun ProfileHost(others: List<DashboardInfo>, onOpen: (DashboardInfo) -> Unit, on
         ProfilePageId.Diagnostics -> com.istvanmakary.homatic.ui.diagnostics.DiagnosticsScreen(onBack = back)
         ProfilePageId.Feedback -> com.istvanmakary.homatic.ui.feedback.FeedbackScreen(
             com.istvanmakary.homatic.core.feedback.FeedbackSchedule.Trigger.Profile, haVersion = store.connection.haVersion, onClose = back)
-        ProfilePageId.Notifications -> NotificationsPage(notifications, { ProfileHooks.onNotifications(context, it) }, back)
+        ProfilePageId.Notifications -> NotificationsPage(notifications, rememberNotificationActions(), back)
         ProfilePageId.Location -> LocationPage(location, rememberLocationActions(), back)
         ProfilePageId.Exposure -> ExposureScreen(back)
         ProfilePageId.Appearance -> AppearancePage(settings.appearance, prefs.textSize, settings::chooseAppearance, prefs::chooseTextSize, back)

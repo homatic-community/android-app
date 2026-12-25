@@ -1,5 +1,6 @@
 package com.istvanmakary.homatic.widgets
 
+import com.istvanmakary.homatic.push.PushManager
 import android.content.Context
 import androidx.glance.appwidget.updateAll
 import com.istvanmakary.homatic.HomaticApp
@@ -67,6 +68,7 @@ object PhoneIntegrations {
         synchronized(pending) { pending.addAll(tracked(context, phone)) }
         flush(app, phone, store)
         LocationTracker.of(context).foregroundSync()
+        PushManager.of(context).syncToken()
     }
 
     private fun tracked(context: Context, phone: Phone): Set<String> =
@@ -128,6 +130,7 @@ object PhoneIntegrations {
         FollowNotifications.stopAll(context)
         AppShortcuts.clear(context)
         LocationTracker.of(context).signedOut()
+        PushManager.of(context).signedOut()
         redraw(app)
     }
 }

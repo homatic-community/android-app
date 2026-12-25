@@ -15,6 +15,24 @@ val telemetryAppId: String = providers.gradleProperty("telemetrydeck.appId").orN
     if (!plist.exists()) "" else Regex("<key>TelemetryDeckAppID</key>\\s*<string>([^<]*)</string>").find(plist.readText())?.groupValues?.get(1) ?: ""
 }
 
+// Push (FCM): the Firebase app values from the git-ignored app/google-services.json, as string resources of release builds
+// (what the google-services plugin would generate; no plugin, no other Firebase product). Debug builds have no push,
+// like iOS: their registration would sit next to the real one in HA. No file → no push.
+@Suppress("UNCHECKED_CAST")
+val firebaseValues: Map<String, String> = file("google-services.json").takeIf { it.exists() }?.let { f ->
+    val j = groovy.json.JsonSlurper().parse(f) as Map<String, Any?>
+    val project = j["project_info"] as Map<String, Any?>
+    val client = (j["client"] as List<Map<String, Any?>>).firstOrNull {
+        ((it["client_info"] as Map<String, Any?>)["android_client_info"] as Map<String, Any?>)["package_name"] == "com.istvanmakary.homatic"
+    } ?: return@let null
+    mapOf(
+        "google_app_id" to (client["client_info"] as Map<String, Any?>)["mobilesdk_app_id"] as String,
+        "gcm_defaultSenderId" to project["project_number"] as String,
+        "project_id" to project["project_id"] as String,
+        "google_api_key" to (client["api_key"] as List<Map<String, Any?>>).first()["current_key"] as String,
+    )
+} ?: emptyMap()
+
 val keystoreProps = Properties().apply {
     val f = rootProject.file("keystore.properties")
     if (f.exists()) f.inputStream().use { load(it) }
@@ -49,6 +67,7 @@ android {
         debug {
             applicationIdSuffix = ".debug"
             buildConfigField("boolean", "DEBUG_TOOLS", "true")
+            buildConfigField("boolean", "PUSH", "false")
             buildConfigField("String", "TELEMETRYDECK_APP_ID", "\"$telemetryAppId\"")
         }
         release {
@@ -56,6 +75,8 @@ android {
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             buildConfigField("boolean", "DEBUG_TOOLS", "false")
+            buildConfigField("boolean", "PUSH", "${firebaseValues.isNotEmpty()}")
+            firebaseValues.forEach { (k, v) -> resValue("string", k, v) }
             buildConfigField("String", "TELEMETRYDECK_APP_ID", "\"$telemetryAppId\"")
             signingConfigs.findByName("upload")?.let { signingConfig = it }
         }
@@ -64,6 +85,7 @@ android {
     buildFeatures {
         compose = true
         buildConfig = true
+        resValues = true
     }
 
     testOptions {
@@ -126,6 +148,8 @@ dependencies {
     implementation(libs.glance.appwidget)
     // Geofencing for HA zones (the platform has no geofence API without Play Services).
     implementation(libs.play.services.location)
+    // Push from Home Assistant through the relay (auth-page/worker.js). Only Messaging: no Analytics or other Firebase products.
+    implementation(libs.firebase.messaging)
     debugImplementation(libs.compose.ui.tooling)
     debugImplementation(libs.compose.ui.test.manifest)
 

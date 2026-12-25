@@ -216,7 +216,7 @@ enum class PushPermission { NotAsked, On, Denied }
  * (Android 13+ `POST_NOTIFICATIONS`). Refused → a way to the system settings. Registering the phone in HA comes later.
  */
 @Composable
-fun OnboardingPushStep(nav: OnboardingNav, state: PushPermission, onEnable: () -> Unit = {}, onOpenSettings: () -> Unit = {}) {
+fun OnboardingPushStep(nav: OnboardingNav, state: PushPermission, onEnable: () -> Unit = {}, onOpenSettings: () -> Unit = {}, error: String? = null) {
     val palette = LocalPalette.current
     OnboardingPage(nav, primary = if (state == PushPermission.NotAsked) tr("Enable push notifications") else tr("Continue"),
         action = { if (state == PushPermission.NotAsked) onEnable() else nav.next() },
@@ -234,9 +234,11 @@ fun OnboardingPushStep(nav: OnboardingNav, state: PushPermission, onEnable: () -
                 Text(tr("Notifications are turned off for Homatic in the system settings."), style = Typo.caption, color = palette.secondary, textAlign = TextAlign.Center)
                 OutlinedButton(onOpenSettings) { Text(tr("Open in Settings")) }
             }
-            PushPermission.NotAsked -> Text(
-                tr("Adds this phone to Home Assistant as a device, so automations can send notifications to Homatic."),
-                style = Typo.caption, color = palette.secondary, textAlign = TextAlign.Center)
+            PushPermission.NotAsked -> Column(verticalArrangement = Arrangement.spacedBy(8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                Text(tr("Adds this phone to Home Assistant as a device, so automations can send notifications to Homatic."),
+                    style = Typo.caption, color = palette.secondary, textAlign = TextAlign.Center)
+                error?.let { Text(it, style = Typo.caption, color = Color(0xFFFF3B30), textAlign = TextAlign.Center) }
+            }
         }
     }
 }

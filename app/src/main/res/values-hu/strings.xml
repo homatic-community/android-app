@@ -131,6 +131,7 @@
     <string name="cooling_per_day" formatted="false">Hűtés naponta</string>
     <string name="cooling_time" formatted="false">Hűtés</string>
     <string name="couldn_t_get_a_notification_token_from_apple_ple_48dd9f" formatted="false">Nem sikerült értesítési tokent kapni az Apple-től. Próbáld újra később.</string>
+    <string name="couldn_t_get_a_notification_token_please_try_aga_34fca2" formatted="false">Nem sikerült értesítési tokent kérni. Próbáld újra később.</string>
     <string name="couldn_t_get_the_phone_s_location" formatted="false">Nem sikerült lekérni a telefon helyzetét.</string>
     <string name="couldn_t_install_this_plugin_try_again_later" formatted="false">Nem sikerült telepíteni a bővítményt. Próbáld újra később.</string>
     <string name="couldn_t_load" formatted="false">Nem sikerült betölteni</string>
@@ -237,6 +238,7 @@
     <string name="hold_the_widget_and_choose_edit_widget_to_pick_d_73a4fd" formatted="false">Tartsd nyomva a widgetet, és a Widget szerkesztése alatt válaszd ki az eszközöket.</string>
     <string name="homatic_picks_the_fastest_connection_by_itself" formatted="false">A Homatic magától a leggyorsabb kapcsolatot választja.</string>
     <string name="home" formatted="false">Otthon</string>
+    <string name="home_assistant" formatted="false">Home Assistant</string>
     <string name="home_assistant_device" formatted="false">Home Assistant eszköz</string>
     <string name="home_assistant_error_http_x">Home Assistant hiba (HTTP %1$d)</string>
     <string name="home_assistant_scene" formatted="false">Home Assistant jelenet</string>
@@ -377,6 +379,7 @@
     <string name="notifications" formatted="false">Értesítések</string>
     <string name="notifications_are_turned_off_for_homatic_in_ios_2e8b7d" formatted="false">Az iOS Beállításokban ki vannak kapcsolva a Homatic értesítései.</string>
     <string name="notifications_are_turned_off_for_homatic_in_the_1f8714" formatted="false">A rendszerbeállításokban ki vannak kapcsolva a Homatic értesítései.</string>
+    <string name="notifications_don_t_work_in_debug_builds_install_607111" formatted="false">Debug buildben nincsenek értesítések – telepítsd a release buildet.</string>
     <string name="notifications_don_t_work_in_debug_builds_install_5ebb8f" formatted="false">Debug buildben nincsenek értesítések – telepítsd a TestFlight buildet.</string>
     <string name="now" formatted="false">most</string>
     <string name="now_e3b820" formatted="false">Most</string>

@@ -127,7 +127,7 @@ class LocationTracker private constructor(context: Context) {
     }
 
     /** The registration was deleted in HA: nothing to report to. */
-    private fun registrationGone() {
+    fun registrationGone() {
         if (!isEnabled) return
         disable()
         registrations.clear()
@@ -260,7 +260,7 @@ class LocationTracker private constructor(context: Context) {
         } catch (e: CancellationException) {
             throw e
         } catch (e: HAQuickClient.Failure.Http) {
-            if (e.code == 410) registrationGone()
+            if (e.code == 410) com.istvanmakary.homatic.push.PushManager.of(context).registrationGone()
             false
         } catch (e: Exception) {
             AppLog.actions.error("update_location failed: ${e.message}")

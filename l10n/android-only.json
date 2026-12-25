@@ -89,5 +89,14 @@
   },
   "Location is turned off for Homatic in the system settings.": {
     "hu": "A rendszerbeállításokban ki van kapcsolva a Homatic helyhozzáférése."
+  },
+  "Home Assistant": {
+    "hu": "Home Assistant"
+  },
+  "Notifications don't work in Debug builds – install the release build.": {
+    "hu": "Debug buildben nincsenek értesítések – telepítsd a release buildet."
+  },
+  "Couldn't get a notification token. Please try again later.": {
+    "hu": "Nem sikerült értesítési tokent kérni. Próbáld újra később."
   }
 }

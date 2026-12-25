@@ -1,5 +1,8 @@
 package com.istvanmakary.homatic.ui.onboarding
 
+import kotlinx.coroutines.launch
+import androidx.compose.runtime.rememberCoroutineScope
+import com.istvanmakary.homatic.push.PushManager
 import android.Manifest
 import android.content.Context
 import android.content.Intent
@@ -110,7 +113,7 @@ fun OnboardingScreen(credentials: Credentials?, settings: AppSettings, onFinishe
         OnboardingStep.Wifi -> LiveWifiStep(nav, s?.credentials?.homeSSIDs.orEmpty()) { ssids ->
             if (s != null && ssids != s.credentials.homeSSIDs) s.connection.update(s.credentials.copy(homeSSIDs = ssids))
         }
-        OnboardingStep.Push -> LivePushStep(nav)
+        OnboardingStep.Push -> LivePushStep(nav, s)
         OnboardingStep.Music ->
             if (s != null && loaded) OnboardingMusicStep(nav, music.players.map { s.entity(it).value.name })
             else Loading(nav, connection, ::next)
@@ -173,22 +176,32 @@ private fun legacySSID(ctx: Context): String? =
     runCatching { ctx.applicationContext.getSystemService(WifiManager::class.java).connectionInfo?.ssid }.getOrNull()
         ?.takeIf { it != WifiManager.UNKNOWN_SSID && it.isNotBlank() }?.removeSurrounding("\"")
 
-/** Notifications step with the real `POST_NOTIFICATIONS` permission (Android 13+; earlier versions have it on). */
+/**
+ * Notifications step: the real `POST_NOTIFICATIONS` permission (Android 13+; earlier versions have it on), then the
+ * phone is registered in HA for push (`PushManager.enable`, like iOS).
+ */
 @Composable
-private fun LivePushStep(nav: OnboardingNav) {
+private fun LivePushStep(nav: OnboardingNav, store: HAStore?) {
     val ctx = LocalContext.current
-    var on by rememberNotificationsOn(ctx)
+    val push = remember { PushManager.of(ctx) }
+    val version by push.changes.collectAsState()
+    var permitted by rememberNotificationsOn(ctx)
     var denied by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
+    val enable = { scope.launch { push.enable(store?.user?.value?.name.orEmpty()) }; Unit }
     val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
-        on = ok
+        permitted = ok
         denied = !ok
+        if (ok) enable()
     }
-    val state = if (on) PushPermission.On else if (denied) PushPermission.Denied else PushPermission.NotAsked
+    val current = remember(version, permitted) { push.state() }
+    val state = if (current.isOn) PushPermission.On else if (denied) PushPermission.Denied else PushPermission.NotAsked
     OnboardingPushStep(nav, state,
-        onEnable = { if (Build.VERSION.SDK_INT >= 33) launcher.launch(Manifest.permission.POST_NOTIFICATIONS) else denied = true },
+        onEnable = { if (!permitted && Build.VERSION.SDK_INT >= 33) launcher.launch(Manifest.permission.POST_NOTIFICATIONS) else if (!permitted) denied = true else enable() },
         onOpenSettings = {
             ctx.startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, ctx.packageName).newTask())
-        })
+        },
+        error = current.error)
 }
 
 private fun Intent.newTask() = apply { addFlags(Intent.FLAG_ACTIVITY_NEW_TASK) }

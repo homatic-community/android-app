@@ -131,6 +131,7 @@
     <string name="cooling_per_day" formatted="false">Cooling per day</string>
     <string name="cooling_time" formatted="false">Cooling time</string>
     <string name="couldn_t_get_a_notification_token_from_apple_ple_48dd9f" formatted="false">Couldn\'t get a notification token from Apple. Please try again later.</string>
+    <string name="couldn_t_get_a_notification_token_please_try_aga_34fca2" formatted="false">Couldn\'t get a notification token. Please try again later.</string>
     <string name="couldn_t_get_the_phone_s_location" formatted="false">Couldn\'t get the phone\'s location.</string>
     <string name="couldn_t_install_this_plugin_try_again_later" formatted="false">Couldn\'t install this plugin. Try again later.</string>
     <string name="couldn_t_load" formatted="false">Couldn\'t load</string>
@@ -237,6 +238,7 @@
     <string name="hold_the_widget_and_choose_edit_widget_to_pick_d_73a4fd" formatted="false">Hold the widget and choose Edit Widget to pick devices.</string>
     <string name="homatic_picks_the_fastest_connection_by_itself" formatted="false">Homatic picks the fastest connection by itself.</string>
     <string name="home" formatted="false">Home</string>
+    <string name="home_assistant" formatted="false">Home Assistant</string>
     <string name="home_assistant_device" formatted="false">Home Assistant device</string>
     <string name="home_assistant_error_http_x">Home Assistant error (HTTP %1$d)</string>
     <string name="home_assistant_scene" formatted="false">Home Assistant scene</string>
@@ -377,6 +379,7 @@
     <string name="notifications" formatted="false">Notifications</string>
     <string name="notifications_are_turned_off_for_homatic_in_ios_2e8b7d" formatted="false">Notifications are turned off for Homatic in iOS Settings.</string>
     <string name="notifications_are_turned_off_for_homatic_in_the_1f8714" formatted="false">Notifications are turned off for Homatic in the system settings.</string>
+    <string name="notifications_don_t_work_in_debug_builds_install_607111" formatted="false">Notifications don\'t work in Debug builds – install the release build.</string>
     <string name="notifications_don_t_work_in_debug_builds_install_5ebb8f" formatted="false">Notifications don\'t work in Debug builds – install the TestFlight build.</string>
     <string name="now" formatted="false">now</string>
     <string name="now_e3b820" formatted="false">Now</string>

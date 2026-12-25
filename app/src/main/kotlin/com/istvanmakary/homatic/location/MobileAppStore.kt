@@ -13,6 +13,7 @@ import com.istvanmakary.homatic.core.JSON
 import com.istvanmakary.homatic.core.get
 import com.istvanmakary.homatic.core.json
 import com.istvanmakary.homatic.core.location.MobileAppRegistration
+import com.istvanmakary.homatic.core.push.PushContent
 import com.istvanmakary.homatic.core.string
 import java.io.File
 import java.security.KeyStore
@@ -95,13 +96,23 @@ class MobileAppStore(context: Context) {
     }
 
     /** The registration location reports to: the existing one, or a new one without a push token. */
-    suspend fun ensure(userName: String): MobileAppRegistration {
-        load()?.let { return it }
+    suspend fun ensure(userName: String): MobileAppRegistration = load() ?: register(userName, null)
+
+    /** A new device in HA named after the HA user; with a push token HA can notify it (`notify.<service>`). */
+    suspend fun register(userName: String, pushToken: String?): MobileAppRegistration {
         val name = MobileAppRegistration.deviceName(userName, Build.MODEL)
         val body = MobileAppRegistration.registerBody(deviceID(), BuildConfig.APPLICATION_ID.removeSuffix(".debug"), name, BuildConfig.VERSION_NAME,
-            Build.MANUFACTURER.replaceFirstChar { it.uppercase() }, Build.MODEL, Build.VERSION.RELEASE)
+            Build.MANUFACTURER.replaceFirstChar { it.uppercase() }, Build.MODEL, Build.VERSION.RELEASE, PushContent.appData(pushToken))
         val reply: JSON = HAQuickClient.post("api/mobile_app/registrations", json(body))
         val id = reply["webhook_id"].string ?: throw HAError.Server("mobile_app: no webhook_id")
-        return MobileAppRegistration(id, null, MobileAppRegistration.service(name)).also(::save)
+        return MobileAppRegistration(id, pushToken, MobileAppRegistration.service(name)).also(::save)
+    }
+
+    /** A new push token (or none: HA stops pushing) for the existing registration. HTTP 410: deleted in HA. */
+    suspend fun updatePushToken(r: MobileAppRegistration, pushToken: String?): MobileAppRegistration {
+        val info = MobileAppRegistration.deviceInfo(BuildConfig.VERSION_NAME, Build.MANUFACTURER.replaceFirstChar { it.uppercase() },
+            Build.MODEL, Build.VERSION.RELEASE, PushContent.appData(pushToken))
+        HAQuickClient.post("api/webhook/${r.webhookID}", json(mapOf("type" to "update_registration", "data" to info)))
+        return r.copy(pushToken = pushToken).also(::save)
     }
 }

@@ -126,5 +126,18 @@
 
         <!-- "Stop" of the follow notification: only ends the following. -->
         <receiver android:name=".widgets.FollowStopReceiver" android:exported="false" />
+        <!-- Push from Home Assistant (FCM data messages from the relay). Not exported: only Play services delivers to it. -->
+        <service android:name=".push.HomaticMessagingService" android:exported="false">
+            <intent-filter><action android:name="com.google.firebase.MESSAGING_EVENT" /></intent-filter>
+        </service>
+        <!-- Notification buttons (the PendingIntents are explicit, so not exported). -->
+        <receiver android:name=".push.NotificationActionReceiver" android:exported="false" />
+        <activity android:name=".push.PushActionActivity" android:exported="false" android:excludeFromRecents="true"
+            android:noHistory="true" android:taskAffinity="" android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+        <!-- No FCM token until the user turns notifications on; nothing else reported to Google. -->
+        <meta-data android:name="firebase_messaging_auto_init_enabled" android:value="false" />
+        <meta-data android:name="firebase_analytics_collection_deactivated" android:value="true" />
+        <meta-data android:name="delivery_metrics_exported_to_big_query_enabled" android:value="false" />
+        <meta-data android:name="com.google.firebase.messaging.default_notification_icon" android:resource="@drawable/ic_stat_homatic" />
     </application>
 </manifest>
