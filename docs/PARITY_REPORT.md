@@ -3,7 +3,15 @@
 Rule (README "Parity rule"): features and behaviour identical, UI native to the platform. Compared against
 `ios-app` 268fb09 and `android-app` 4fe4dba by four read-only reviews; the top findings were re-checked in code.
 
-Fixed already: Device Controls offered locks/covers/gates without device auth on Android 12/12L (4fe4dba).
+**Status 2026-12-25 (main 5ed2d4a): all behaviour gaps below are fixed** (lanes 8c12e28 cards/dashboard, 58e299e
+connection/onboarding/root, e90fe60 integrations/plugins/music; Device Controls auth regression 4fe4dba). Decisions taken:
+guarded actions always authenticate (iOS), `double_tap_action` removed (iOS has none), on/off/open shortcut variants added.
+Still open:
+- Sign-out: Android also stops location and the push/`mobile_app` registration; iOS keeps them — kept stricter on Android
+  on purpose (security first); the gap is on iOS.
+- Entity-row toggle touch area 96×44 dp (iOS 96×48 behind a 44 pt row).
+- Platform limits: widget refresh 30 min, 4 Quick Settings tiles, no Siri "get state" equivalent.
+- The native-UI items at the end (partly done: ripples and button roles on cards, music and plugins).
 
 ## Behaviour gaps
 
