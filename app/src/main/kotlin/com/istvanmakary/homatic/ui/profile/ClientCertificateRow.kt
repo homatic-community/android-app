@@ -118,13 +118,14 @@ fun rememberCertificateState(host: String?, port: Int, onChange: () -> Unit): Ce
 fun ClientCertificateRow(state: CertificateState) {
     val palette = LocalPalette.current
     val info = state.info
+    val locale = androidx.compose.ui.platform.LocalConfiguration.current.locales[0]
     Column(Modifier.fillMaxWidth()) {
         if (info != null) {
             val expired = CertificateExpiry.isExpired(info.expires, Clock.now())
             ProfileRow(
                 info.name, icon = if (expired) "alert" else "check-decagram", iconTint = if (expired) Warning else Positive,
                 detail = info.expires?.let {
-                    val date = DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(Locale.getDefault()).format(it.atZone(ZoneId.systemDefault()))
+                    val date = DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(locale).format(it.atZone(ZoneId.systemDefault()))
                     if (expired) tr("Expired %@", date) else tr("Expires %@", date)
                 },
                 trailing = { Text(tr("Remove"), style = TextStyle(fontSize = 16.sp), color = Destructive, modifier = Modifier.padding(start = 8.dp)) },

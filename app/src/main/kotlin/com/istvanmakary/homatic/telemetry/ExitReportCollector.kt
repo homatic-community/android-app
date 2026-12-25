@@ -75,15 +75,26 @@ object ExitReportCollector {
         }
     }
 
+    private class SystemExits(val records: List<ExitRecord>, val anrTraces: List<String>)
+
+    @androidx.annotation.RequiresApi(30)
+    private fun systemExits(am: ActivityManager, pkg: String, lastSeen: Long): SystemExits {
+        val infos = am.getHistoricalProcessExitReasons(pkg, 0, 0).filter { it.timestamp > lastSeen }
+        val records = infos.map { ExitRecord(it.timestamp, ExitReason.of(it.reason), it.importance, it.description, it.pss, it.rss) }
+        val traces = infos.filter { it.reason == ExitReason.Anr.code }
+            .mapNotNull { runCatching { it.traceInputStream?.use { s -> s.bufferedReader().readText().take(MAX_TRACE) } }.getOrNull() }
+        return SystemExits(records, traces)
+    }
+
     /** Exits since the last run → a metrics report, plus a diagnostics report when something crashed or hung. */
     private fun collect(c: Context) {
         val lastSeen = prefs(c).getLong(LAST_SEEN, 0)
         val am = c.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
-        val infos = (if (android.os.Build.VERSION.SDK_INT >= 30) am.getHistoricalProcessExitReasons(c.packageName, 0, 0) else emptyList())
-            .filter { it.timestamp > lastSeen }
+        // ApplicationExitInfo is Android 11+; earlier only the app's own crash files count.
+        val exits = if (android.os.Build.VERSION.SDK_INT >= 30) systemExits(am, c.packageName, lastSeen) else SystemExits(emptyList(), emptyList())
         val crashFiles = directory(c).listFiles { f -> f.name.startsWith("crash-") && f.extension == "txt" }?.sortedBy { it.name }.orEmpty()
-        if (infos.isEmpty() && crashFiles.isEmpty()) return
-        val records = infos.map { ExitRecord(it.timestamp, ExitReason.of(it.reason), it.importance, it.description, it.pss, it.rss) }
+        if (exits.records.isEmpty() && crashFiles.isEmpty()) return
+        val records = exits.records
         val begin = (records.minOfOrNull { it.timestampMs } ?: System.currentTimeMillis())
         val end = (records.maxOfOrNull { it.timestampMs } ?: System.currentTimeMillis())
         val store = store(c)
@@ -97,7 +108,7 @@ object ExitReportCollector {
         val diagnostic = records.filter(ExitSummary::isDiagnostic)
         if (diagnostic.isNotEmpty() || crashFiles.isNotEmpty()) {
             val summary = ExitSummary.diagnostics(diagnostic)
-            val traces = infos.filter { it.reason == ExitReason.Anr.code }.mapNotNull { runCatching { it.traceInputStream?.use { s -> s.bufferedReader().readText().take(MAX_TRACE) } }.getOrNull() }
+            val traces = exits.anrTraces
             AppLog.metrics.notice("diagnostics report: $summary")
             store.save(ExitReports.Kind.diagnostics, ExitSummary.payload(diagnostic, crashFiles.map { it.readText() }, traces), begin, end, summary)
             Telemetry.signal("MetricKit.diagnostics", ExitSummary.diagnosticsSignal(diagnostic), null)

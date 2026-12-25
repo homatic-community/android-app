@@ -264,7 +264,8 @@ private fun ServerPage(store: HAStore, credentials: Credentials, certificate: Ce
     val status by store.connection.status.collectAsState()
     val route by store.connection.route.collectAsState()
     val entities by store.entityIDs.collectAsState()
-    ServerSettingsPage(credentials, ConnectionText.full(status, route), entities.size, store.connection.log.value, certificate, null, {}, { Result.success("") })
+    val log by store.connection.log.collectAsState()
+    ServerSettingsPage(credentials, ConnectionText.full(status, route), entities.size, log, certificate, null, {}, { Result.success("") })
 }
 
 /**

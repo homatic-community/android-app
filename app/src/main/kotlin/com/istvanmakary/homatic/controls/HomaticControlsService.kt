@@ -26,10 +26,8 @@ import com.istvanmakary.homatic.widgets.PhoneIntents
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.asExecutor
 import kotlinx.coroutines.launch
 import java.util.concurrent.Flow
-import java.util.concurrent.SubmissionPublisher
 import java.util.function.Consumer
 
 /**
@@ -46,7 +44,7 @@ import java.util.function.Consumer
 class HomaticControlsService : ControlsProviderService() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private val subscribed = HashSet<String>()
-    private var publisher: SubmissionPublisher<Control>? = null
+    private var publisher: ControlPublisher<Control>? = null
 
     override fun onCreate() {
         super.onCreate()
@@ -61,7 +59,7 @@ class HomaticControlsService : ControlsProviderService() {
 
     /** The "add controls" list: every exposed device of a supported kind. */
     override fun createPublisherForAllAvailable(): Flow.Publisher<Control> {
-        val pub = SubmissionPublisher<Control>(Dispatchers.Default.asExecutor(), Flow.defaultBufferSize())
+        val pub = ControlPublisher<Control>()
         scope.launch {
             val items = Phone.of(this@HomaticControlsService).exposedItems(supportedDomains())
             items.forEach { pub.submit(stateless(this@HomaticControlsService, it)) }
@@ -72,7 +70,7 @@ class HomaticControlsService : ControlsProviderService() {
 
     /** The chosen controls with their states; stays open, so later changes are pushed ([refresh]). */
     override fun createPublisherFor(controlIds: List<String>): Flow.Publisher<Control> {
-        val pub = SubmissionPublisher<Control>(Dispatchers.Default.asExecutor(), Flow.defaultBufferSize())
+        val pub = ControlPublisher<Control>()
         publisher?.close()
         publisher = pub
         subscribed.clear(); subscribed.addAll(controlIds)
@@ -80,7 +78,7 @@ class HomaticControlsService : ControlsProviderService() {
         return pub
     }
 
-    private suspend fun push(pub: SubmissionPublisher<Control>, ids: List<String>) {
+    private suspend fun push(pub: ControlPublisher<Control>, ids: List<String>) {
         val phone = Phone.of(this)
         val loaded = phone.load(ids)
         val items = phone.items(phone.resolve(ids), loaded)
@@ -172,7 +170,7 @@ class HomaticControlsService : ControlsProviderService() {
                 },
             )
             b.setStatusText(item.valueText)
-            if (Build.VERSION.SDK_INT >= 31 && item.isGuarded) b.setAuthRequired(true)
+            if (Build.VERSION.SDK_INT >= 33 && item.isGuarded) b.setAuthRequired(true)
             if (usable) {
                 b.setControlTemplate(
                     if (item.isAction) StatelessTemplate(item.id)

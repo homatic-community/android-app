@@ -114,7 +114,7 @@ abstract class EntityTileService(private val slot: Int) : TileService() {
             if (Build.VERSION.SDK_INT >= 34) {
                 startActivityAndCollapse(PendingIntent.getActivity(this, slot, intent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT))
             } else {
-                @Suppress("DEPRECATION") startActivityAndCollapse(intent)
+                @Suppress("DEPRECATION") @android.annotation.SuppressLint("StartActivityAndCollapseDeprecated") startActivityAndCollapse(intent)
             }
         }
     }

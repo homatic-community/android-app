@@ -112,7 +112,8 @@ object FollowNotifications {
             b.setRequestPromotedOngoing(true).setShortCriticalText(state.stateText.take(7))
             state.progress?.let { b.setStyle(NotificationCompat.ProgressStyle().setProgress((it * 100).toInt())) }
         }
-        runCatching { nm.notify(TAG, e.id.hashCode(), b.build()) }
+        if (!nm.areNotificationsEnabled()) return
+        try { nm.notify(TAG, e.id.hashCode(), b.build()) } catch (_: SecurityException) {} // permission revoked meanwhile
     }
 }
 

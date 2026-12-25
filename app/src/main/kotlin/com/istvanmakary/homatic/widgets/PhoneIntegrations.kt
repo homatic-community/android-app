@@ -105,7 +105,8 @@ object PhoneIntegrations {
             runCatching { StatesWidget().updateAll(context) }
         }
         TileConfig.requestRefreshAll(context)
-        HomaticControlsService.refresh()
+        // Device Controls exist from Android 11; touching the service class earlier fails to load it.
+        if (android.os.Build.VERSION.SDK_INT >= 30) HomaticControlsService.refresh()
     }
 
     /** The exposure list (or the catalog) changed: entities taken out show "not turned on", shortcuts follow. */

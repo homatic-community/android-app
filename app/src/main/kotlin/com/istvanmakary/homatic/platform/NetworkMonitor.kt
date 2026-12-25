@@ -22,9 +22,14 @@ class NetworkMonitor(context: Context) {
     val path: StateFlow<NetworkPath?> = _path.asStateFlow()
     @Volatile private var ssid: String? = null
 
-    private val callback = object : ConnectivityManager.NetworkCallback(
-        if (Build.VERSION.SDK_INT >= 31) FLAG_INCLUDE_LOCATION_INFO else 0,
-    ) {
+    // The flags constructor (location info → Wi-Fi name in the callback) only exists from Android 12.
+    private val callback: ConnectivityManager.NetworkCallback =
+        if (Build.VERSION.SDK_INT >= 31) locationCallback() else Callback()
+
+    private open inner class Callback : ConnectivityManager.NetworkCallback {
+        constructor() : super()
+        @androidx.annotation.RequiresApi(31) constructor(flags: Int) : super(flags)
+
         override fun onCapabilitiesChanged(network: Network, caps: NetworkCapabilities) {
             ssid = ssidOf(caps)
             _path.value = pathOf(caps)
@@ -35,6 +40,9 @@ class NetworkMonitor(context: Context) {
             _path.value = NetworkPath(satisfied = false, wifi = false, ethernet = false, cellular = false)
         }
     }
+
+    @androidx.annotation.RequiresApi(31)
+    private fun locationCallback(): ConnectivityManager.NetworkCallback = Callback(ConnectivityManager.NetworkCallback.FLAG_INCLUDE_LOCATION_INFO)
 
     fun start() = cm.registerDefaultNetworkCallback(callback)
 
