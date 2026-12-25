@@ -52,6 +52,9 @@ class MAClient(private val connection: HAConnection) {
     /** The add-on slug (from the HA panel), e.g. `d5369777_music_assistant`. */
     @Volatile var addonSlug: String? = null
 
+    /** Reachable at all: only through an add-on's ingress (MA running outside HA has none). */
+    val available: Boolean get() = connection.mock is MockBackend || addonSlug != null
+
     /** Drops the socket (HA reconnected / route changed); the next command connects again. */
     fun reset() {
         val (s, c) = synchronized(lock) { socket.also { socket = null } to connecting.also { connecting = null } }

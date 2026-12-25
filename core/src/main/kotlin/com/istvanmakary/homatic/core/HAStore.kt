@@ -261,10 +261,10 @@ class HAStore(val connection: HAConnection) {
         _music.update { it.copy(entryID = entryID) }
         if (_music.value.available) {
             val panels = runCatching { connection.command(jsonOf("type" to "get_panels")) }.getOrNull()
-            val slug = panels.obj?.keys?.sorted()?.firstOrNull { it.endsWith("music_assistant") } ?: "music-assistant"
-            list += DashboardInfo(slug, tr("Music"), "mdi:music", kind = DashboardInfo.Kind.music)
-            // An ingress panel's path is the add-on slug.
-            _music.update { it.copy(addonSlug = slug) }
+            val addon = panels.obj?.keys?.sorted()?.firstOrNull { it.endsWith("music_assistant") }
+            list += DashboardInfo(addon ?: "music-assistant", tr("Music"), "mdi:music", kind = DashboardInfo.Kind.music)
+            // An ingress panel's path is the add-on slug. No panel: MA runs outside HA (no ingress) → HA services only.
+            _music.update { it.copy(addonSlug = addon) }
         }
         val sidebar = runCatching { connection.command(jsonOf("type" to "frontend/get_user_data", "key" to "sidebar")) }.getOrNull()
         val order = sidebar["value"]["panelOrder"].array.orEmpty().mapNotNull { it.string }
