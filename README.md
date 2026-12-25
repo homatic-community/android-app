@@ -4,6 +4,13 @@ Native Kotlin + Jetpack Compose port of the Homatic iOS app (`../ios-app`): same
 Music Assistant, community plugins, widgets / tiles / controls / shortcuts, location, push), same priorities:
 security > load/render speed > local↔remote switch speed > native feel.
 
+## Parity rule
+- **Features and behaviour: identical to iOS.** Same features, logic, edge cases and data handling (sign-out, plugins,
+  routing, widgets…). The shared parity vectors (`ios-app/fixtures/parity`) and story ids keep them in step.
+- **UI: native to the platform.** Android uses Material / Android components and idioms (switches, progress
+  indicators, sheets, dialogs, navigation, typography); it never imitates iOS visuals. Screenshot comparisons with the
+  iOS baselines check layout and content, not widget styles.
+
 ## Modules
 - `:core` – pure Kotlin/JVM: JSON helpers, `Entity`/`EntityModel` (per-entity `StateFlow`), `Credentials`, `HARoute`
   (local/remote: `/auth/providers` probe, ≤ 2.5 s), `Http` (mTLS key manager, same-origin redirects), `HAAuth`,
