@@ -50,7 +50,8 @@ fun CardView(config: JSON, modifier: Modifier = Modifier) {
     if (!visibleWhen(config["visibility"])) return
     val type = config["type"].string ?: ""
     val r = CardRegistry.renderers[type]
-    if (r != null) Column(modifier) { r(config) } else PlaceholderCard(type, modifier = modifier)
+    // No native view: an installed community plugin's card, the Install offer, or the plain placeholder (iOS default branch).
+    if (r != null) Column(modifier) { r(config) } else com.istvanmakary.homatic.ui.plugins.PluginOrPlaceholderCard(config, modifier)
 }
 
 /**

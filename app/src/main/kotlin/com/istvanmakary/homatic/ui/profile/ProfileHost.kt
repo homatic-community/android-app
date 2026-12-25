@@ -141,6 +141,7 @@ fun ProfileHost(others: List<DashboardInfo>, onOpen: (DashboardInfo) -> Unit, on
             LaunchedEffect(epoch) { reports = Onboarding.loadReports(store, CardSupport.nativeTypes) }
             DashboardOrderPage(dashboards, settings.dashboardOrder, reports, { settings.dashboardOrder = it }, back)
         }
+        ProfilePageId.CommunityExtensions -> com.istvanmakary.homatic.ui.plugins.CommunityExtensionsPage(back)
     }
 }
 

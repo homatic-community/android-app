@@ -47,6 +47,7 @@ import com.istvanmakary.homatic.ui.LocalScreenWidth
 import com.istvanmakary.homatic.ui.LocalStore
 import com.istvanmakary.homatic.ui.common.LoadingView
 import com.istvanmakary.homatic.ui.icons.MdiIcon
+import com.istvanmakary.homatic.ui.plugins.refreshAndDetect
 import com.istvanmakary.homatic.ui.theme.LocalPalette
 import com.istvanmakary.homatic.ui.theme.Typo
 import kotlinx.coroutines.launch
@@ -77,6 +78,7 @@ fun DashboardScreen(dashboard: DashboardInfo, onOpenDashboard: (DashboardInfo) -
     var viewIndex by remember(dashboard.id) { mutableIntStateOf(0) }
     var refreshing by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
+    val context = androidx.compose.ui.platform.LocalContext.current
 
     LaunchedEffect(epoch, dashboard.id, versions[path]) {
         if (epoch == 0) return@LaunchedEffect
@@ -90,6 +92,10 @@ fun DashboardScreen(dashboard: DashboardInfo, onOpenDashboard: (DashboardInfo) -
             val views = c["views"].array.orEmpty()
             AppLog.dashboard.notice("$path: ${views.size} view(s) in ${System.currentTimeMillis() - started} ms")
             if (views.isEmpty()) error = tr("This dashboard has no views.")
+            // Community plugins: refresh the signed index (at most every 6 h), then offer plugins for this dashboard's
+            // unknown card types – matched on the device, never sent anywhere. Off the load path.
+            val plugins = com.istvanmakary.homatic.ui.plugins.PluginHosts.of(store, context)
+            launch { plugins.refreshAndDetect(c) }
         } catch (e: kotlinx.coroutines.CancellationException) {
             throw e
         } catch (e: Throwable) {
@@ -148,6 +154,8 @@ fun DashboardScreen(dashboard: DashboardInfo, onOpenDashboard: (DashboardInfo) -
             com.istvanmakary.homatic.ui.statistics.StatisticsDialog(r.title, r.entities, com.istvanmakary.homatic.core.charts.StatsRange.ofHours(r.hours)) { statistics = null }
         }
         ctx.presentedPopup?.let { h -> PopupPresenter(h) { ctx.presentedPopup = null } }
+        // The host's pending consent request (a new plugin on this dashboard, or the placeholder's Install), over any sheet.
+        com.istvanmakary.homatic.ui.plugins.PluginConsentPresenter()
         ctx.pendingConfirmation?.let { p ->
             AlertDialog(
                 onDismissRequest = { ctx.pendingConfirmation = null },

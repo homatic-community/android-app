@@ -50,6 +50,8 @@ data class Story(
                 areas = raw["areas"].array.orEmpty(),
             )
         }
+        // Community plugins: the signed fixture registry this story's mock serves (`fixtures/plugins/registry/<registry>`).
+        if (kindType == "plugin") m.pluginRegistry = MockBackend.pluginRegistry(kind["registry"].string ?: "v1")
         m.serviceBehavior = when (raw["serviceBehavior"]["type"].string) {
             "delay" -> MockBackend.ServiceBehavior.Delay(raw["serviceBehavior"]["ms"].long ?: 0)
             "timeout" -> MockBackend.ServiceBehavior.Timeout

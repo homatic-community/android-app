@@ -61,6 +61,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.background
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -74,7 +75,7 @@ import com.istvanmakary.homatic.ui.theme.AppBackground
 import com.istvanmakary.homatic.ui.theme.HomaticTheme
 
 /** Kinds the Android gallery renders so far (the rest are skipped until their phase lands). */
-val renderableKinds = setOf("card", "view", "connection", "loading", "strategy", "onboarding", "moreInfo", "profile", "music", "widget")
+val renderableKinds = setOf("card", "view", "connection", "loading", "strategy", "onboarding", "moreInfo", "profile", "music", "widget", "plugin")
 
 /** One story variant on the app background, `width` dp wide (iOS `StoryCanvas`). */
 @Composable
@@ -103,6 +104,7 @@ fun StoryCanvas(story: Story, store: HAStore, width: Double, dark: Boolean) {
                     "onboarding" -> OnboardingStoryScreen(story.id, width)
                     "profile" -> ProfileStoryScreen(story.id, store, width)
                     "widget" -> Box(Modifier.padding(vertical = 12.dp)) { WidgetStoryCanvas(story.id, store) }
+                    "plugin" -> PluginStoryScreen(story, store, width)
                     // A whole screen: no section padding, the screen's own height, rounded like the iOS canvas.
                     "music" -> MusicGallery.preset(story.id)?.let { preset ->
                         Box(Modifier.fillMaxWidth().height(preset.height.dp).clip(RoundedCornerShape(12.dp))) { MusicStoryScreen(preset) }
@@ -263,4 +265,29 @@ private fun ServerPage(store: HAStore, credentials: Credentials, certificate: Ce
     val route by store.connection.route.collectAsState()
     val entities by store.entityIDs.collectAsState()
     ServerSettingsPage(credentials, ConnectionText.full(status, route), entities.size, store.connection.log.value, certificate, null, {}, { Result.success("") })
+}
+
+/**
+ * The iOS `PluginStoryScreen`: a plugin card on the dashboard background, the consent sheet's content (also the Install
+ * over a pop-up: only the consent sheet is visible there) or Settings, Community extensions, at the story's height.
+ */
+@Composable
+fun PluginStoryScreen(story: Story, store: HAStore, width: Double) {
+    val screen = story.kind["screen"].string ?: "card"
+    val height = (story.kind["height"].double ?: 700.0).dp
+    val host = com.istvanmakary.homatic.ui.plugins.rememberPluginHost()
+    when {
+        screen == "consent" || screen.startsWith("popup") -> {
+            val request by host.consent.collectAsState()
+            // The sheet's own surface (the iOS sheet is the system grouped background).
+            Box(Modifier.width(width.dp).height(height).clip(RoundedCornerShape(12.dp))
+                .background(androidx.compose.material3.MaterialTheme.colorScheme.surfaceContainerLow)) {
+                request?.let { com.istvanmakary.homatic.ui.plugins.PluginConsentContent(it, preview = true) }
+            }
+        }
+        screen == "settings" -> Box(Modifier.width(width.dp).height(height).clip(RoundedCornerShape(12.dp))) {
+            com.istvanmakary.homatic.ui.plugins.CommunityExtensionsList(onBack = null) {}
+        }
+        else -> Box(Modifier.padding(12.dp)) { SectionView(jsonOf("cards" to listOf(story.config))) }
+    }
 }
