@@ -8,7 +8,11 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.material3.ListItem
+import androidx.compose.material3.ListItemDefaults
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.ui.graphics.Color
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
@@ -86,9 +90,9 @@ internal fun EntityLogbookSections(entity: Entity, model: LogbookModel) {
             days.forEachIndexed { i, day ->
                 val dayText = dayTitle(day.day, now)
                 ListSection(header = if (i == 0) "$title · $dayText" else dayText) {
-                    for (entry in day.entries) row(dividerInset = 76.dp) { LogbookRow(entity, entry) }
+                    for (entry in day.entries) item(dividerInset = 56.dp) { LogbookRow(entity, entry) }
                     if (i == days.lastIndex && EntityLogbook.hasMore(model.entries, model.limit)) {
-                        row { ButtonRow(tr("Show more")) { model.limit += EntityLogbook.PAGE_SIZE } }
+                        item { ButtonRow(tr("Show more")) { model.limit += EntityLogbook.PAGE_SIZE } }
                     }
                 }
             }
@@ -108,20 +112,18 @@ private fun dayTitle(day: Instant, now: Instant): String = when (EntityLogbook.d
 @Composable
 private fun LogbookRow(entity: Entity, entry: LogbookEntry) {
     val store = LocalStore.current
-    val palette = LocalPalette.current
     val past = EntityLogbook.pastEntity(entity, entry)
     val cause = EntityLogbook.cause(entry, store::personName) { store.entity(it).value.name }
-    Row(Modifier.fillMaxWidth().padding(vertical = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        Box(Modifier.width(26.dp), contentAlignment = Alignment.Center) {
-            EntityIcon(null, past, Format.stateColor(past)?.color ?: palette.secondary, 24.dp)
-        }
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(EntityLogbook.what(entity, entry), style = ListText.body, color = palette.primary)
+    ListItem(
+        leadingContent = { EntityIcon(null, past, Format.stateColor(past)?.color ?: MaterialTheme.colorScheme.onSurfaceVariant, 24.dp) },
+        headlineContent = { Text(EntityLogbook.what(entity, entry)) },
+        supportingContent = {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                MdiIcon(cause.icon, palette.secondary, 14.dp)
-                Text(cause.text, style = ListText.caption, color = palette.secondary, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                MdiIcon(cause.icon, MaterialTheme.colorScheme.onSurfaceVariant, 14.dp)
+                Text(cause.text, maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
-        }
-        Text(ChartText.time(TimeFormat.HOUR_MINUTE, entry.`when`), style = ListText.callout, color = palette.secondary)
-    }
+        },
+        trailingContent = { Text(ChartText.time(TimeFormat.HOUR_MINUTE, entry.`when`), style = ListText.callout) },
+        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+    )
 }

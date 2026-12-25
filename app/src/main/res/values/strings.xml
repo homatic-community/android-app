@@ -344,6 +344,7 @@
     <string name="net_export_to_the_grid" formatted="false">Net export to the grid</string>
     <string name="net_import_from_the_grid" formatted="false">Net import from the grid</string>
     <string name="new_" formatted="false">New</string>
+    <string name="next" formatted="false">Next</string>
     <string name="next_frame" formatted="false">Next frame</string>
     <string name="no_cards" formatted="false">No cards</string>
     <string name="no_community_plugins_installed_when_a_dashboard_6fe927" formatted="false">No community plugins installed. When a dashboard uses a card that a plugin can show, Homatic asks you first.</string>
@@ -441,6 +442,7 @@
     <string name="podcasts" formatted="false">Podcasts</string>
     <string name="power" formatted="false">Power</string>
     <string name="preset" formatted="false">Preset</string>
+    <string name="previous" formatted="false">Previous</string>
     <string name="previous_frame" formatted="false">Previous frame</string>
     <string name="problem" formatted="false">Problem</string>
     <string name="profile" formatted="false">Profile</string>

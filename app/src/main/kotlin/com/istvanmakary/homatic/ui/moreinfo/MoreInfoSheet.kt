@@ -21,7 +21,11 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ListItem
+import androidx.compose.material3.ListItemDefaults
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.ui.semantics.Role
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
@@ -76,7 +80,6 @@ fun MoreInfoSheet(entityID: String, icon: String?, onDismiss: () -> Unit) {
     } else {
         ModalBottomSheet(
             onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = false),
-            containerColor = groupedColors().page,
         ) {
             com.istvanmakary.homatic.ui.common.ToastAbove(Modifier.fillMaxHeight()) { MoreInfoContent(entityID, icon, Modifier.fillMaxHeight()) }
         }
@@ -115,11 +118,11 @@ private fun Details(e: Entity, icon: String?) {
     CompositionLocalProvider(LocalActionPending provides (e.id in slow)) {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).navigationBarsPadding()) {
             Box(Modifier.fillMaxWidth().height(110.dp), contentAlignment = Alignment.Center) {
-                Text(e.name, style = ListText.nav, color = palette.primary, maxLines = 1, modifier = Modifier.padding(horizontal = 64.dp))
+                Text(e.name, style = ListText.nav, color = MaterialTheme.colorScheme.onSurface, maxLines = 1, modifier = Modifier.padding(horizontal = 64.dp))
             }
             if (e.domain == "camera") CameraHeader(e) else StateHeader(e, icon)
             MoreInfoControls(e)
-            val link: @Composable SectionScope.() -> Unit = { row(dividerInset = 56.dp) { StatisticsLink { statistics = true } } }
+            val link: @Composable SectionScope.() -> Unit = { item(dividerInset = 56.dp) { StatisticsLink { statistics = true } } }
             when (MoreInfo.historySection(e)) {
                 MoreInfo.HistorySection.CLIMATE -> ListSection(header = tr("History (24 hours)")) {
                     row { ClimateHistoryChart(e.id, 24.0, Modifier.padding(vertical = 4.dp), humidity = e.domain == "humidifier") }
@@ -154,8 +157,8 @@ private fun StateHeader(e: Entity, icon: String?) {
     val palette = LocalPalette.current
     Column(Modifier.fillMaxWidth().padding(top = 27.dp, bottom = 14.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
         TileIcon(icon, e, Format.stateColor(e)?.color, size = 64.dp)
-        Text(Format.tileSecondary(e), style = ListText.title2, color = palette.primary)
-        Text(tr("Last changed: %@", Format.relative(e.lastChanged)), style = ListText.caption, color = palette.secondary)
+        Text(Format.tileSecondary(e), style = ListText.title2, color = MaterialTheme.colorScheme.onSurface)
+        Text(tr("Last changed: %@", Format.relative(e.lastChanged)), style = ListText.caption, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 
@@ -168,8 +171,8 @@ private fun CameraHeader(e: Entity) {
             CameraFeed(e.id, contain = true, live = true, modifier = Modifier.fillMaxSize())
         }
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            MdiIcon("mdi:phone-rotate-landscape", palette.secondary, 20.dp)
-            Text(tr("Turn the phone for full screen"), style = ListText.caption, color = palette.secondary)
+            MdiIcon("mdi:phone-rotate-landscape", MaterialTheme.colorScheme.onSurfaceVariant, 20.dp)
+            Text(tr("Turn the phone for full screen"), style = ListText.caption, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }
@@ -177,13 +180,11 @@ private fun CameraHeader(e: Entity) {
 /** "Statistics >" row opening the statistics screen. */
 @Composable
 private fun StatisticsLink(onClick: () -> Unit) {
-    val palette = LocalPalette.current
-    Row(
-        Modifier.fillMaxWidth().height(52.dp).clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onClick),
-        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp),
-    ) {
-        MdiIcon("mdi:chart-line-variant", groupedColors().tint, 24.dp)
-        Text(tr("Statistics"), style = ListText.body, color = palette.primary, modifier = Modifier.weight(1f))
-        MdiIcon("mdi:chevron-right", palette.tertiary, 22.dp)
-    }
+    ListItem(
+        leadingContent = { MdiIcon("mdi:chart-line-variant", MaterialTheme.colorScheme.primary, 24.dp) },
+        headlineContent = { Text(tr("Statistics")) },
+        trailingContent = { MdiIcon("mdi:chevron-right", MaterialTheme.colorScheme.onSurfaceVariant, 22.dp) },
+        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+        modifier = Modifier.clickable(role = Role.Button, onClick = onClick),
+    )
 }

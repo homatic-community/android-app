@@ -11,6 +11,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import com.istvanmakary.homatic.core.Telemetry
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
@@ -136,17 +137,16 @@ fun RootScreen(store: HAStore, settings: AppSettings, onSignOut: () -> Unit, onO
 
 @Composable
 private fun BottomBar(tabs: List<DashboardInfo>, selected: String, onSelect: (String) -> Unit) {
-    val palette = LocalPalette.current
-    val colors = NavigationBarItemDefaults.colors(selectedIconColor = Theme.accent, selectedTextColor = Theme.accent,
-        indicatorColor = Theme.accent.copy(alpha = 0.16f), unselectedIconColor = palette.secondary, unselectedTextColor = palette.secondary)
-    NavigationBar(containerColor = if (palette.dark) Color(0xD90B1226) else Color(0xE6F7F8FF), tonalElevation = 0.dp) {
+    val scheme = MaterialTheme.colorScheme
+    @Composable fun icon(name: String, on: Boolean) = MdiIcon(name, if (on) scheme.onSecondaryContainer else scheme.onSurfaceVariant, 24.dp)
+    NavigationBar {
         tabs.forEach { d ->
-            NavigationBarItem(selected = selected == d.id, onClick = { onSelect(d.id) }, colors = colors,
-                icon = { MdiIcon(d.icon ?: "mdi:view-dashboard", if (selected == d.id) Theme.accent else palette.secondary, 24.dp) },
+            NavigationBarItem(selected = selected == d.id, onClick = { onSelect(d.id) },
+                icon = { icon(d.icon ?: "mdi:view-dashboard", selected == d.id) },
                 label = { Text(d.title, maxLines = 1) })
         }
-        NavigationBarItem(selected = selected == PROFILE, onClick = { onSelect(PROFILE) }, colors = colors,
-            icon = { MdiIcon("mdi:account-circle", if (selected == PROFILE) Theme.accent else palette.secondary, 24.dp) },
+        NavigationBarItem(selected = selected == PROFILE, onClick = { onSelect(PROFILE) },
+            icon = { icon("mdi:account-circle", selected == PROFILE) },
             label = { Text(tr("Profile")) })
     }
 }

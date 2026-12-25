@@ -9,6 +9,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -60,12 +62,13 @@ fun ConnectionIndicator(modifier: Modifier = Modifier) {
 
 @Composable
 fun ConnectionPill(kind: PillKind) {
-    val palette = LocalPalette.current
-    Row(Modifier.glass(palette, CircleShape).padding(horizontal = 14.dp, vertical = 7.dp),
-        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        when (kind) {
-            PillKind.connecting -> { PendingSpinner(16.dp); Text(tr("Connecting…"), style = Typo.badgeValue, color = palette.primary) }
-            PillKind.offline -> { MdiIcon("mdi:wifi-alert", Color(0xFFFF9F0A), 20.dp, Modifier.padding(end = 2.dp)); Text(tr("Disconnected"), style = Typo.badgeValue, color = palette.primary) }
+    Surface(shape = CircleShape, color = MaterialTheme.colorScheme.surfaceContainerHigh, contentColor = MaterialTheme.colorScheme.onSurface, shadowElevation = 3.dp) {
+        Row(Modifier.padding(horizontal = 14.dp, vertical = 7.dp),
+            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            when (kind) {
+                PillKind.connecting -> { PendingSpinner(16.dp); Text(tr("Connecting…"), style = MaterialTheme.typography.labelLarge) }
+                PillKind.offline -> { MdiIcon("mdi:wifi-alert", MaterialTheme.colorScheme.error, 20.dp, Modifier.padding(end = 2.dp)); Text(tr("Disconnected"), style = MaterialTheme.typography.labelLarge) }
+            }
         }
     }
 }

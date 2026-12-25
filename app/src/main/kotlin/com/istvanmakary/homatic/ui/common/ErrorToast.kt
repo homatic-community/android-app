@@ -20,6 +20,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Snackbar
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -65,22 +67,23 @@ fun ErrorToast(modifier: Modifier = Modifier) {
         val t = toast ?: return@LaunchedEffect
         if (t.autoDismiss) { delay(4_000); if (store.toast.value?.id == t.id) store.dismissToast() }
     }
-    val palette = LocalPalette.current
     AnimatedVisibility(toast != null, modifier, enter = slideInVertically { it } + fadeIn(), exit = slideOutVertically { it } + fadeOut()) {
         val t = toast ?: return@AnimatedVisibility
-        Row(
-            Modifier.fillMaxWidth().padding(horizontal = 16.dp).glass(palette, RoundedCornerShape(18.dp), tint = Color(0xFFFF453A))
+        Snackbar(
+            Modifier.padding(horizontal = 16.dp)
                 .pointerInput(t.id) {
                     var dragged = 0f
                     detectVerticalDragGestures(onDragStart = { dragged = 0f }, onDragEnd = { if (dragged > 12.dp.toPx()) store.dismissToast() }) { _, dy -> dragged += dy }
                 }
-                .clickable { store.dismissToast() }.padding(horizontal = 14.dp, vertical = 12.dp),
-            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp),
+                .clickable { store.dismissToast() },
+            containerColor = MaterialTheme.colorScheme.errorContainer, contentColor = MaterialTheme.colorScheme.onErrorContainer,
         ) {
-            MdiIcon("mdi:alert-circle", Color(0xFFFF453A), 20.dp)
-            Column {
-                Text(tr("Couldn't run: %@", t.title), style = Typo.tileName, color = palette.primary, maxLines = 1)
-                Text(t.message, style = Typo.caption, color = palette.secondary, maxLines = 2)
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                MdiIcon("mdi:alert-circle", MaterialTheme.colorScheme.error, 24.dp)
+                Column {
+                    Text(tr("Couldn't run: %@", t.title), style = MaterialTheme.typography.titleSmall, maxLines = 1)
+                    Text(t.message, style = MaterialTheme.typography.bodySmall, maxLines = 2)
+                }
             }
         }
     }

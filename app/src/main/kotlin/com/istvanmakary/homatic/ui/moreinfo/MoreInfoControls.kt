@@ -6,6 +6,21 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.material3.AssistChip
+import androidx.compose.material3.FilledIconButton
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.FilledTonalIconButton
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.ListItem
+import androidx.compose.material3.ListItemDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -89,25 +104,25 @@ internal fun MoreInfoControls(e: Entity) {
     val on = e.state == "on"
     when (e.domain) {
         "light" -> ListSection {
-            row { ToggleRow(tr("On"), on) { store.toggle(e) } }
+            item { ToggleRow(tr("On"), on) { store.toggle(e) } }
             if (on) row { BrightnessSlider(e) }
         }
-        "switch", "input_boolean", "automation", "siren", "remote" -> ListSection { row { ToggleRow(tr("On"), on) { store.toggle(e) } } }
+        "switch", "input_boolean", "automation", "siren", "remote" -> ListSection { item { ToggleRow(tr("On"), on) { store.toggle(e) } } }
         "fan" -> ListSection {
-            row { ToggleRow(tr("On"), on) { store.toggle(e) } }
+            item { ToggleRow(tr("On"), on) { store.toggle(e) } }
             if (e.attributes["percentage"] != null) row {
                 PercentSliderRow(e.attributes["percentage"].double, e.attributes["percentage_step"].double ?: 1.0) { v ->
                     store.perform("fan", "set_percentage", e.id, mapOf("percentage" to json(v)))
                 }
             }
             e.attributes["oscillating"].bool?.let { osc ->
-                row { ToggleRow(tr("Oscillate"), osc) { v -> store.perform("fan", "oscillate", e.id, mapOf("oscillating" to json(v))) } }
+                item { ToggleRow(tr("Oscillate"), osc) { v -> store.perform("fan", "oscillate", e.id, mapOf("oscillating" to json(v))) } }
             }
             attributePicker(tr("Preset"), e, "preset_modes", "preset_mode", "set_preset_mode")
         }
         "humidifier" -> {
             ListSection {
-                row { ToggleRow(tr("On"), on) { store.toggle(e) } }
+                item { ToggleRow(tr("On"), on) { store.toggle(e) } }
                 attributePicker(tr("Mode"), e, "available_modes", "mode", "set_mode")
             }
             TargetStepper(e, "humidifier", "set_humidity", "humidity")
@@ -116,7 +131,7 @@ internal fun MoreInfoControls(e: Entity) {
             TargetStepper(e, "climate", "set_temperature")
             ListSection {
                 val modes = MoreInfo.options(e, "hvac_modes")
-                if (modes.isNotEmpty()) row {
+                if (modes.isNotEmpty()) item {
                     PickerRow(tr("Mode"), e.state, modes.map { it to Format.stateWord(it) }) { m ->
                         store.callService("climate", "set_hvac_mode", e.id, mapOf("hvac_mode" to json(m)))
                     }
@@ -138,30 +153,31 @@ internal fun MoreInfoControls(e: Entity) {
         }
         "vacuum", "lawn_mower", "timer", "counter" -> ListSection { row { ServiceButtons(e) } }
         "update" -> if (MoreInfo.canInstall(e)) ListSection {
-            row {
-                if (e.attributes["in_progress"].bool == true) Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Text(tr("Installing…"), style = ListText.body, color = LocalPalette.current.primary, modifier = Modifier.weight(1f))
-                    com.istvanmakary.homatic.ui.cards.PendingSpinner()
-                } else ButtonRow(tr("Install %@", e.attributes["latest_version"].string ?: "")) { store.perform("update", "install", e.id) }
+            item {
+                if (e.attributes["in_progress"].bool == true) ListItem(
+                    headlineContent = { Text(tr("Installing…")) },
+                    trailingContent = { com.istvanmakary.homatic.ui.cards.PendingSpinner() },
+                    colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+                ) else ButtonRow(tr("Install %@", e.attributes["latest_version"].string ?: "")) { store.perform("update", "install", e.id) }
             }
         }
         "input_select", "select" -> ListSection {
-            for (o in MoreInfo.options(e)) row { OptionRow(o, o == e.state) { store.callService(e.domain, "select_option", e.id, mapOf("option" to json(o))) } }
+            for (o in MoreInfo.options(e)) item { OptionRow(o, o == e.state) { store.callService(e.domain, "select_option", e.id, mapOf("option" to json(o))) } }
         }
         "input_number", "number" -> NumberControl(e)
         "lock" -> ListSection {
-            row { ButtonRow(if (e.state == "locked") tr("Unlock") else tr("Lock")) { store.toggle(e) } }
+            item { ButtonRow(if (e.state == "locked") tr("Unlock") else tr("Lock")) { store.toggle(e) } }
         }
         "cover" -> ListSection {
             row { CoverButtons(e) }
             positionSlider(e, "set_cover_position")
         }
-        "button", "input_button", "script", "scene" -> ListSection { row { ButtonRow(tr("Run")) { store.toggle(e) } } }
+        "button", "input_button", "script", "scene" -> ListSection { item { ButtonRow(tr("Run")) { store.toggle(e) } } }
         "media_player" -> ListSection {
             row { MediaButtons(e) }
             e.attributes["volume_level"].double?.let { v ->
                 row {
-                    IosSlider(v, 0.0..1.0, Modifier.fillMaxWidth(), onChange = { nv ->
+                    HomaticSlider(v, 0.0..1.0, Modifier.fillMaxWidth(), onChange = { nv ->
                         store.callService("media_player", "volume_set", e.id, mapOf("volume_level" to json(nv)))
                     })
                 }
@@ -175,7 +191,7 @@ internal fun MoreInfoControls(e: Entity) {
 private fun SectionScope.attributePicker(title: String, e: Entity, options: String, current: String, service: String) {
     val list = MoreInfo.options(e, options)
     if (list.isEmpty()) return
-    row {
+    item {
         val store = LocalStore.current
         PickerRow(title, e.attributes[current].string ?: "", list.map { it to Format.stateWord(it) }) { v ->
             store.perform(e.domain, service, e.id, mapOf(current to json(v)))
@@ -193,14 +209,12 @@ private fun SectionScope.positionSlider(e: Entity, service: String) {
 
 @Composable
 private fun OptionRow(text: String, selected: Boolean, onClick: () -> Unit) {
-    val palette = LocalPalette.current
-    Row(
-        Modifier.fillMaxWidth().height(52.dp).clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onClick),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(text, style = ListText.body, color = palette.primary, modifier = Modifier.weight(1f))
-        if (selected) MdiIcon("mdi:check", groupedColors().tint, 20.dp)
-    }
+    ListItem(
+        headlineContent = { Text(text) },
+        trailingContent = if (selected) ({ MdiIcon("mdi:check", MaterialTheme.colorScheme.primary, 20.dp) }) else null,
+        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+        modifier = Modifier.selectable(selected, role = Role.RadioButton, onClick = onClick),
+    )
 }
 
 /** 0...100 % slider that sends once, on release (fan speed, cover / valve position). */
@@ -211,8 +225,8 @@ internal fun PercentSliderRow(value: Double?, step: Double, commit: (Double) -> 
     var editing by remember { mutableStateOf(false) }
     LaunchedEffect(value) { if (!editing) local = value ?: 0.0 }
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        IosSlider(local, 0.0..100.0, Modifier.weight(1f), step = PercentSlider.step(step), onChange = { editing = true; local = it }, onEnd = { editing = false; local = it; commit(it) })
-        Text(PercentSlider.text(local), style = ListText.bodyValue, color = palette.secondary, textAlign = TextAlign.End, modifier = Modifier.width(52.dp))
+        HomaticSlider(local, 0.0..100.0, Modifier.weight(1f), step = PercentSlider.step(step), onChange = { editing = true; local = it }, onEnd = { editing = false; local = it; commit(it) })
+        Text(PercentSlider.text(local), style = ListText.bodyValue, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.End, modifier = Modifier.width(52.dp))
     }
 }
 
@@ -226,13 +240,13 @@ private fun BrightnessSlider(e: Entity) {
     var editing by remember { mutableStateOf(false) }
     LaunchedEffect(attr) { if (!editing) value = Brightness.percent(e) }
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        MdiIcon("mdi:brightness-5", palette.secondary, 20.dp)
-        IosSlider(
+        MdiIcon("mdi:brightness-5", MaterialTheme.colorScheme.onSurfaceVariant, 20.dp)
+        HomaticSlider(
             value, 1.0..100.0, Modifier.weight(1f).padding(horizontal = 8.dp), step = 1.0,
             onChange = { editing = true; value = it; store.callService("light", "turn_on", e.id, mapOf("brightness_pct" to json(it))) },
             onEnd = { editing = false },
         )
-        MdiIcon("mdi:brightness-7", palette.secondary, 20.dp)
+        MdiIcon("mdi:brightness-7", MaterialTheme.colorScheme.onSurfaceVariant, 20.dp)
     }
 }
 
@@ -240,35 +254,34 @@ private fun BrightnessSlider(e: Entity) {
 @Composable
 private fun ServiceButtons(e: Entity) {
     val store = LocalStore.current
-    val tint = groupedColors().tint
+    val tint = MaterialTheme.colorScheme.primary
     Row(Modifier.fillMaxWidth().alpha(if (e.isUnavailable) 0.4f else 1f).padding(vertical = 8.dp)) {
         for (item in MoreInfo.serviceItems(e).orEmpty()) {
             Column(
-                Modifier.weight(1f).clickable(enabled = !e.isUnavailable, interactionSource = remember { MutableInteractionSource() }, indication = null) {
+                Modifier.weight(1f).clip(RoundedCornerShape(12.dp)).clickable(enabled = !e.isUnavailable, role = Role.Button) {
                     store.perform(e.domain, item.service, e.id)
-                },
+                }.padding(vertical = 6.dp),
                 horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 MdiIcon(item.icon, tint, 24.dp)
-                Text(item.title, style = ListText.caption, color = tint)
+                Text(item.title, style = MaterialTheme.typography.labelMedium, color = tint)
             }
         }
     }
 }
 
-/** Open / Stop / Close as icon + title buttons with the space between them. */
+/** Open / Stop / Close as tonal buttons with the space between them. */
 @Composable
 private fun CoverButtons(e: Entity) {
     val store = LocalStore.current
-    val tint = groupedColors().tint
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
         for (item in MoreInfo.serviceItems(e).orEmpty()) {
-            Row(
-                Modifier.clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { store.perform("cover", item.service, e.id) },
-                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp),
+            FilledTonalButton(
+                { store.perform("cover", item.service, e.id) }, contentPadding = PaddingValues(start = 12.dp, end = 16.dp),
             ) {
-                MdiIcon(item.icon, tint, 24.dp)
-                Text(item.title, style = ListText.body, color = tint)
+                MdiIcon(item.icon, MaterialTheme.colorScheme.onSecondaryContainer, 20.dp)
+                Spacer(Modifier.width(8.dp))
+                Text(item.title)
             }
         }
     }
@@ -277,33 +290,27 @@ private fun CoverButtons(e: Entity) {
 @Composable
 private fun MediaButtons(e: Entity) {
     val store = LocalStore.current
-    val palette = LocalPalette.current
-    val tint = groupedColors().tint
-    @Composable fun button(icon: String, service: String) {
-        Box(
-            Modifier.size(32.dp).clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {
-                store.callService("media_player", service, e.id)
-            },
-            contentAlignment = Alignment.Center,
-        ) { MdiIcon(icon, tint, 26.dp) }
+    val tint = MaterialTheme.colorScheme.onSurface
+    @Composable fun button(icon: String, service: String, label: String) {
+        IconButton({ store.callService("media_player", service, e.id) }) {
+            MdiIcon(icon, tint, 26.dp, Modifier.semantics { contentDescription = label })
+        }
     }
-    Row(Modifier.fillMaxWidth().padding(vertical = 10.dp), horizontalArrangement = Arrangement.spacedBy(28.dp), verticalAlignment = Alignment.CenterVertically) {
-        button("mdi:skip-previous", "media_previous_track")
-        button(if (e.state == "playing") "mdi:pause" else "mdi:play", "media_play_pause")
-        button("mdi:skip-next", "media_next_track")
+    Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+        button("mdi:skip-previous", "media_previous_track", tr("Previous"))
+        button(if (e.state == "playing") "mdi:pause" else "mdi:play", "media_play_pause", if (e.state == "playing") tr("Pause") else tr("Play"))
+        button("mdi:skip-next", "media_next_track", tr("Next"))
         Spacer(Modifier.weight(1f))
-        button("mdi:power", "toggle")
+        button("mdi:power", "toggle", tr("Toggle"))
     }
 }
 
-/** The round plus / minus of the target stepper: a coloured disc, the glyph cut out of it. */
+/** The round plus / minus of the target stepper. */
 @Composable
 private fun StepButton(icon: String, color: Color, enabled: Boolean, onClick: () -> Unit) {
-    Box(
-        Modifier.size(34.dp).clip(CircleShape).background(color).alpha(if (enabled) 1f else 0.4f)
-            .clickable(enabled = enabled, interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onClick),
-        contentAlignment = Alignment.Center,
-    ) { MdiIcon(icon, groupedColors().row, 24.dp) }
+    FilledIconButton(onClick, enabled = enabled, colors = IconButtonDefaults.filledIconButtonColors(containerColor = color, contentColor = MaterialTheme.colorScheme.surface)) {
+        MdiIcon(icon, MaterialTheme.colorScheme.surface, 24.dp)
+    }
 }
 
 /** Target temperature (or a humidifier's humidity) with debounce, so taps feel instant and the server gets one call. */
@@ -330,7 +337,7 @@ private fun TargetStepper(e: Entity, domain: String, service: String, field: Str
     }
     ListSection(header = tr("Target")) {
         row {
-            Row(Modifier.fillMaxWidth().padding(vertical = 22.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.fillMaxWidth().padding(vertical = 20.dp), verticalAlignment = Alignment.CenterVertically) {
                 StepButton("mdi:minus", color, !e.isUnavailable) { change(spec.decreased()) }
                 Spacer(Modifier.weight(1f))
                 Text(spec.text(), style = androidx.compose.ui.text.TextStyle(fontSize = 40.sp, fontWeight = FontWeight.SemiBold, fontFeatureSettings = "tnum"), color = color)
@@ -351,16 +358,9 @@ private fun NumberControl(e: Entity) {
     ListSection {
         row {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text(Format.stateText(e), style = ListText.body.copy(fontSize = 20.sp, fontWeight = FontWeight.SemiBold), color = palette.primary, modifier = Modifier.weight(1f))
-                val fill = groupedColors().fill
-                Row(Modifier.clip(RoundedCornerShape(9.dp)).background(fill), verticalAlignment = Alignment.CenterVertically) {
-                    for ((i, g) in listOf("mdi:minus" to -1.0, "mdi:plus" to 1.0).withIndex()) {
-                        if (i > 0) Box(Modifier.width(0.5.dp).height(16.dp).background(palette.separator))
-                        Box(
-                            Modifier.size(47.dp, 32.dp).clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { set(spec.value + g.second * spec.step) },
-                            contentAlignment = Alignment.Center,
-                        ) { MdiIcon(g.first, palette.primary, 20.dp) }
-                    }
+                Text(Format.stateText(e), style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f))
+                for ((icon, dir) in listOf("mdi:minus" to -1.0, "mdi:plus" to 1.0)) {
+                    FilledTonalIconButton({ set(spec.value + dir * spec.step) }) { MdiIcon(icon, MaterialTheme.colorScheme.onSecondaryContainer, 20.dp) }
                 }
             }
         }
@@ -373,17 +373,13 @@ private fun FieldRow(
     value: String, onValue: (String) -> Unit, placeholder: String, password: Boolean, enabled: Boolean = true,
     keyboard: KeyboardType = KeyboardType.Text, onFocus: (Boolean) -> Unit = {}, onDone: () -> Unit = {},
 ) {
-    val palette = LocalPalette.current
-    Box(Modifier.fillMaxWidth().height(52.dp), contentAlignment = Alignment.CenterStart) {
-        if (value.isEmpty()) Text(placeholder, style = ListText.body, color = palette.tertiary)
-        BasicTextField(
-            value, onValue, Modifier.fillMaxWidth().onFocusChanged { onFocus(it.isFocused) }, enabled = enabled, singleLine = true,
-            textStyle = ListText.body.copy(color = palette.primary), cursorBrush = SolidColor(groupedColors().tint),
-            visualTransformation = if (password) PasswordVisualTransformation() else VisualTransformation.None,
-            keyboardOptions = KeyboardOptions(keyboardType = if (password) KeyboardType.Password else keyboard, imeAction = ImeAction.Done),
-            keyboardActions = KeyboardActions(onDone = { onDone() }),
-        )
-    }
+    OutlinedTextField(
+        value, onValue, Modifier.fillMaxWidth().padding(vertical = 8.dp).onFocusChanged { onFocus(it.isFocused) }, enabled = enabled, singleLine = true,
+        placeholder = { Text(placeholder) },
+        visualTransformation = if (password) PasswordVisualTransformation() else VisualTransformation.None,
+        keyboardOptions = KeyboardOptions(keyboardType = if (password) KeyboardType.Password else keyboard, imeAction = ImeAction.Done),
+        keyboardActions = KeyboardActions(onDone = { onDone() }),
+    )
 }
 
 /** input_text / text: edit, send on done. Password mode starts empty and never shows the value. */
@@ -421,13 +417,10 @@ private fun DateTimeControl(e: Entity) {
     ListSection {
         row {
             Row(Modifier.fillMaxWidth().alpha(if (e.isUnavailable) 0.4f else 1f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(tr("Value"), style = ListText.body, color = palette.primary, modifier = Modifier.weight(1f))
-                val fill = groupedColors().fill
-                @Composable fun pill(text: String, kind: String) = Box(
-                    Modifier.clip(RoundedCornerShape(18.dp)).background(fill)
-                        .clickable(enabled = !e.isUnavailable, interactionSource = remember { MutableInteractionSource() }, indication = null) { dialog = kind }
-                        .padding(horizontal = 12.dp, vertical = 8.dp),
-                ) { Text(text, style = ListText.body, color = palette.primary) }
+                Text(tr("Value"), style = ListText.body, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f))
+                @Composable fun pill(text: String, kind: String) = AssistChip(
+                    onClick = { dialog = kind }, label = { Text(text) }, enabled = !e.isUnavailable,
+                )
                 if (hasDate) pill(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).format(shown), "date")
                 if (hasTime) pill(DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT).format(shown), "time")
             }
@@ -475,7 +468,7 @@ private fun AlarmControls(e: Entity) {
     }
     ListSection {
         if (format != null) row { FieldRow(code, { code = it }, tr("Code"), password = true, keyboard = if (format == "number") KeyboardType.NumberPassword else KeyboardType.Password) }
-        if (AlarmModes.armed(e.state)) row { ButtonRow(tr("Disarm"), !e.isUnavailable) { send("alarm_disarm") } }
-        else for (m in AlarmModes.available(e)) row { ButtonRow(AlarmPanel.label(m), !e.isUnavailable) { send("alarm_$m") } }
+        if (AlarmModes.armed(e.state)) item { ButtonRow(tr("Disarm"), !e.isUnavailable) { send("alarm_disarm") } }
+        else for (m in AlarmModes.available(e)) item { ButtonRow(AlarmPanel.label(m), !e.isUnavailable) { send("alarm_$m") } }
     }
 }

@@ -107,5 +107,11 @@
   },
   "This device's WebView is too old for the Home Assistant settings. Update Android System WebView.": {
     "hu": "Az eszköz WebView-ja túl régi a Home Assistant beállításokhoz. Frissítsd az Android System WebView-t."
+  },
+  "Next": {
+    "hu": "Következő"
+  },
+  "Previous": {
+    "hu": "Előző"
   }
 }

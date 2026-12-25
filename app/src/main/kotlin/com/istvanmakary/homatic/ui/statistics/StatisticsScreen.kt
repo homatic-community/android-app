@@ -20,7 +20,16 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import com.istvanmakary.homatic.ui.common.HomaticTopBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -88,6 +97,7 @@ fun StatisticsDialog(title: String?, entities: List<EntityRef>, range: StatsRang
  * with min-max band, counter bars, thermostat, state timeline), pinch zoom / scroll shared by all time charts,
  * drag-to-inspect, summary tiles (iOS `StatisticsScreen`).
  */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun StatisticsScreen(
     title: String?,
@@ -98,7 +108,6 @@ fun StatisticsScreen(
 ) {
     val store = LocalStore.current
     val palette = LocalPalette.current
-    val colors = groupedColors()
     val epoch by store.epoch.collectAsState()
     var range by remember { mutableStateOf(initialRange) }
     // How many whole ranges back from now.
@@ -133,18 +142,8 @@ fun StatisticsScreen(
         } catch (e: CancellationException) { throw e } catch (e: Exception) { /* leave empty */ }
     }
 
-    Column(modifier.background(colors.page)) {
-        Box(Modifier.fillMaxWidth().height(56.dp), contentAlignment = Alignment.Center) {
-            Text(
-                title ?: if (entities.size == 1) label(ids[0]) else tr("Statistics"), style = ListText.nav, color = palette.primary,
-                maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(horizontal = 64.dp),
-            )
-            if (onClose != null) Box(
-                Modifier.align(Alignment.CenterStart).padding(start = 8.dp).size(40.dp).clip(CircleShape)
-                    .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onClose),
-                contentAlignment = Alignment.Center,
-            ) { MdiIcon("mdi:close", palette.primary, 22.dp) }
-        }
+    Column(modifier.background(MaterialTheme.colorScheme.surface)) {
+        HomaticTopBar(title ?: if (entities.size == 1) label(ids[0]) else tr("Statistics"), onBack = onClose)
         Column(Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState())) {
             ListSection {
                 row {
@@ -152,31 +151,21 @@ fun StatisticsScreen(
                 }
                 row {
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                        Box(
-                            Modifier.size(44.dp).clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { offset += 1; zoom.reset() },
-                            contentAlignment = Alignment.CenterStart,
-                        ) { MdiIcon("mdi:chevron-left", colors.tint, 24.dp) }
+                        IconButton({ offset += 1; zoom.reset() }) { MdiIcon("mdi:chevron-left", MaterialTheme.colorScheme.primary, 24.dp) }
                         Text(
-                            periodTitle(range, offset, data), style = ListText.body.copy(fontSize = 15.sp, fontWeight = FontWeight.Medium, fontFeatureSettings = "tnum"),
-                            color = palette.primary, textAlign = TextAlign.Center, modifier = Modifier.weight(1f),
+                            periodTitle(range, offset, data), style = MaterialTheme.typography.titleSmall.copy(fontFeatureSettings = "tnum"),
+                            color = MaterialTheme.colorScheme.onSurface, textAlign = TextAlign.Center, modifier = Modifier.weight(1f),
                         )
-                        Box(
-                            Modifier.size(44.dp).alpha(if (offset == 0) 0.3f else 1f)
-                                .clickable(enabled = offset != 0, interactionSource = remember { MutableInteractionSource() }, indication = null) { offset -= 1; zoom.reset() },
-                            contentAlignment = Alignment.CenterEnd,
-                        ) { MdiIcon("mdi:chevron-right", colors.tint, 24.dp) }
+                        IconButton({ offset -= 1; zoom.reset() }, enabled = offset != 0) {
+                            MdiIcon("mdi:chevron-right", MaterialTheme.colorScheme.primary.copy(alpha = if (offset == 0) 0.3f else 1f), 24.dp)
+                        }
                     }
                 }
                 if (zoom.zoom.isZoomed) row {
-                    Row(
-                        Modifier.fillMaxWidth().clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { zoom.reset() }.padding(vertical = 12.dp),
-                        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        MdiIcon("mdi:arrow-collapse", colors.tint, 20.dp)
-                        Text(
-                            tr("Zoom %@× – show all", com.istvanmakary.homatic.core.numberText(Math.round(zoom.zoom.scale * 10) / 10.0)),
-                            style = ListText.body.copy(fontSize = 15.sp), color = colors.tint,
-                        )
+                    TextButton({ zoom.reset() }) {
+                        MdiIcon("mdi:arrow-collapse", MaterialTheme.colorScheme.primary, 20.dp)
+                        Spacer(Modifier.width(8.dp))
+                        Text(tr("Zoom %@× – show all", com.istvanmakary.homatic.core.numberText(Math.round(zoom.zoom.scale * 10) / 10.0)))
                     }
                 }
                 if (entities.size > 1) row { Chips(entities, hidden, ::color, ::label) { id, on ->
@@ -206,14 +195,14 @@ private fun Content(
     val zone = ZoneId.systemDefault()
     val noData: @Composable () -> Unit = {
         Box(Modifier.fillMaxWidth().height(60.dp), contentAlignment = Alignment.CenterStart) {
-            Text(tr("No data in this period"), style = ListText.body, color = palette.secondary)
+            Text(tr("No data in this period"), style = ListText.body, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
     fun entity(id: String) = store.entity(id).value
     /** Hours per day as bars (heating time, on time). */
     @Composable fun dailyHours(title: String, series: List<Pair<String, List<Pair<Instant, Double>>>>, tint: Color?) {
         Column(verticalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(vertical = 8.dp)) {
-            Text(title, style = ListText.caption, color = palette.secondary)
+            Text(title, style = ListText.caption, color = MaterialTheme.colorScheme.onSurfaceVariant)
             BarsChart(
                 series.map { (id, vs) -> BarSeries(id, tint ?: color(id), vs.map { TimedValue(it.first, it.second / 3600) }) },
                 CalUnit.DAY, range, d.start, d.end, zoom, selection, onSelect, { _, v -> ChartTime.durationText(v * 3600) }, short, 140.dp,
@@ -230,7 +219,7 @@ private fun Content(
             if (series.all { it.third.isEmpty() }) noData() else Column(chartModifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 MeasurementChart(series, d.start, d.end, zoom, selection, onSelect, range.seconds, valueText, short)
                 if (series.size == 1 && series[0].third.any { it.min != null }) {
-                    Text(tr("Line: average · band: min–max"), style = ListText.caption, color = palette.secondary)
+                    Text(tr("Line: average · band: min–max"), style = ListText.caption, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
         }
@@ -257,7 +246,7 @@ private fun Content(
             row {
                 val s = d.climate[id]
                 if (range == StatsRange.MONTH || range == StatsRange.YEAR) {
-                    Text(tr("Detailed thermostat history only covers a few days – pick 24 hours or 7 days."), style = ListText.body.copy(fontSize = 16.sp), color = palette.secondary, modifier = Modifier.padding(vertical = 12.dp))
+                    Text(tr("Detailed thermostat history only covers a few days – pick 24 hours or 7 days."), style = ListText.body.copy(fontSize = 16.sp), color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(vertical = 12.dp))
                 } else if (s != null && !s.isEmpty) {
                     Column(chartModifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         ClimateChart(s, d.start, d.end, unit = unit(id), selection = selection, onSelect = onSelect, zoom = zoom)
@@ -283,7 +272,7 @@ private fun Content(
                 if (first != null && StatsLogic.historyStartsLate(first, d.start, range)) {
                     Text(
                         tr("History from: %@", ChartText.time(com.istvanmakary.homatic.core.charts.TimeFormat.MONTH_DAY_HOUR_MINUTE, first)),
-                        style = ListText.caption, color = palette.secondary,
+                        style = ListText.caption, color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
                 val onOff = rows.filter { !Format.alwaysActiveDomains.contains(entity(it).domain) }
@@ -353,15 +342,15 @@ private fun Summary(id: String, showName: Boolean, color: Color, name: String, t
     Column(Modifier.fillMaxWidth().padding(vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         if (showName) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             Box(Modifier.size(8.dp).background(color, CircleShape))
-            Text(name, style = ListText.body.copy(fontSize = 15.sp, fontWeight = FontWeight.SemiBold), color = palette.primary)
+            Text(name, style = ListText.body.copy(fontSize = 15.sp, fontWeight = FontWeight.SemiBold), color = MaterialTheme.colorScheme.onSurface)
         }
         BoxWithConstraints(Modifier.fillMaxWidth()) {
             val columns = maxOf(1, ((maxWidth.value + 8) / (78 + 8)).toInt())
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 for (row in tiles.chunked(columns)) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     for ((t, v) in row) Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        Text(v, style = ListText.body.copy(fontWeight = FontWeight.SemiBold, fontFeatureSettings = "tnum"), color = palette.primary, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        Text(t, style = ListText.caption, color = palette.secondary, maxLines = 1)
+                        Text(v, style = ListText.body.copy(fontWeight = FontWeight.SemiBold, fontFeatureSettings = "tnum"), color = MaterialTheme.colorScheme.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(t, style = ListText.caption, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
                     }
                     repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
                 }
@@ -370,20 +359,16 @@ private fun Summary(id: String, showName: Boolean, color: Color, name: String, t
     }
 }
 
-/** The four-way range picker (segmented control). */
+/** The four-way range picker (Material segmented buttons). */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun SegmentedRange(range: StatsRange, onPick: (StatsRange) -> Unit) {
-    val palette = LocalPalette.current
-    val colors = groupedColors()
-    Row(Modifier.fillMaxWidth().height(32.dp).clip(RoundedCornerShape(9.dp)).background(colors.fill).padding(2.dp)) {
-        for (r in StatsRange.entries) {
-            val on = r == range
-            Box(
-                Modifier.weight(1f).fillMaxSize().clip(RoundedCornerShape(7.dp))
-                    .background(if (on) (if (palette.dark) Color(0xFF636366) else Color.White) else Color.Transparent)
-                    .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { onPick(r) },
-                contentAlignment = Alignment.Center,
-            ) { Text(r.title, style = ListText.caption.copy(fontSize = 13.sp, fontWeight = if (on) FontWeight.SemiBold else FontWeight.Normal), color = palette.primary, maxLines = 1) }
+    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+        StatsRange.entries.forEachIndexed { i, r ->
+            SegmentedButton(
+                selected = r == range, onClick = { onPick(r) }, shape = SegmentedButtonDefaults.itemShape(i, StatsRange.entries.size),
+                icon = {}, label = { Text(r.title, maxLines = 1) },
+            )
         }
     }
 }
@@ -391,20 +376,14 @@ private fun SegmentedRange(range: StatsRange, onPick: (StatsRange) -> Unit) {
 /** Entity chips of a multi-entity screen: tap to hide / show a series (at least one stays). */
 @Composable
 private fun Chips(entities: List<EntityRef>, hidden: Set<String>, color: (String) -> Color, label: (String) -> String, onToggle: (String, Boolean) -> Unit) {
-    val palette = LocalPalette.current
     Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(vertical = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         for (e in entities) {
             val on = e.id !in hidden
             val c = color(e.id)
-            Row(
-                Modifier.clip(RoundedCornerShape(50)).background(if (on) c.copy(alpha = 0.15f) else palette.secondary.copy(alpha = 0.08f))
-                    .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { onToggle(e.id, !on) }
-                    .padding(horizontal = 10.dp, vertical = 6.dp),
-                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp),
-            ) {
-                Box(Modifier.size(8.dp).background(if (on) c else palette.secondary.copy(alpha = 0.4f), CircleShape))
-                Text(label(e.id), style = ListText.caption, color = if (on) palette.primary else palette.secondary, maxLines = 1)
-            }
+            FilterChip(
+                selected = on, onClick = { onToggle(e.id, !on) }, label = { Text(label(e.id), maxLines = 1) },
+                leadingIcon = { Box(Modifier.size(8.dp).background(if (on) c else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f), CircleShape)) },
+            )
         }
     }
 }

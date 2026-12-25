@@ -344,6 +344,7 @@
     <string name="net_export_to_the_grid" formatted="false">Nettó visszatáplálás a hálózatba</string>
     <string name="net_import_from_the_grid" formatted="false">Nettó vételezés a hálózatból</string>
     <string name="new_" formatted="false">Új</string>
+    <string name="next" formatted="false">Következő</string>
     <string name="next_frame" formatted="false">Következő kép</string>
     <string name="no_cards" formatted="false">Nincs kártya</string>
     <string name="no_community_plugins_installed_when_a_dashboard_6fe927" formatted="false">Nincs telepített közösségi bővítmény. Ha egy dashboard olyan kártyát használ, amit egy bővítmény meg tud jeleníteni, a Homatic előbb megkérdez.</string>
@@ -441,6 +442,7 @@
     <string name="podcasts" formatted="false">Podcastok</string>
     <string name="power" formatted="false">Fogyasztás</string>
     <string name="preset" formatted="false">Preset</string>
+    <string name="previous" formatted="false">Előző</string>
     <string name="previous_frame" formatted="false">Előző kép</string>
     <string name="problem" formatted="false">Probléma</string>
     <string name="profile" formatted="false">Profil</string>
