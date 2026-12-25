@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Themed icon (Android 13+): the house with the pulse as one-colour strokes, inside the 66 dp safe zone. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <path android:strokeColor="#FFFFFFFF" android:strokeWidth="4" android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:fillColor="#00000000"
+        android:pathData="M31,53 L54,32 L77,53 M37,48 L37,73 Q37,77 41,77 L67,77 Q71,77 71,73 L71,48 M66,40 L66,35 L70,35 L70,44" />
+    <path android:strokeColor="#FFFFFFFF" android:strokeWidth="3.5" android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:fillColor="#00000000"
+        android:pathData="M43,63 L48,62.5 L50.5,65 L54,55 L58,69 L60.5,63 L65,62.5" />
+</vector>
