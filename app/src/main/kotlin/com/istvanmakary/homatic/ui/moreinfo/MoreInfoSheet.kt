@@ -79,6 +79,7 @@ fun MoreInfoSheet(entityID: String, icon: String?, onDismiss: () -> Unit) {
     val landscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
     if (e.domain == "camera" && landscape) {
         Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
+            HideSystemBars()
             com.istvanmakary.homatic.ui.common.ToastAbove(Modifier.fillMaxSize()) { MoreInfoContent(entityID, icon, Modifier.fillMaxSize()) }
         }
     } else {
@@ -92,6 +93,19 @@ fun MoreInfoSheet(entityID: String, icon: String?, onDismiss: () -> Unit) {
                 com.istvanmakary.homatic.ui.common.ToastAbove(Modifier.fillMaxHeight()) { MoreInfoContent(entityID, icon, Modifier.fillMaxHeight(), pageBackground = false) }
             }
         }
+    }
+}
+
+/** iOS statusBarHidden + persistentSystemOverlays(.hidden): immersive, the bars come back with a swipe from the edge. */
+@Composable
+private fun HideSystemBars() {
+    val view = androidx.compose.ui.platform.LocalView.current
+    androidx.compose.runtime.DisposableEffect(view) {
+        val window = (view.parent as? androidx.compose.ui.window.DialogWindowProvider)?.window
+        val controller = window?.let { androidx.core.view.WindowCompat.getInsetsController(it, view) }
+        controller?.systemBarsBehavior = androidx.core.view.WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+        controller?.hide(androidx.core.view.WindowInsetsCompat.Type.systemBars())
+        onDispose { controller?.show(androidx.core.view.WindowInsetsCompat.Type.systemBars()) }
     }
 }
 
