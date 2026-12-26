@@ -23,12 +23,18 @@ import java.time.Instant
 class TelemetryTest {
     @Test fun errorKinds() {
         assertEquals("timeout", Telemetry.kind(HAError.Timeout()))
-        assertEquals("timeout", Telemetry.kind(java.net.SocketTimeoutException("10.0.0.2")))
-        assertEquals("dns", Telemetry.kind(java.net.UnknownHostException("secret.example.org")))
-        assertEquals("refused", Telemetry.kind(java.net.ConnectException("10.0.0.2")))
-        assertEquals("io", Telemetry.kind(java.io.IOException("10.0.0.2")))
-        // The app's own errors keep their type name, never their text.
-        assertEquals("IllegalStateException", Telemetry.kind(IllegalStateException("http://10.0.0.2:8123")))
+        // Network errors as the URLError code iOS reports for the same failure (one dashboard for both).
+        assertEquals("url.-1001", Telemetry.kind(java.net.SocketTimeoutException("10.0.0.2")))
+        assertEquals("url.-1003", Telemetry.kind(java.net.UnknownHostException("secret.example.org")))
+        assertEquals("url.-1004", Telemetry.kind(java.net.ConnectException("10.0.0.2")))
+        assertEquals("url.-1200", Telemetry.kind(javax.net.ssl.SSLHandshakeException("10.0.0.2")))
+        assertEquals("url.-1005", Telemetry.kind(java.io.IOException("10.0.0.2")))
+        // The app's own errors: their type name like a Swift error enum, never their text; foreign ones "other".
+        assertEquals("Failure", Telemetry.kind(com.istvanmakary.homatic.core.HAAuth.Failure.Revoked()))
+        assertEquals("unsupportedStrategy", Telemetry.kind(com.istvanmakary.homatic.core.lovelace.DashboardStrategy.Unsupported("x")))
+        assertEquals("other", Telemetry.kind(IllegalStateException("http://10.0.0.2:8123")))
+        // Log lines keep the readable words.
+        assertEquals("timeout (h)", Telemetry.describe(java.net.SocketTimeoutException("10.0.0.2"), "h"))
     }
 
     @Test fun cardTypes() {

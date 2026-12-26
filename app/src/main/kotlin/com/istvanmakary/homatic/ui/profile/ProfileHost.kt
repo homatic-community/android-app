@@ -105,16 +105,17 @@ fun ProfileHost(others: List<DashboardInfo>, onOpen: (DashboardInfo) -> Unit, on
         ProfilePageId.Notifications -> NotificationsPage(notifications, rememberNotificationActions(), back)
         ProfilePageId.Location -> LocationPage(location, rememberLocationActions(), back)
         ProfilePageId.Exposure -> ExposureScreen(back)
-        ProfilePageId.Appearance -> AppearancePage(settings.appearance, prefs.textSize, { Telemetry.signal("Settings.appearance", mapOf("value" to it.name)); settings.chooseAppearance(it) },
-            { Telemetry.signal("Settings.textSize", mapOf("value" to it.raw.ifEmpty { "system" })); prefs.chooseTextSize(it) }, back)
-        ProfilePageId.Language -> LanguagePage(language, Build.VERSION.SDK_INT >= 33, { Telemetry.signal("Settings.language", mapOf("value" to it.tag)); setLanguage(context, it) },
+        ProfilePageId.Appearance -> AppearancePage(settings.appearance, prefs.textSize, { if (it != settings.appearance) Telemetry.signal("Settings.appearance", mapOf("value" to it.name)); settings.chooseAppearance(it) },
+            { if (it != prefs.textSize) Telemetry.signal("Settings.textSize", mapOf("value" to it.raw.ifEmpty { "system" })); prefs.chooseTextSize(it) }, back)
+        ProfilePageId.Language -> LanguagePage(language, Build.VERSION.SDK_INT >= 33, { if (it != language) Telemetry.signal("Settings.language", mapOf("value" to it.tag)); setLanguage(context, it) },
             { context.startActivity(Intent(Settings.ACTION_LOCALE_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }, back)
         ProfilePageId.TabBar -> {
             val dashboards by store.dashboards.collectAsState()
             var reports by remember { mutableStateOf<Map<String, DashboardCompatibility.Report>?>(null) }
             val epoch by store.epoch.collectAsState()
             LaunchedEffect(epoch) { reports = com.istvanmakary.homatic.ui.plugins.loadCompatibilityReports(store, context) }
-            DashboardOrderPage(dashboards, settings.dashboardOrder, reports, { Telemetry.signal("Settings.dashboardOrder", mapOf("action" to if (it.isEmpty()) "reset" else "move")); settings.dashboardOrder = it }, back)
+            DashboardOrderPage(dashboards, settings.dashboardOrder, reports, { if (it.isEmpty()) Telemetry.signal("Settings.dashboardOrder", mapOf("action" to "reset")); settings.dashboardOrder = it }, back,
+                onDropped = { Telemetry.signal("Settings.dashboardOrder", mapOf("action" to "move")) })
         }
         ProfilePageId.CommunityExtensions -> com.istvanmakary.homatic.ui.plugins.CommunityExtensionsPage(back)
     }

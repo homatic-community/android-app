@@ -109,6 +109,7 @@ fun DashboardOrderPage(
     reports: Map<String, DashboardCompatibility.Report>?,
     onOrder: (String) -> Unit,
     onBack: (() -> Unit)?,
+    onDropped: () -> Unit = {},
 ) {
     val ordered = DashboardOrder.apply(dashboards, order)
     val tabIDs = DashboardOrder.tabs(ordered).map { it.id }.toSet()
@@ -117,7 +118,7 @@ fun DashboardOrderPage(
             header = tr("Dashboard order"),
             footer = tr("The first %lld dashboards (shown in the HA sidebar) go to the tab bar, the rest under Profile. The order is stored only on this device; nothing changes in HA.", 4),
         ) {
-            ReorderColumn(ordered, { it.id }, { from, to -> onOrder(Onboarding.moved(ordered, from, to)) }) { d, handle ->
+            ReorderColumn(ordered, { it.id }, { from, to -> onOrder(Onboarding.moved(ordered, from, to)) }, onDropped) { d, handle ->
                 DashboardOrderRow(d, d.id in tabIDs, reports, handle)
             }
         }
@@ -132,20 +133,23 @@ fun DashboardOrderPage(
  * (Same mechanism as the onboarding's order list, whose version is private to that file.)
  */
 @Composable
-private fun <T> ReorderColumn(items: List<T>, key: (T) -> String, onMove: (Int, Int) -> Unit, row: @Composable (T, Modifier) -> Unit) {
+private fun <T> ReorderColumn(items: List<T>, key: (T) -> String, onMove: (Int, Int) -> Unit, onDropped: () -> Unit, row: @Composable (T, Modifier) -> Unit) {
     val heights = remember { mutableStateMapOf<String, Int>() }
     var dragging by remember { mutableStateOf<String?>(null) }
     var offset by remember { mutableFloatStateOf(0f) }
     val currentItems by rememberUpdatedState(items)
     val currentMove by rememberUpdatedState(onMove)
+    val currentDropped by rememberUpdatedState(onDropped)
+    // Whether the drag in progress moved its row: the drop reports one move (iOS onMove), not every swap.
+    var moved by remember { mutableStateOf(false) }
     Column {
         items.forEach { item ->
             val id = key(item)
             androidx.compose.runtime.key(id) {
                 val handle = Modifier.pointerInput(id) {
                     detectDragGestures(
-                        onDragStart = { dragging = id; offset = 0f },
-                        onDragEnd = { dragging = null; offset = 0f },
+                        onDragStart = { dragging = id; offset = 0f; moved = false },
+                        onDragEnd = { dragging = null; offset = 0f; if (moved) currentDropped() },
                         onDragCancel = { dragging = null; offset = 0f },
                     ) { change, amount ->
                         change.consume()
@@ -155,8 +159,8 @@ private fun <T> ReorderColumn(items: List<T>, key: (T) -> String, onMove: (Int, 
                         val mine = heights[id] ?: return@detectDragGestures
                         val down = list.getOrNull(i + 1)?.let { heights[key(it)] }
                         val up = list.getOrNull(i - 1)?.let { heights[key(it)] }
-                        if (down != null && offset > (mine + down) / 2f) { currentMove(i, i + 1); offset -= down }
-                        else if (up != null && offset < -(mine + up) / 2f) { currentMove(i, i - 1); offset += up }
+                        if (down != null && offset > (mine + down) / 2f) { currentMove(i, i + 1); offset -= down; moved = true }
+                        else if (up != null && offset < -(mine + up) / 2f) { currentMove(i, i - 1); offset += up; moved = true }
                     }
                 }
                 val lifted = dragging == id

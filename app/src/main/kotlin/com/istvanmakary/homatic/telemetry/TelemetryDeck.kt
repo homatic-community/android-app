@@ -70,7 +70,7 @@ object TelemetryDeck {
         val p = prefs()
         val id = p.getString(INSTALL_ID, null) ?: UUID.randomUUID().toString().also { p.edit().putString(INSTALL_ID, it).apply() }
         val defaults = TelemetryDeckClient.defaultParameters(
-            AppInfo.versionName(ctx), AppInfo.build(ctx), Build.VERSION.RELEASE, Build.MODEL, Locale.getDefault().toLanguageTag(), debug)
+            AppInfo.versionName(ctx), AppInfo.build(ctx), "Android ${Build.VERSION.RELEASE}", Build.MODEL, Locale.getDefault().language, debug)
         client = TelemetryDeckClient(appId, id, defaults, testMode = debug, scope = scope!!).also { it.server = server }
         Telemetry.sink = client
         AppLog.metrics.notice("telemetry on")

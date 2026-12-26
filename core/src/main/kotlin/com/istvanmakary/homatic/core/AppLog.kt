@@ -83,19 +83,41 @@ object Telemetry {
      */
     fun describe(t: Throwable, host: String? = null): String = when (t) {
         is HAError -> t.message ?: t.kind
-        is HAAuth.Failure -> kind(t)
-        else -> kind(t) + (host?.let { " ($it)" } ?: "")
+        is HAAuth.Failure -> "auth"
+        else -> logKind(t) + (host?.let { " ($it)" } ?: "")
     }
 
-    /** Short error kind for signals: never the message (it can carry hosts). */
-    fun kind(t: Throwable): String = when (t) {
-        is HAError -> t.kind
-        is HAAuth.Failure -> "auth"
+    private fun logKind(t: Throwable): String = when (t) {
         is java.net.SocketTimeoutException -> "timeout"
         is java.net.UnknownHostException -> "dns"
         is java.net.ConnectException -> "refused"
         is javax.net.ssl.SSLException -> "tls"
         is java.io.IOException -> "io"
-        else -> t::class.simpleName ?: "other"
+        else -> kind(t)
+    }
+
+    /**
+     * Short error kind for signals: never the message (it can carry hosts). iOS `Telemetry.kind`'s vocabulary, so one
+     * dashboard reads both: network errors as the URLError code iOS reports for the same failure, the app's own errors
+     * as their type name (the sealed parent, like a Swift error enum), anything else "other".
+     */
+    fun kind(t: Throwable): String = when (t) {
+        is HAError -> t.kind
+        is com.istvanmakary.homatic.core.lovelace.DashboardStrategy.Unsupported -> "unsupportedStrategy"
+        is java.net.SocketTimeoutException -> "url.-1001"
+        is java.net.UnknownHostException -> "url.-1003"
+        is java.net.ConnectException, is java.net.NoRouteToHostException -> "url.-1004"
+        is javax.net.ssl.SSLException -> "url.-1200"
+        is java.io.IOException -> if (t.javaClass.name.startsWith(OWN)) ownType(t) else "url.-1005"
+        else -> if (t.javaClass.name.startsWith(OWN)) ownType(t) else "other"
+    }
+
+    private const val OWN = "com.istvanmakary.homatic."
+
+    /** The outermost own exception class below Exception (HAAuth.Failure.Http → "Failure"); release keeps the names. */
+    private fun ownType(t: Throwable): String {
+        var c: Class<*> = t.javaClass
+        while (c.superclass?.name?.startsWith(OWN) == true) c = c.superclass
+        return c.simpleName.ifEmpty { "other" }
     }
 }

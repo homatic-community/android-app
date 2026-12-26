@@ -125,7 +125,9 @@ class MainActivity : ComponentActivity() {
             store = if (debug == null) app.credentials else null)
         debug?.fixture?.let { connection.mock = it }
         connection.currentSSID = { app.network.currentSSID() }
-        connection.appPhase = { if (lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) "active" else "background" }
+        // iOS scenePhase: on screen and interactive / visible but paused (dialog, split screen) / not visible.
+        connection.appPhase = { val st = lifecycle.currentState; if (st.isAtLeast(Lifecycle.State.RESUMED)) "active" else if (st.isAtLeast(Lifecycle.State.STARTED)) "inactive" else "background" }
+        if (debug == null) com.istvanmakary.homatic.telemetry.TelemetryDeck.setServer(c)
         return HAStore(connection).also { if (debug == null) PhoneIntegrations.attach(app, it) }
     }
 

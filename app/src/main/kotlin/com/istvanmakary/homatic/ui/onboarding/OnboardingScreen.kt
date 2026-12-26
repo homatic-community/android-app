@@ -180,6 +180,8 @@ private fun serverStatus(store: HAStore?, status: HAConnection.Status, loaded: B
 private fun makeStore(app: HomaticApp, c: Credentials): HAStore {
     val connection = HAConnection(c, store = app.credentials)
     connection.currentSSID = { app.network.currentSSID() }
+    // Like iOS HAStore.init: onboarding signals (homeLoaded, compatibility…) already carry own / demo, not "none".
+    com.istvanmakary.homatic.telemetry.TelemetryDeck.setServer(c)
     return HAStore(connection)
 }
 
