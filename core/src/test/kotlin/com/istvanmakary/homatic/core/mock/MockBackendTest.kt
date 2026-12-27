@@ -81,7 +81,7 @@ class MockBackendTest {
             registry = listOf(jsonOf("ei" to "sensor.t")), areas = listOf(jsonOf("area_id" to "a", "name" to "A")))
         assertEquals("Otthon", cmd(mock, "type" to "lovelace/config")["title"].string)
         assertEquals("E", cmd(mock, "type" to "lovelace/config", "url_path" to "energia")["title"].string)
-        assertThrows<HAError.Server> { cmd(mock, "type" to "lovelace/config", "url_path" to "nope") }
+        assertThrows<HAError.ConfigNotFound> { cmd(mock, "type" to "lovelace/config", "url_path" to "nope") }
         // the default dashboard is not in the list; the others are humanized by path
         assertEquals(listOf("energia"), cmd(mock, "type" to "lovelace/dashboards/list").array!!.map { it["url_path"].string })
         assertEquals("Energia", cmd(mock, "type" to "lovelace/dashboards/list").array!![0]["title"].string)

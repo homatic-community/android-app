@@ -9,6 +9,7 @@ import com.istvanmakary.homatic.core.support.entity
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertSame
 import org.junit.jupiter.api.Assertions.assertThrows
+import kotlinx.coroutines.runBlocking
 import org.junit.jupiter.api.Test
 
 class DashboardStrategyTest {
@@ -20,7 +21,7 @@ class DashboardStrategyTest {
         entity("sensor.nogps", "1"),
     ).associateBy { it.id }
     private val ids = ents.keys.sorted()
-    private fun resolve(c: JSON) = DashboardStrategy.resolve(c, ids, { ents.getValue(it) }, { it == "sensor.x" })
+    private fun resolve(c: JSON) = runBlocking { DashboardStrategy.resolve(c, ids, { ents.getValue(it) }, { it == "sensor.x" }) }
 
     @Test fun mapStrategyLeavesTrackedDevicesToThePerson() {
         val out = resolve(jsonOf("strategy" to jsonOf("type" to "map")))
@@ -44,6 +45,23 @@ class DashboardStrategyTest {
         assertSame(plain, resolve(plain))
         val both = jsonOf("strategy" to jsonOf("type" to "original-states"), "views" to emptyList<String>())
         assertSame(both, resolve(both))
+    }
+
+    @Test fun originalStatesIsGeneratedFromTheDefaultInput() {
+        val input = jsonOf("states" to mapOf("light.a" to mapOf("s" to "on", "a" to mapOf("friendly_name" to "A"))), "titles" to mapOf("light" to "Light"))
+        val out = runBlocking { DashboardStrategy.resolve(jsonOf("strategy" to jsonOf("type" to "original-states")), ids, { ents.getValue(it) }, { false }) { input } }
+        val card = out["views"].array!!.single()["cards"].array!!.single()
+        assertEquals("Light", card["title"].string)
+        assertEquals(listOf("light.a"), card["entities"].array!!.map { it.string })
+    }
+
+    @Test fun personInitialsAndPlainAspectRatio() {
+        assertEquals("KI", com.istvanmakary.homatic.core.cards.PictureCardsLogic.initials("Kovács István"))
+        assertEquals("L", com.istvanmakary.homatic.core.cards.PictureCardsLogic.initials("lilla"))
+        assertEquals("AM", com.istvanmakary.homatic.core.cards.PictureCardsLogic.initials("Anna Mária Béla"))
+        // The generated people grid's `aspect_ratio: "1"` is square.
+        assertEquals(1.0, com.istvanmakary.homatic.core.cards.TileLogic.aspectRatio("1"))
+        assertEquals(1.0, com.istvanmakary.homatic.core.cards.PictureCardsLogic.ratio(jsonOf("aspect_ratio" to "1")))
     }
 
     @Test fun otherStrategiesThrow() {

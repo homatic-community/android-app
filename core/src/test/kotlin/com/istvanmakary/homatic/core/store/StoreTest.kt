@@ -4,6 +4,7 @@ import com.istvanmakary.homatic.core.Clock
 import com.istvanmakary.homatic.core.HAError
 import com.istvanmakary.homatic.core.LogbookEntry
 import com.istvanmakary.homatic.core.StatPoint
+import com.istvanmakary.homatic.core.array
 import com.istvanmakary.homatic.core.double
 import com.istvanmakary.homatic.core.get
 import com.istvanmakary.homatic.core.json
@@ -118,8 +119,24 @@ class StoreConnectionTest {
         val store = connectedStore(MockBackend(dashboards = mapOf("lovelace" to jsonOf("title" to "Otthon"), "x" to jsonOf("title" to "X"))))
         assertEquals("Otthon", store.dashboardConfig(null)["title"].string)
         assertEquals("X", store.dashboardConfig("x")["title"].string)
-        assertThrows<HAError> { runBlocking { store.dashboardConfig("nope") } }
+        // No stored config (`config_not_found`): the frontend's generated default dashboard.
+        assertEquals("original-states", store.dashboardConfig("nope")["strategy"]["type"].string)
         Unit
+    }
+
+    @Test fun defaultDashboardIsGeneratedFromTheServer() = runBlocking {
+        val store = connectedStore(MockBackend(
+            states = mapOf("light.nappali" to state("on", mapOf("friendly_name" to "Nappali")), "light.kert" to state("off", mapOf("friendly_name" to "Kert"))),
+            registry = listOf(jsonOf("ei" to "light.nappali", "ai" to "nappali")),
+            areas = listOf(jsonOf("area_id" to "nappali", "name" to "Nappali")),
+        ))
+        val raw = store.dashboardConfig(null)
+        val cards = com.istvanmakary.homatic.core.lovelace.DashboardStrategy.resolve(raw, store.entityIDs.value, { store.entity(it).value },
+            store::isSecondary, store::defaultDashboardInput)["views"][0]["cards"].array.orEmpty()
+        assertEquals(jsonOf("type" to "entities", "entities" to listOf("light.nappali"), "title" to "Nappali"), cards.first())
+        // The mock's titles (`frontend/get_translations`) name the domain section; its energy prefs have a grid source.
+        assertTrue(jsonOf("type" to "entities", "entities" to listOf("light.kert"), "title" to "Light") in cards)
+        assertTrue(cards.any { it["type"].string == "energy-distribution" })
     }
 
     @Test fun hardRefreshResubscribesAndBumpsTheEpoch() = runBlocking {

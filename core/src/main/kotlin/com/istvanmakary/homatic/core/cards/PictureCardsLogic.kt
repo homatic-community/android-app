@@ -12,10 +12,14 @@ import kotlinx.serialization.json.JsonPrimitive
 
 /** Pure logic of the picture cards (picture, picture-entity / -glance, picture-elements). */
 object PictureCardsLogic {
-    /** picture-entity `aspect_ratio`: "1:1", "16x9", "16:9" or "50%" (height / width) → width / height. Default 16:9. */
+    /** First letters of the first two words ("Kovács István" → "KI"): a person without a picture. */
+    fun initials(name: String): String = name.split(' ').filter { it.isNotEmpty() }.take(2).joinToString("") { it.first().uppercase() }
+
+    /** picture-entity `aspect_ratio`: "1:1", "16x9", "16:9", "50%" (height / width) or a plain ratio ("1", "1.78") → width / height. Default 16:9. */
     fun ratio(config: JSON): Double {
         val s = config["aspect_ratio"].string ?: return 16.0 / 9
         if (s.endsWith("%")) s.dropLast(1).toDoubleOrNull()?.takeIf { it > 0 }?.let { return 100 / it }
+        s.toDoubleOrNull()?.takeIf { it > 0 }?.let { return it }
         val n = s.split(':', 'x').filter { it.isNotEmpty() }.mapNotNull { it.toDoubleOrNull() }
         if (n.size == 2 && n[0] > 0 && n[1] > 0) return n[0] / n[1]
         return 16.0 / 9

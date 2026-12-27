@@ -1,6 +1,7 @@
 package com.istvanmakary.homatic.core
 
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -281,8 +282,41 @@ class HAStore(val connection: HAConnection) {
         _dashboards.value = DashboardOrder.sort(list, order, hidden)
     }
 
+    /**
+     * A dashboard with no stored config (the default one nobody took control of) is what the frontend generates with
+     * the `original-states` strategy, so it comes back as that.
+     */
     suspend fun dashboardConfig(urlPath: String?): JSON =
-        connection.command(jsonOf("type" to "lovelace/config", "force" to false, "url_path" to urlPath))
+        try {
+            connection.command(jsonOf("type" to "lovelace/config", "force" to false, "url_path" to urlPath))
+        } catch (_: HAError.ConfigNotFound) {
+            jsonOf("strategy" to jsonOf("type" to "original-states"))
+        }
+
+    /**
+     * What [com.istvanmakary.homatic.core.lovelace.DefaultDashboard.generate] builds the `original-states` dashboard from:
+     * states, registries, integration titles in the app's language, energy prefs. A failed part is left empty – the
+     * dashboard is then just plainer.
+     */
+    suspend fun defaultDashboardInput(): JSON = kotlinx.coroutines.coroutineScope {
+        val language = if (java.util.Locale.getDefault().language == "hu") "hu" else "en"
+        suspend fun cmd(vararg p: Pair<String, Any?>) = runCatching { connection.command(jsonOf(*p)) }.getOrNull()
+        val reg = async { cmd("type" to "config/entity_registry/list_for_display") }
+        val areas = async { cmd("type" to "config/area_registry/list") }
+        val devices = async { cmd("type" to "config/device_registry/list") }
+        val titles = async { cmd("type" to "frontend/get_translations", "language" to language, "category" to "title") }
+        val energy = async { cmd("type" to "energy/get_prefs") }
+        val states = entityIDs.value.associateWith { id -> entity(id).value.let { jsonOf("s" to it.state, "a" to it.attributes) } }
+        val byDomain = titles.await()["resources"].obj.orEmpty().mapNotNull { (k, v) ->
+            val parts = k.split('.')
+            if (parts.size == 3 && parts[0] == "component" && parts[2] == "title") parts[1] to v else null
+        }.toMap()
+        jsonOf(
+            "states" to states, "entities" to (reg.await()["entities"] ?: emptyList<Any>()), "areas" to (areas.await() ?: emptyList<Any>()),
+            "devices" to (devices.await() ?: emptyList<Any>()), "titles" to byDomain, "energy" to energy.await(),
+            "strings" to mapOf("helpers" to tr("Helpers"), "energy" to tr("Energy distribution today"), "device" to tr("Unnamed device")),
+        )
+    }
 
     suspend fun history(entityIDs: List<String>, hours: Double): Map<String, List<Pair<Instant, String>>> {
         val end = Clock.now()

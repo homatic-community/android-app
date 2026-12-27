@@ -58,6 +58,7 @@ import com.istvanmakary.homatic.core.get
 import com.istvanmakary.homatic.core.jsonOf
 import com.istvanmakary.homatic.core.lovelace.Actions
 import com.istvanmakary.homatic.core.string
+import com.istvanmakary.homatic.core.tr
 import com.istvanmakary.homatic.ui.LocalStillFrames
 import com.istvanmakary.homatic.ui.LocalStore
 import com.istvanmakary.homatic.ui.entityState
@@ -200,6 +201,12 @@ fun EntitiesCard(config: JSON) {
         Column {
             config["title"].string?.let { Text(it, style = Typo.cardTitle, color = palette.primary, modifier = Modifier.padding(bottom = 6.dp)) }
             config["entities"].array.orEmpty().forEach { row -> EntitiesCardRow(row) }
+            // A `buttons` footer (scenes on the generated default dashboard): its entities as rows below a divider.
+            val footer = config["footer"]["entities"].array.orEmpty()
+            if (footer.isNotEmpty()) {
+                Box(Modifier.padding(vertical = 4.dp).fillMaxWidth().height(0.5.dp).background(palette.separator))
+                footer.forEach { row -> (row.string ?: row["entity"].string)?.let { EntityRow(it, jsonOf("entity" to it)) } }
+            }
         }
     }
 }
@@ -248,6 +255,13 @@ fun EntityRow(id: String, config: JSON) {
                         },
                     contentAlignment = Alignment.CenterEnd,
                 ) { Switch(checked = e.state == "on", onCheckedChange = { store.toggle(e) }) }
+            } else if (e.domain in setOf("button", "input_button", "script", "scene") && !e.isUnavailable && attr == null) {
+                // Like the frontend's scene / script / button rows: a button instead of the last-triggered time.
+                androidx.compose.material3.FilledTonalButton(
+                    onClick = { store.toggle(e) },
+                    contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 14.dp, vertical = 0.dp),
+                    modifier = Modifier.height(32.dp),
+                ) { Text(tr("Run"), style = Typo.rowValue) }
             } else {
                 Text(
                     if (attr != null) Format.attributeText(e, attr) ?: "–" else Format.stateText(e),
@@ -369,7 +383,13 @@ fun PictureEntityCard(config: JSON) {
         Box(Modifier.fillMaxWidth().aspectRatio(TileLogic.aspectRatio(config["aspect_ratio"].string).toFloat()).background(palette.primary.copy(alpha = 0.08f))) {
             // The frame keeps the card's ratio; the image keeps its own and is cropped (cover) or letterboxed (contain).
             // CameraFeed: the picture reloaded every 10 s, with the shared live stream on top for `camera_view: live`.
-            CameraFeed(id, config["fit_mode"].string == "contain", config["camera_view"].string == "live", Modifier.matchParentSize())
+            if (e.domain == "person" && e.attributes["entity_picture"] == null) {
+                // A person without a picture: initials, like the frontend's generated avatar.
+                Text(com.istvanmakary.homatic.core.cards.PictureCardsLogic.initials(e.name), color = palette.secondary,
+                    fontSize = 34.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold, modifier = Modifier.align(Alignment.Center))
+            } else {
+                CameraFeed(id, config["fit_mode"].string == "contain", config["camera_view"].string == "live", Modifier.matchParentSize())
+            }
             if (config["show_name"].bool != false) {
                 Text(
                     config["name"].string ?: e.name, style = Typo.caption, color = palette.primary,

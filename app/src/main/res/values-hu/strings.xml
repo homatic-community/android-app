@@ -197,6 +197,7 @@
     <string name="enabled" formatted="false">Bekapcsolva</string>
     <string name="end" formatted="false">Vég</string>
     <string name="energy_distribution" formatted="false">Energiaáramlás</string>
+    <string name="energy_distribution_today" formatted="false">Mai energiaelosztás</string>
     <string name="energy_usage" formatted="false">Energiafelhasználás</string>
     <string name="entities" formatted="false">Entitások</string>
     <string name="entities_follow_each_card_s_configuration_editin_1dd32f" formatted="false">Az entitások a kártyák beállítását követik: ha szerkesztesz egy kártyát, azzal azt is módosítod, mit lát.</string>
@@ -247,6 +248,7 @@
     <string name="heating_x">Fűtés %1$s</string>
     <string name="heating_per_day" formatted="false">Fűtés naponta</string>
     <string name="heating_time" formatted="false">Fűtés</string>
+    <string name="helpers" formatted="false">Segítők</string>
     <string name="hide_speakers" formatted="false">Hangszórók elrejtése</string>
     <string name="history_24_hours" formatted="false">Előzmények (24 óra)</string>
     <string name="history_from_x">Előzmények ettől: %1$s</string>
@@ -705,7 +707,6 @@
     <string name="this_card_stopped_responding_and_was_turned_off" formatted="false">Ez a kártya nem válaszolt, ezért kikapcsoltuk.</string>
     <string name="this_card_was_reloaded" formatted="false">Ez a kártya újratöltődött.</string>
     <string name="this_dashboard_has_no_views" formatted="false">Ebben a dashboardban nincs nézet.</string>
-    <string name="this_dashboard_hasn_t_been_set_up_in_home_assist_abccb9" formatted="false">Ez a dashboard még nincs beállítva a Home Assistantban. Nyisd meg a Home Assistantban, válaszd a ⋮ → Dashboard szerkesztése → Vezérlés átvétele menüt, majd töltsd újra itt.</string>
     <string name="this_dashboard_is_generated_by_the_x_strategy_wh_aa7071">Ezt a dashboardot a(z) „%1$s” strategy generálja, amit az app még nem támogat.</string>
     <string name="this_device_s_webview_is_too_old_for_the_home_as_d079ae" formatted="false">Az eszköz WebView-ja túl régi a Home Assistant beállításokhoz. Frissítsd az Android System WebView-t.</string>
     <string name="this_month" formatted="false">ebben a hónapban</string>
@@ -764,6 +765,7 @@
     <string name="unlocked_x">%1$s feloldva.</string>
     <string name="unlocks_a_lock_or_opens_a_cover_asks_for_face_id_bc04f6" formatted="false">Felold egy zárat vagy kinyit egy redőnyt, kaput. Előbb Face ID-t vagy kódot kér.</string>
     <string name="unmute" formatted="false">Némítás ki</string>
+    <string name="unnamed_device" formatted="false">Névtelen eszköz</string>
     <string name="up_next" formatted="false">Következik</string>
     <string name="update" formatted="false">Frissítés</string>
     <string name="update_x_x_asks_for_more_access">A(z) %1$s → %2$s frissítés több hozzáférést kér</string>

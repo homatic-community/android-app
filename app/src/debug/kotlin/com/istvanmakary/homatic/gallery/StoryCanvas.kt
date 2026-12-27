@@ -17,6 +17,8 @@ import com.istvanmakary.homatic.ui.onboarding.PushPermission
 import com.istvanmakary.homatic.ui.onboarding.ServerStatus
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
+import com.istvanmakary.homatic.core.JSON
 import com.istvanmakary.homatic.AppSettings
 import com.istvanmakary.homatic.core.Clock
 import com.istvanmakary.homatic.core.profile.AppLanguage
@@ -44,7 +46,6 @@ import java.time.Instant
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import com.istvanmakary.homatic.core.bool
 import com.istvanmakary.homatic.core.double
@@ -110,10 +111,17 @@ fun StoryCanvas(story: Story, store: HAStore, width: Double, dark: Boolean) {
                         Box(Modifier.fillMaxWidth().height(preset.height.dp).clip(RoundedCornerShape(12.dp))) { MusicStoryScreen(preset) }
                     }
                     "strategy" -> Box(Modifier.fillMaxWidth().height((story.kind["height"].double ?: 800.0).dp).padding(12.dp)) {
-                        val view = remember(store) {
-                            runCatching { DashboardStrategy.resolve(story.config, store.entityIDs.value, { store.entity(it).value }, store::isSecondary)["views"][0] }
+                        // Like DashboardScreen: once connected, and again when the states arrive.
+                        val epoch by store.epoch.collectAsState()
+                        val ids by store.entityIDs.collectAsState()
+                        val view by produceState<Result<JSON?>?>(null, store, epoch, ids.size) {
+                            if (epoch == 0) return@produceState
+                            value = runCatching {
+                                DashboardStrategy.resolve(story.config, store.entityIDs.value, { store.entity(it).value }, store::isSecondary,
+                                    store::defaultDashboardInput)["views"][0]
+                            }
                         }
-                        view.getOrNull()?.let { ViewRenderer(it) } ?: LoadError(view.exceptionOrNull()?.message ?: "")
+                        view?.let { v -> v.getOrNull()?.let { ViewRenderer(it) } ?: LoadError(v.exceptionOrNull()?.message ?: "") }
                     }
                     else -> Box(Modifier.padding(12.dp)) {
                         when (story.kindType) {

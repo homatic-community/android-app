@@ -11,6 +11,8 @@ sealed class HAError(message: String, val kind: String) : Exception(message) {
     class NotConnected : HAError(tr("Not connected"), "notConnected")
     class AuthFailed(val detail: String) : HAError(tr("Authentication failed: %@", detail), "authFailed")
     class Server(detail: String) : HAError(detail, "server")
+    /** `lovelace/config` of a dashboard nobody took control of (`config_not_found`). */
+    class ConfigNotFound : HAError(tr("No config found."), "configNotFound")
     class Timeout : HAError(tr("The server is not responding"), "timeout")
     class NotHome : HAError(tr("The local address is unreachable and no remote address is set"), "notHome")
 }

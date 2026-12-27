@@ -129,7 +129,7 @@ class MockBackend(
         when (msg["type"].string ?: "") {
             "lovelace/config" -> return locked {
                 val key = msg["url_path"].string ?: "lovelace"
-                dashboards[key] ?: throw HAError.Server("Config not found.")
+                dashboards[key] ?: throw HAError.ConfigNotFound()
             }
             "lovelace/dashboards/list" -> return JsonArray(dashboardList)
             "frontend/get_user_data" -> return jsonOf("value" to (sidebar ?: JsonNull))
@@ -140,6 +140,12 @@ class MockBackend(
             "history/history_during_period" -> return locked { historyResponse(msg) }
             "recorder/statistics_during_period" -> return locked { statisticsResponse(msg) }
             "logbook/get_events" -> return locked { logbookResponse(msg) }
+            // Integration titles (`category: title`) of the common domains, English like a fresh server.
+            "frontend/get_translations" -> return jsonOf("resources" to mapOf(
+                "light" to "Light", "switch" to "Switch", "sensor" to "Sensor", "binary_sensor" to "Binary sensor",
+                "cover" to "Cover", "fan" to "Fan", "lock" to "Lock", "scene" to "Scene", "person" to "Person",
+                "climate" to "Climate", "media_player" to "Media player", "weather" to "Weather", "camera" to "Camera",
+            ).entries.associate { (d, t) -> "component.$d.title" to t })
             "energy/get_prefs" -> return jsonOf(
                 "energy_sources" to listOf(
                     jsonOf("type" to "grid", "stat_energy_from" to GRID_IMPORT, "stat_energy_to" to GRID_EXPORT),

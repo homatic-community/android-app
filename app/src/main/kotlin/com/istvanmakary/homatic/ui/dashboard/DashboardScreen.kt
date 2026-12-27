@@ -104,7 +104,7 @@ fun DashboardScreen(dashboard: DashboardInfo, onOpenDashboard: (DashboardInfo) -
         val started = System.currentTimeMillis()
         try {
             val raw = store.dashboardConfig(dashboard.urlPath)
-            val c = DashboardStrategy.resolve(raw, store.entityIDs.value, { store.entity(it).value }, store::isSecondary)
+            val c = DashboardStrategy.resolve(raw, store.entityIDs.value, { store.entity(it).value }, store::isSecondary, store::defaultDashboardInput)
             config = c
             ctx.indexPopups(c)
             error = null
