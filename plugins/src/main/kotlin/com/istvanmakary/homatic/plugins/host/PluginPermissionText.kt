@@ -67,6 +67,20 @@ object PluginPermissionText {
                     val what = i.deviceClass?.let { "${i.domain} ($it)" } ?: i.domain
                     out += PermissionLine(PermissionLine.Kind.entities, tr("See every %@ entity", what), domainExamples(i.domain, i.deviceClass, store), isNew(i))
                 }
+                i is Item.Prefixes -> {
+                    // What the prefixes in this plugin's cards cover right now.
+                    val stems = cards.flatMap { PluginCapabilities("", permissions, it).prefixGrants }.map { it.substringAfter('.') }.toSortedSet()
+                    val detail = if (stems.isEmpty()) i.domains.joinToString(", ") else "${stems.joinToString(", ")} (${i.domains.joinToString(", ")})"
+                    out += PermissionLine(PermissionLine.Kind.entities, tr("See the entities whose id starts with the prefix set in the card"), detail, isNew(i))
+                }
+                i is Item.Devices -> {
+                    val registry = store.registry
+                    val ids = cards.flatMap { c ->
+                        val caps = PluginCapabilities("", permissions, c, { store.entity(it).value.deviceClass }, store.entityIDs.value) { registry[it]?.deviceID }
+                        registry.filter { (id, r) -> r.deviceID?.let { it in caps.grantedDevices } == true && caps.canRead(id) }.keys
+                    }.toSet()
+                    out += PermissionLine(PermissionLine.Kind.entities, tr("See the entities of the device set in the card"), deviceExamples(ids, i.domains, store), isNew(i))
+                }
                 i is Item.SensitiveDomain && i.domain == "calendar" && sensitive.isEmpty() ->
                     out += PermissionLine(PermissionLine.Kind.sensitive, tr("See the events of calendars named in the card"), null, isNew(i))
                 i is Item.Network -> out += PermissionLine(PermissionLine.Kind.other, tr("Connect to %@", i.host), null, isNew(i))
@@ -82,6 +96,14 @@ object PluginPermissionText {
         if (ids.isEmpty()) return null
         val names = ids.take(5).joinToString(", ") { store.existingEntity(it)?.name ?: it }
         return if (ids.size > 5) tr("%@ and %lld more", names, ids.size - 5) else names
+    }
+
+    /** A few entity names of a device grant, or its domains when no card names a device yet. */
+    fun deviceExamples(ids: Set<String>, domains: List<String>, store: HAStore): String {
+        if (ids.isEmpty()) return domains.joinToString(", ")
+        val sorted = ids.sorted()
+        val names = sorted.take(5).joinToString(", ") { store.existingEntity(it)?.name ?: it }
+        return if (sorted.size > 5) tr("%@ and %lld more", names, sorted.size - 5) else names
     }
 
     /** "light.turn_off" → "Turn off (light)". */

@@ -77,6 +77,8 @@ class MockBackend(
     /** `config/area_registry/list` rows ({area_id, name, picture?}). */
     var areas: List<JSON> = areas
     var floors: List<JSON> = emptyList()
+    /** `config/device_registry/list` rows ({id, name, name_by_user?, manufacturer?, model?, area_id?}). */
+    var devices: List<JSON> = emptyList()
     /** To-do lists: entity_id → items ({uid, summary, status, due?}). Unlisted lists get a few generated items. */
     val todoItems: MutableMap<String, List<JSON>> = HashMap()
 
@@ -155,7 +157,7 @@ class MockBackend(
                     .firstOrNull { it["entity_picture"] != null }?.get("user_id").string ?: "mock"
                 jsonOf("id" to me, "name" to "Demo", "is_admin" to true, "is_owner" to true)
             }
-            "config/device_registry/list" -> return JsonArray(emptyList())
+            "config/device_registry/list" -> return JsonArray(devices)
             "config/floor_registry/list" -> return JsonArray(floors)
             "homatic_hello/greeting" -> return locked {
                 callLog += "homatic_hello/greeting"

@@ -11,6 +11,7 @@ import com.istvanmakary.homatic.plugins.strictString
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -286,6 +287,95 @@ object PluginConfigPath {
             cur = o[key] ?: return null
         }
         return cur
+    }
+
+    // MARK: Overrides (SDK 0.2.3)
+
+    /** Keys an override may not pass through or carry: anything that triggers an action (`OVERRIDE_ACTION_KEYS` in @homatic/testing). */
+    private val overrideActionKeys = Regex("(^|_)action$|^actions$|^perform_action$|^service(_data)?$|^data$|^target$|^confirmation$|^navigation_path$|^url(_path)?$")
+    const val maxOverrides = 128
+
+    sealed interface Step { data class Key(val k: String) : Step; data class Index(val i: Int) : Step }
+
+    /** A config path as steps (`cards[2].title` → key cards, index 2, key title); null when malformed. */
+    fun steps(path: String): List<Step>? {
+        if (path.length > maxLength || !pattern.matches(path)) return null
+        val out = ArrayList<Step>()
+        var i = 0
+        while (i < path.length) {
+            val c = path[i]
+            if (c == '.') { i++; continue }
+            if (c == '[') {
+                val next = i + 1
+                if (path[next] == '"') {
+                    val q = path.indexOf('"', next + 1)
+                    if (q < 0) return null
+                    out += Step.Key(path.substring(next + 1, q))
+                    i = q + 2
+                } else {
+                    val close = path.indexOf(']', i)
+                    if (close < 0) return null
+                    out += Step.Index(path.substring(next, close).toIntOrNull() ?: return null)
+                    i = close + 1
+                }
+            } else {
+                var end = i
+                while (end < path.length && path[end] != '.' && path[end] != '[') end++
+                out += Step.Key(path.substring(i, end))
+                i = end
+            }
+        }
+        return out.ifEmpty { null }
+    }
+
+    private val ENTITY_ID = Regex("^[a-z_][a-z0-9_]*\\.[a-z0-9_]+$")
+
+    /** An override value: no action keys anywhere, every entity id readable. */
+    fun overrideValueOK(v: JSON, readable: (String) -> Boolean, depth: Int = 0): Boolean {
+        if (depth > 12) return false
+        return when (v) {
+            is JsonArray -> v.all { overrideValueOK(it, readable, depth + 1) }
+            is JsonObject -> v.all { (k, x) -> k !in forbidden && !overrideActionKeys.containsMatchIn(k) && overrideValueOK(x, readable, depth + 1) }
+            else -> v.strictString?.let { !ENTITY_ID.matches(it) || readable(it) } ?: true
+        }
+    }
+
+    /** Replaces the value at [steps] when the current value is a string holding `${`; null when the path is not allowed. */
+    private fun replacing(j: JSON, steps: List<Step>, value: JSON): JSON? {
+        val first = steps.firstOrNull() ?: return if (j.strictString?.contains("\${") == true) value else null
+        return when {
+            first is Step.Key && j is JsonObject -> {
+                if (first.k in forbidden || overrideActionKeys.containsMatchIn(first.k)) return null
+                val cur = j[first.k] ?: return null
+                val v = replacing(cur, steps.drop(1), value) ?: return null
+                JsonObject(j.toMutableMap().also { it[first.k] = v })
+            }
+            first is Step.Index && j is JsonArray -> {
+                if (first.i !in j.indices) return null
+                val v = replacing(j[first.i], steps.drop(1), value) ?: return null
+                JsonArray(j.toMutableList().also { it[first.i] = v })
+            }
+            else -> null
+        }
+    }
+
+    /**
+     * `ChildCard.overrides` (`[{path, json}]`) applied to the child card's config like the SDK mock: an override must lead
+     * to a templated (`${…}`) string, stay out of action keys, and its value may not hold action keys or name an entity
+     * the card can't read. Others are dropped; the rest apply in order.
+     */
+    fun applyOverrides(card: JSON, overrides: JSON?, readable: (String) -> Boolean): JSON {
+        val list = overrides as? JsonArray ?: return card
+        var out = card
+        for (o in list.take(maxOverrides)) {
+            val path = o["path"].strictString ?: continue
+            val s = steps(path) ?: continue
+            val text = o["json"].strictString ?: continue
+            val value = runCatching { Json.parseToJsonElement(text) }.getOrNull() ?: continue
+            if (!overrideValueOK(value, readable)) continue
+            out = replacing(out, s, value) ?: continue
+        }
+        return out
     }
 
     fun card(config: JSON, path: String): JSON? {

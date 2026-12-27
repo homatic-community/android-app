@@ -436,6 +436,6 @@ private fun PluginChildCard(p: Map<String, JSON>) {
         if (plugin != null) PluginCardView(row, plugin, Modifier.padding(vertical = 4.dp), PluginMount.row)
         else EntitiesCardRow(row)
     } else {
-        PluginConfigPath.card(ctx.config, path)?.let { CardView(it) }
+        PluginConfigPath.card(ctx.config, path)?.let { CardView(PluginConfigPath.applyOverrides(it, p["overrides"]) { id -> ctx.caps?.canRead(id) == true }) }
     }
 }

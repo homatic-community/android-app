@@ -78,6 +78,19 @@ object PluginGallery {
             "secondary" to "{{ states('sensor.nappali_homerseklet') }} °C")))
     }
 
+    /** The `entities.prefixes` (SDK 0.2.3) and `entities.devices` (SDK 0.2.4) consent lines. */
+    private fun deviceConsentPreview(host: PluginHost) {
+        val entry = jsonOf("id" to "story-dev", "version" to "1.0.0", "name" to "Nyomtató", "description" to "Story plugin",
+            "author" to mapOf("name" to "Homatic"), "license" to "MIT", "source" to "https://homatic.app",
+            "cardTypes" to listOf("custom:story-dev-card"), "sdk" to "^0.2.4",
+            "path" to "plugins/story-dev/1.0.0/plugin.tgz", "sha256" to "a".repeat(64), "size" to 1, "kid" to "story", "sig" to "story",
+            "permissions" to mapOf("entities" to mapOf("prefixes" to mapOf("keys" to listOf("prefix"), "domains" to listOf("sensor", "switch")),
+                "devices" to mapOf("keys" to listOf("printer"), "domains" to listOf("sensor", "button", "image"))),
+                "services" to listOf("button.press", "bambu_lab.skip_objects")))
+        val e = RegistryEntry(entry) ?: return
+        host.requestConsent(e, listOf(jsonOf("type" to "custom:story-dev-card", "prefix" to "nappali", "printer" to "printer-device")))
+    }
+
     /** Runs a story's setup on its connected store (installs, registry swaps, consent requests): iOS `Story.prepare`. */
     suspend fun prepare(story: Story, store: HAStore, host: PluginHost) {
         val mock = store.connection.mock as? MockBackend ?: return
@@ -106,6 +119,7 @@ object PluginGallery {
             "lefagyott-bovitmeny" -> host.runForTests(manifest("story-hang"), bundle("for (;;) {}"))
             "hozzajarulas-sablonok" -> templateConsentPreview(host)
             "hozzajarulas-sdk-0-2-jogok" -> consentPreview(host)
+            "hozzajarulas-eszkoz-es-elotag" -> deviceConsentPreview(host)
             "hozzajarulas-uj" -> {
                 host.refresh(force = true)
                 host.detect(helloDashboard)

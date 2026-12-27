@@ -20,6 +20,7 @@ import com.istvanmakary.homatic.plugins.compact
 import com.istvanmakary.homatic.plugins.isStringValue
 import com.istvanmakary.homatic.plugins.jsonBytes
 import com.istvanmakary.homatic.plugins.numberValue
+import com.istvanmakary.homatic.plugins.render.PluginConfigPath
 import com.istvanmakary.homatic.plugins.render.PluginText
 import com.istvanmakary.homatic.plugins.render.maxCalendarDays
 import com.istvanmakary.homatic.plugins.render.maxCalendarEvents
@@ -63,6 +64,7 @@ internal suspend fun PluginRoot.handleData(kind: String, p: JSON, store: HAStore
             "areas" -> areas(store)
             "template" -> template(p)
             "user.match" -> userMatch(p, store)
+            "device" -> device(p, store)
             else -> throw PluginError.Invalid("kind $kind")
         }
     )
@@ -407,6 +409,31 @@ private fun PluginRoot.action(p: JSON, store: HAStore): JSON {
 // MARK: - Areas
 
 /** Areas (and their floors) holding at least one readable entity; each lists only its readable entities. */
+// MARK: - Device (SDK 0.2.4)
+
+/**
+ * `{configPath}` → the device whose id the config holds there, with its readable entities. Only devices granted by
+ * `entities.devices` (the id must be at one of its keys); names come from the user's own registry, sanitized.
+ */
+private suspend fun PluginRoot.device(p: JSON, store: HAStore): JSON {
+    val path = p["configPath"].strictString ?: throw PluginError.Invalid("configPath")
+    val id = PluginConfigPath.resolve(config, path).strictString
+    if (id == null || id !in caps.grantedDevices) throw PluginError.Denied("device")
+    val devices = store.connection.command(jsonOf("type" to "config/device_registry/list")).array.orEmpty()
+    val d = devices.firstOrNull { it["id"].string == id } ?: throw PluginError.Failed("device")
+    fun text(j: JSON?): JSON = j.string?.let { JsonPrimitive(PluginText.sanitize(it, 100, keepNewlines = false)) } ?: JsonNull
+    val registry = store.registry
+    val ents = registry.filter { it.value.deviceID == id && caps.canRead(it.key) }.keys.sorted().map { eid ->
+        val r = registry[eid]
+        jsonOf("entity_id" to eid,
+            "translation_key" to (r?.translationKey?.let { JsonPrimitive(PluginText.sanitize(it, 64, keepNewlines = false)) } ?: JsonNull),
+            "platform" to PluginText.sanitize(r?.platform ?: "unknown", 64, keepNewlines = false))
+    }
+    val name = d["name_by_user"].string ?: d["name"].string ?: ""
+    return jsonOf("id" to id, "name" to PluginText.sanitize(name, 100, keepNewlines = false),
+        "manufacturer" to text(d["manufacturer"]), "model" to text(d["model"]), "entities" to JsonArray(ents))
+}
+
 private suspend fun PluginRoot.areas(store: HAStore): JSON {
     val readable = caps.readable
     if (readable.isEmpty()) return jsonOf("areas" to JsonArray(emptyList()), "floors" to JsonArray(emptyList()))

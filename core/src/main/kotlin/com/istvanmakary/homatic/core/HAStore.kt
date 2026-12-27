@@ -122,6 +122,12 @@ class HAStore(val connection: HAConnection) {
     /** Hidden or diagnostic / config entities (registry): left out of the shortcut / widget catalog. */
     private var secondaryEntities: Set<String> = emptySet()
 
+    /** Entity registry rows that plugins look entities up by (`entities.devices` grants, `useDevice`). */
+    data class RegistryEntry(val deviceID: String?, val translationKey: String?, val platform: String?)
+
+    /** entity id → its registry device, translation key and integration (from `list_for_display`). */
+    @Volatile var registry: Map<String, RegistryEntry> = emptyMap(); private set
+
     /** After every connect (catalog save, widget sync). */
     var onSynced: (suspend (HAStore) -> Unit)? = null
     /** Entities that changed (widget sync, ongoing notification). */
@@ -231,8 +237,10 @@ class HAStore(val connection: HAConnection) {
         val playerByDevice = HashMap<String, String>()
         val buttonByDevice = HashMap<String, String>()
         val secondary = HashSet<String>()
+        val reg = HashMap<String, RegistryEntry>()
         for (e in r["entities"].array.orEmpty()) {
             val id = e["ei"].string ?: continue
+            reg[id] = RegistryEntry(e["di"].string, e["tk"].string, e["pl"].string)
             e["dp"].int?.let { dp -> entity(id).update { it.copy(displayPrecision = dp) } }
             if (e["hb"] != null || e["ec"] != null) secondary += id
             if (e["pl"].string != "music_assistant") continue
@@ -244,6 +252,7 @@ class HAStore(val connection: HAConnection) {
             }
         }
         secondaryEntities = secondary
+        registry = reg
         _music.update { it.copy(players = players, favouriteButton = buttonByDevice.mapNotNull { (di, b) -> playerByDevice[di]?.let { p -> p to b } }.toMap()) }
     }
 

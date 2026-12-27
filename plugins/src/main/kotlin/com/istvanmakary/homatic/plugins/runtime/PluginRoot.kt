@@ -281,6 +281,13 @@ class PluginRoot internal constructor(
         val epoch = store.epoch.value
         if (epoch != lastEpoch) {
             lastEpoch = epoch
+            // (Re)connected: the server's entities and registry may have changed, so store-based grants
+            // (`entities.domains` / `prefixes` / `devices`) are recomputed; what integrations granted stays.
+            val fresh = capabilities(session, config, mountEntity)
+            fresh.keepDerived(caps)
+            val grew = fresh.readable != caps.readable
+            caps = fresh
+            if (grew) entitySnapshot(all = false).takeIf { it.isNotEmpty() }?.let { patch["entities"] = JsonObject(it) }
             patch["epoch"] = JsonPrimitive(epoch)
             resubscribe()
         }
@@ -429,7 +436,7 @@ class PluginRoot internal constructor(
                     Result.success(rule.filter(r, caps.entities))
                 } catch (e: CancellationException) { throw e } catch (e: Exception) { Result.failure(PluginError.Failed("rest")) }
             }
-            "history", "statistics", "logbook", "forecast", "calendar", "action", "areas", "template", "user.match" ->
+            "history", "statistics", "logbook", "forecast", "calendar", "action", "areas", "template", "user.match", "device" ->
                 return handleData(kind, p, store)
             else -> return Result.failure(PluginError.Invalid("kind $kind"))
         }
@@ -512,7 +519,8 @@ class PluginRoot internal constructor(
 
         private fun capabilities(session: PluginSession, config: JSON, mountEntity: String?): PluginCapabilities {
             val store = session.host?.store
-            val caps = PluginCapabilities(session.manifest, config, { store?.entity(it)?.value?.deviceClass }, store?.entityIDs?.value.orEmpty())
+            val caps = PluginCapabilities(session.manifest, config, { store?.entity(it)?.value?.deviceClass }, store?.entityIDs?.value.orEmpty(),
+                                          { store?.registry?.get(it)?.deviceID })
             if (mountEntity != null) caps.grantMountEntity(mountEntity, store?.entity(mountEntity)?.value?.deviceClass)
             return caps
         }

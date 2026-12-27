@@ -28,6 +28,7 @@ class PluginCapabilities(
     config: JSON,
     deviceClass: (String) -> String? = { null },
     allEntities: Collection<String> = emptyList(),
+    deviceOf: (String) -> String? = { null },
 ) {
     /** A service call that passed [checkService]. */
     class ServiceCall(val domain: String, val service: String, val data: Map<String, JSON>)
@@ -45,6 +46,14 @@ class PluginCapabilities(
     val weatherRadar: Boolean
     /** `entities.domains`: every (non-sensitive) entity of these domains / device classes is readable. */
     val domainGrants: List<DomainGrant>
+    /** `entities.prefixes` (SDK 0.2.3): `<domain>.<prefix>` stems from the config; matching entities are readable. */
+    val prefixGrants: List<String>
+    /**
+     * `entities.devices` (SDK 0.2.4): device ids from the config whose entities (of [deviceDomains]) are readable, and
+     * which service calls may name as `device_id`.
+     */
+    val grantedDevices: Set<String>
+    val deviceDomains: Set<String>
     /** The manifest's own service list (before filtering): `useAction` toggles accept `homeassistant.toggle` there. */
     val manifestServices: List<String>
     /** `entities.sensitiveDomains` of the manifest. */
@@ -60,8 +69,9 @@ class PluginCapabilities(
     /** Everything the card may read: config entities plus derived ones. */
     val readable: Set<String> get() = entities + derivedEntities
 
-    constructor(manifest: PluginManifest, config: JSON, deviceClass: (String) -> String? = { null }, allEntities: Collection<String> = emptyList()) :
-        this(manifest.id, manifest.permissions, config, deviceClass, allEntities)
+    constructor(manifest: PluginManifest, config: JSON, deviceClass: (String) -> String? = { null }, allEntities: Collection<String> = emptyList(),
+                deviceOf: (String) -> String? = { null }) :
+        this(manifest.id, manifest.permissions, config, deviceClass, allEntities, deviceOf)
 
     data class DomainGrant(val domain: String, val deviceClass: String?) {
         fun matches(id: String, deviceClass: String?): Boolean = domain(id) == domain && (this.deviceClass == null || this.deviceClass == deviceClass)
@@ -107,7 +117,28 @@ class PluginCapabilities(
             }
         }
         domainGrants = grants
-        entities = ids + extra + byDomain
+        // Prefix grants: `<domain>.<prefix>` stems; the entity must be longer than the stem. Never sensitive.
+        val ps = prefixSpec(p)
+        val stems = LinkedHashSet<String>()
+        for (k in ps.first) for (v in scanStrings(config, k)) {
+            val pr = parsePrefix(v) ?: continue
+            for (d in ps.second) if (pr.first == null || pr.first == d) stems += "$d.${pr.second}"
+        }
+        prefixGrants = stems.sorted()
+        // Device grants: entities of the listed domains on a device the config names. Never sensitive.
+        val ds = deviceSpec(p)
+        val devices = ds.first.flatMap { scanStrings(config, it) }.filter(::isDeviceID).toSet()
+        grantedDevices = devices
+        deviceDomains = ds.second.toSet()
+        val byStore = LinkedHashSet<String>()
+        if (prefixGrants.isNotEmpty() || devices.isNotEmpty()) {
+            for (id in allEntities) {
+                if (!isEntityID(id) || isSensitive(id, deviceClass(id))) continue
+                if (prefixGrants.any { id.startsWith(it) && id.length > it.length }) { byStore += id; continue }
+                if (domain(id) in deviceDomains && deviceOf(id)?.let { it in devices } == true) byStore += id
+            }
+        }
+        entities = ids + extra + byDomain + byStore
         this.sensitive = sensitive
 
         val svc = LinkedHashSet(manifestServices.filter { s -> neverGranted.none { s.startsWith(it) } })
@@ -138,12 +169,20 @@ class PluginCapabilities(
         if (t != null && !t.isNull) {
             val to = t.obj ?: return Result.failure(PluginError.Invalid("target"))
             for ((k, v) in to) {
-                if (k != "entity_id") return Result.failure(PluginError.Denied("target $k"))
-                data["entity_id"] = merge(data["entity_id"], v)
+                if (k != "entity_id" && k != "device_id") return Result.failure(PluginError.Denied("target $k"))
+                data[k] = merge(data[k], v)
             }
         }
         if (containsTemplate(JsonObject(data))) return Result.failure(PluginError.Denied("template in service data"))
-        data.keys.firstOrNull { it in targetKeysDenied }?.let { return Result.failure(PluginError.Denied("target $it")) }
+        // A device target only for a device granted through `entities.devices` (SDK 0.2.4).
+        var deviceTarget = false
+        data["device_id"]?.let { d ->
+            val ids = entityList(d)
+            if (ids.isNullOrEmpty() || !ids.all { it in grantedDevices }) return Result.failure(PluginError.Denied("target device_id"))
+            deviceTarget = true
+        }
+        data.keys.firstOrNull { it in targetKeysDenied && it != "device_id" }?.let { return Result.failure(PluginError.Denied("target $it")) }
+        if (deviceTarget && data["entity_id"] == null) return Result.success(ServiceCall(domain, service, data))
         val targets = entityList(data["entity_id"])
         if (targets.isNullOrEmpty()) return Result.failure(PluginError.Denied("service without an entity target"))
         targets.firstOrNull { it !in entities && it !in derivedEntities }?.let { return Result.failure(PluginError.Denied("target $it not allowed")) }
@@ -164,6 +203,12 @@ class PluginCapabilities(
 
     /** `useAction` toggle: the entity's `<domain>.toggle` or `homeassistant.toggle` is in the manifest. */
     fun canToggle(id: String): Boolean = canRead(id) && ("${domain(id)}.toggle" in services || "homeassistant.toggle" in manifestServices)
+
+    /** After the store's entities or registry changed: keeps what integration responses granted. */
+    fun keepDerived(old: PluginCapabilities) {
+        derivedEntities = old.derivedEntities - entities
+        grantedIDs = old.grantedIDs
+    }
 
     /** Adds what a response of `profile` granted. Returns true when new entities became readable. */
     fun add(g: IntegrationProfile.Grants, profile: String): Boolean {
@@ -199,6 +244,35 @@ class PluginCapabilities(
             val list = p["entities"]["configKeys"].array ?: return defaultConfigKeys
             return list.mapNotNull { it.string }.filter(::isConfigKeyPath).take(maxConfigKeys)
         }
+
+        private val GRANT_DOMAIN = Regex("^[a-z_]{2,32}$")
+        private fun grantSpec(g: JSON?): Pair<List<String>, List<String>> {
+            val keys = g["keys"].array.orEmpty().mapNotNull { it.string }.filter(::isConfigKeyPath).take(16)
+            val domains = g["domains"].array.orEmpty().mapNotNull { it.string }
+                .filter { GRANT_DOMAIN.matches(it) && it !in sensitiveDomains && it != "cover" }.take(8)
+            return keys to domains
+        }
+
+        /** `entities.prefixes` keys/domains (malformed ones ignored); sensitive domains never. */
+        fun prefixSpec(p: JSON): Pair<List<String>, List<String>> = grantSpec(p["entities"]["prefixes"])
+
+        /** `entities.devices` keys/domains, same rules as prefixes. */
+        fun deviceSpec(p: JSON): Pair<List<String>, List<String>> = grantSpec(p["entities"]["devices"])
+
+        private val PREFIX = Regex("^(?:([a-z_][a-z0-9_]*)\\.)?([a-z0-9_]{4,200})$")
+
+        /**
+         * An entity id prefix from the config, like `parseEntityPrefix` in `@homatic/testing`: `jk_bms` or `sensor.jk_bms`
+         * (that domain only), at least 4 characters; the stem ends with `_`.
+         */
+        fun parsePrefix(v: String): Pair<String?, String>? {
+            val m = PREFIX.matchEntire(v.trim()) ?: return null
+            val pre = m.groupValues[2]
+            return m.groups[1]?.value to (if (pre.endsWith("_")) pre else pre + "_")
+        }
+
+        private val DEVICE_ID = Regex("^[A-Za-z0-9_-]{1,64}$")
+        fun isDeviceID(s: String): Boolean = DEVICE_ID.matches(s)
 
         /** `servicesFromConfig.keys`: malformed ones are ignored, at most 24. */
         fun serviceConfigKeys(p: JSON): List<String> =

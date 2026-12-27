@@ -126,6 +126,10 @@ object PluginPermissions {
         data object WeatherRadar : Item
         /** `entities.domains`: domain, optional device class. */
         data class Domain(val domain: String, val deviceClass: String?) : Item
+        /** `entities.prefixes` (SDK 0.2.3): config keys and the domains they grant. */
+        data class Prefixes(val keys: List<String>, val domains: List<String>) : Item
+        /** `entities.devices` (SDK 0.2.4): config keys and the domains they grant. */
+        data class Devices(val keys: List<String>, val domains: List<String>) : Item
     }
 
     fun integrations(p: JSON): List<String> = p["integrations"].array.orEmpty().mapNotNull { it.string }
@@ -137,6 +141,8 @@ object PluginPermissions {
         out += e["extra"].array.orEmpty().mapNotNull { it.string }.map(Item::Entity)
         out += e["sensitiveDomains"].array.orEmpty().mapNotNull { it.string }.map(Item::SensitiveDomain)
         out += PluginCapabilities.DomainGrant.parse(p).map { Item.Domain(it.domain, it.deviceClass) }
+        PluginCapabilities.prefixSpec(p).let { (k, d) -> if (k.isNotEmpty() && d.isNotEmpty()) out += Item.Prefixes(k, d.sorted()) }
+        PluginCapabilities.deviceSpec(p).let { (k, d) -> if (k.isNotEmpty() && d.isNotEmpty()) out += Item.Devices(k, d.sorted()) }
         if (p["history"].bool == true) out += Item.History
         if (p["templates"].bool == true) out += Item.Templates
         if (p["weatherRadar"].bool == true) out += Item.WeatherRadar

@@ -489,7 +489,7 @@ class PluginHost(
 
     companion object {
         /** The runtime prelude's version (homatic-sdk); manifests' `sdk` ranges are checked against it. */
-        val runtimeVersion = SemVer("0.2.2")!!
+        val runtimeVersion = SemVer("0.2.4")!!
 
         /** Plugin console output (debug level) goes to the diagnostics log. Set by the app for debug builds only. */
         @Volatile var debugLogging = false

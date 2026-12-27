@@ -108,10 +108,19 @@
     <string name="climate" formatted="false">Climate</string>
     <string name="close" formatted="false">Close</string>
     <string name="closed" formatted="false">Closed</string>
+    <string name="cloud_coverage" formatted="false">Cloud coverage</string>
     <string name="code" formatted="false">Code</string>
     <string name="coffee_maker" formatted="false">Coffee maker</string>
     <string name="community_extensions" formatted="false">Community extensions</string>
     <string name="community_plugins_are_reviewed_and_signed_by_hom_600227" formatted="false">Community plugins are reviewed and signed by Homatic. They run in a sandbox and can only do what is listed above.</string>
+    <string name="compass_e" formatted="false">E</string>
+    <string name="compass_n" formatted="false">N</string>
+    <string name="compass_ne" formatted="false">NE</string>
+    <string name="compass_nw" formatted="false">NW</string>
+    <string name="compass_s" formatted="false">S</string>
+    <string name="compass_se" formatted="false">SE</string>
+    <string name="compass_sw" formatted="false">SW</string>
+    <string name="compass_w" formatted="false">W</string>
     <string name="compatibility_x_x_cards_x">Compatibility: %1$d / %2$d cards (%3$d%%)</string>
     <string name="completed_x">Completed (%1$d)</string>
     <string name="confirm_it_s_you" formatted="false">Confirm it\'s you</string>
@@ -147,6 +156,7 @@
     <string name="current_network" formatted="false">Current network</string>
     <string name="custom_bypass" formatted="false">Custom bypass</string>
     <string name="custom_dashboards" formatted="false">Custom dashboards</string>
+    <string name="daily" formatted="false">Daily</string>
     <string name="daily_average" formatted="false">Daily average</string>
     <string name="daily_change" formatted="false">Daily change</string>
     <string name="daily_metrics" formatted="false">Daily metrics</string>
@@ -158,12 +168,14 @@
     <string name="decrease" formatted="false">Decrease</string>
     <string name="default_" formatted="false">Default</string>
     <string name="detailed_thermostat_history_only_covers_a_few_da_2da88b" formatted="false">Detailed thermostat history only covers a few days – pick 24 hours or 7 days.</string>
+    <string name="details" formatted="false">Details</string>
     <string name="details_and_source" formatted="false">Details and source</string>
     <string name="detected" formatted="false">Detected</string>
     <string name="device" formatted="false">Device</string>
     <string name="device_state" formatted="false">Device State</string>
     <string name="device_usage" formatted="false">Device usage</string>
     <string name="devices" formatted="false">Devices</string>
+    <string name="dew_point_x_x">Dew point %1$s %2$s</string>
     <string name="diagnostics" formatted="false">Diagnostics</string>
     <string name="disarm" formatted="false">Disarm</string>
     <string name="disconnected" formatted="false">Disconnected</string>
@@ -203,14 +215,17 @@
     <string name="favorite_artists" formatted="false">Favorite artists</string>
     <string name="favorite_playlists" formatted="false">Favorite playlists</string>
     <string name="favorite_radio" formatted="false">Favorite radio</string>
+    <string name="favorites" formatted="false">Favorites</string>
     <string name="favorites_only" formatted="false">Favorites only</string>
     <string name="feedback" formatted="false">Feedback</string>
+    <string name="feels_like" formatted="false">Feels like</string>
     <string name="file" formatted="false">File</string>
     <string name="filter" formatted="false">Filter</string>
     <string name="finish" formatted="false">Finish</string>
     <string name="follow_in_live_activity" formatted="false">Follow in Live Activity</string>
     <string name="follow_in_notification" formatted="false">Follow in notification</string>
     <string name="followed_devices" formatted="false">Followed devices</string>
+    <string name="forecast" formatted="false">Forecast</string>
     <string name="forgotten_albums" formatted="false">Forgotten albums</string>
     <string name="forgotten_artists" formatted="false">Forgotten artists</string>
     <string name="forgotten_tracks" formatted="false">Forgotten tracks</string>
@@ -224,6 +239,7 @@
     <string name="get_the_state_of_entity" formatted="false">Get the state of ${entity}</string>
     <string name="grid" formatted="false">Grid</string>
     <string name="grouping" formatted="false">Grouping</string>
+    <string name="gusts_x_x">Gusts %1$s %2$s</string>
     <string name="ha_profile_security_long_lived_access_tokens_the_bb1102" formatted="false">HA → Profile → Security → Long-lived access tokens. The token is stored in the Android Keystore, only on this device.</string>
     <string name="ha_profile_security_long_lived_access_tokens_the_a62ea8" formatted="false">HA → Profile → Security → Long-lived access tokens. The token is stored in the Keychain, only on this device.</string>
     <string name="heating" formatted="false">Heating</string>
@@ -246,6 +262,7 @@
     <string name="home_consumption" formatted="false">Home consumption</string>
     <string name="home_network" formatted="false">Home network</string>
     <string name="home_wi_fi" formatted="false">Home Wi-Fi</string>
+    <string name="hourly" formatted="false">Hourly</string>
     <string name="hourly_change" formatted="false">Hourly change</string>
     <string name="hours" formatted="false">Hours</string>
     <string name="how_do_you_like_homatic" formatted="false">How do you like Homatic?</string>
@@ -346,8 +363,10 @@
     <string name="new_" formatted="false">New</string>
     <string name="next" formatted="false">Next</string>
     <string name="next_frame" formatted="false">Next frame</string>
+    <string name="night" formatted="false">Night</string>
     <string name="no_cards" formatted="false">No cards</string>
     <string name="no_community_plugins_installed_when_a_dashboard_6fe927" formatted="false">No community plugins installed. When a dashboard uses a card that a plugin can show, Homatic asks you first.</string>
+    <string name="no_config_found" formatted="false">No config found.</string>
     <string name="no_data" formatted="false">No data</string>
     <string name="no_data_in_this_period" formatted="false">No data in this period</string>
     <string name="no_events" formatted="false">No events</string>
@@ -445,6 +464,7 @@
     <string name="pop_up_notifications" formatted="false">Pop-up notifications</string>
     <string name="power" formatted="false">Power</string>
     <string name="preset" formatted="false">Preset</string>
+    <string name="pressure" formatted="false">Pressure</string>
     <string name="previous" formatted="false">Previous</string>
     <string name="previous_frame" formatted="false">Previous frame</string>
     <string name="problem" formatted="false">Problem</string>
@@ -481,6 +501,7 @@
     <string name="remote_elsewhere" formatted="false">Remote elsewhere</string>
     <string name="remove" formatted="false">Remove</string>
     <string name="remove_x">Remove %1$s?</string>
+    <string name="remove_from_favorites" formatted="false">Remove from favorites</string>
     <string name="remove_the_client_certificate" formatted="false">Remove the client certificate?</string>
     <string name="removed" formatted="false">Removed</string>
     <string name="removed_by_homatic_x">Removed by Homatic: %1$s</string>
@@ -508,6 +529,8 @@
     <string name="see_past_values_of_these_entities" formatted="false">See past values of these entities</string>
     <string name="see_sensitive_entities" formatted="false">See sensitive entities</string>
     <string name="see_the_entities_named_in_the_card" formatted="false">See the entities named in the card</string>
+    <string name="see_the_entities_of_the_device_set_in_the_card" formatted="false">See the entities of the device set in the card</string>
+    <string name="see_the_entities_whose_id_starts_with_the_prefix_c13f57" formatted="false">See the entities whose id starts with the prefix set in the card</string>
     <string name="see_the_events_of_calendars_named_in_the_card" formatted="false">See the events of calendars named in the card</string>
     <string name="selection" formatted="false">Selection</string>
     <string name="self_consumed_solar_energy" formatted="false">Self-consumed solar energy</string>
@@ -648,6 +671,7 @@
     <string name="target" formatted="false">Target</string>
     <string name="target_x_x">Target: %1$s %2$s</string>
     <string name="tells_the_current_state_of_a_home_assistant_devi_a40eb2" formatted="false">Tells the current state of a Home Assistant device or sensor.</string>
+    <string name="temperature_24_hours" formatted="false">Temperature (24 hours)</string>
     <string name="temperature_and_heating" formatted="false">Temperature and heating</string>
     <string name="test_notification" formatted="false">Test notification</string>
     <string name="text_size" formatted="false">Text size</string>
@@ -679,6 +703,7 @@
     <string name="this_card_stopped_responding_and_was_turned_off" formatted="false">This card stopped responding and was turned off.</string>
     <string name="this_card_was_reloaded" formatted="false">This card was reloaded.</string>
     <string name="this_dashboard_has_no_views" formatted="false">This dashboard has no views.</string>
+    <string name="this_dashboard_hasn_t_been_set_up_in_home_assist_abccb9" formatted="false">This dashboard hasn\'t been set up in Home Assistant yet. Open it in Home Assistant, choose ⋮ → Edit dashboard → Take control, then reload here.</string>
     <string name="this_dashboard_is_generated_by_the_x_strategy_wh_aa7071">This dashboard is generated by the “%1$s” strategy, which the app doesn\'t support yet.</string>
     <string name="this_device_s_webview_is_too_old_for_the_home_as_d079ae" formatted="false">This device\'s WebView is too old for the Home Assistant settings. Update Android System WebView.</string>
     <string name="this_month" formatted="false">this month</string>
@@ -725,6 +750,7 @@
     <string name="turns_a_light_switch_or_fan_on_or_off" formatted="false">Turns a light, switch or fan on or off.</string>
     <string name="turns_off_a_home_assistant_device_closes_a_cover_8306ff" formatted="false">Turns off a Home Assistant device, closes a cover or locks a lock.</string>
     <string name="turns_on_a_home_assistant_device_opens_a_cover_o_c36ef4" formatted="false">Turns on a Home Assistant device, opens a cover or runs a scene.</string>
+    <string name="twice_daily" formatted="false">Twice daily</string>
     <string name="unavailable" formatted="false">Unavailable</string>
     <string name="under_profile" formatted="false">Under Profile</string>
     <string name="under_profile_hidden" formatted="false">Under Profile · hidden</string>
@@ -743,10 +769,17 @@
     <string name="use_a_token_instead" formatted="false">Use a token instead</string>
     <string name="used_on_the_home_wi_fi_if_no_home_wi_fi_is_set_i_7cba59" formatted="false">Used on the home Wi-Fi. If no home Wi-Fi is set, it is tried first on any Wi-Fi, but the token is only sent here if the address answers as Home Assistant.</string>
     <string name="user" formatted="false">User</string>
+    <string name="uv_index" formatted="false">UV index</string>
+    <string name="uv_extreme" formatted="false">Extreme</string>
+    <string name="uv_high" formatted="false">High</string>
+    <string name="uv_low" formatted="false">Low</string>
+    <string name="uv_moderate" formatted="false">Moderate</string>
+    <string name="uv_very_high" formatted="false">Very high</string>
     <string name="value" formatted="false">Value</string>
     <string name="version" formatted="false">Version</string>
     <string name="very_likely" formatted="false">Very likely</string>
     <string name="view_x">View %1$d</string>
+    <string name="visibility" formatted="false">Visibility</string>
     <string name="volume" formatted="false">Volume</string>
     <string name="water" formatted="false">Water</string>
     <string name="water_consumption" formatted="false">Water consumption</string>
@@ -761,6 +794,7 @@
     <string name="which_features_and_settings_are_used_where_setup_7e23d5" formatted="false">Which features and settings are used, where setup gets stuck, which card types are missing. Never names, addresses, Wi-Fi names or entity IDs.</string>
     <string name="while_using_the_app" formatted="false">While using the app</string>
     <string name="wi_fi" formatted="false">Wi-Fi</string>
+    <string name="wind" formatted="false">Wind</string>
     <string name="wireguard_tailscale_no_remote_address_needed" formatted="false">WireGuard, Tailscale… – no remote address needed</string>
     <string name="with_all_on_entities_added_to_home_assistant_lat_d9547e" formatted="false">With All on, entities added to Home Assistant later are included too; you can still turn single ones off below.</string>
     <string name="with_plugin_x">With plugin: %1$s</string>
