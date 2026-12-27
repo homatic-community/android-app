@@ -15,6 +15,15 @@ import org.junit.jupiter.api.Test
 
 /** `HANativeTests/OnboardingTests.swift` (the compatibility tests live in `DashboardCompatibilityTest`). */
 class OnboardingTest {
+    /** Onboarding / tab bar settings: the not-set-up default dashboard counts its generated cards, not "No cards". */
+    @Test fun reportsCountTheGeneratedDefaultDashboard() = kotlinx.coroutines.runBlocking {
+        val store = com.istvanmakary.homatic.core.support.connectedStore(com.istvanmakary.homatic.core.mock.MockBackend(
+            states = mapOf("light.nappali" to com.istvanmakary.homatic.core.support.state("on", mapOf("friendly_name" to "Nappali")))))
+        val reports = Onboarding.loadReports(store, nativeTypes = setOf("entities", "energy-distribution"))
+        val id = store.dashboards.value.first { it.urlPath == null }.id
+        assertTrue((reports[id]?.total ?: 0) > 0)
+    }
+
     @Test fun migrationMarksSignedInUsersDone() = assertEquals(true, Onboarding.migrate(null, signedIn = true))
 
     @Test fun migrationLeavesNewUsersToOnboard() = assertEquals(false, Onboarding.migrate(null, signedIn = false))

@@ -102,7 +102,13 @@ object Onboarding {
     ): Map<String, DashboardCompatibility.Report> = coroutineScope {
         runCatching { beforeScan() }.exceptionOrNull()?.let { if (it is kotlinx.coroutines.CancellationException) throw it }
         store.dashboards.value.filter { it.kind == DashboardInfo.Kind.lovelace }.map { d ->
-            async { runCatching { store.dashboardConfig(d.urlPath) }.getOrNull()?.let { d.id to DashboardCompatibility.report(it, nativeTypes, plugins) } }
+            // Strategy dashboards count as generated (the default one too); an unsupported strategy has no report.
+            async {
+                runCatching {
+                    com.istvanmakary.homatic.core.lovelace.DashboardStrategy.resolve(store.dashboardConfig(d.urlPath), store.entityIDs.value,
+                        { store.entity(it).value }, store::isSecondary, store::defaultDashboardInput)
+                }.getOrNull()?.let { d.id to DashboardCompatibility.report(it, nativeTypes, plugins) }
+            }
         }.awaitAll().filterNotNull().toMap()
     }
 }
