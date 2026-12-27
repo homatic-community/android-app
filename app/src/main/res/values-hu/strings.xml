@@ -31,6 +31,7 @@
     <string name="a_community_plugin_can_show_this_card" formatted="false">Egy közösségi bővítmény meg tudja jeleníteni ezt a kártyát</string>
     <string name="a_language_just_for_this_app_needs_android_13_or_2ba556" formatted="false">Az app saját nyelvéhez Android 13 vagy újabb kell. A rendszernyelvet az Android beállításaiban válthatod.</string>
     <string name="a_native_home_assistant_app" formatted="false">Egy Home Assistant native alkalmazás.</string>
+    <string name="a_new_version_of_homatic_is_ready" formatted="false">Elkészült a Homatic új verziója</string>
     <string name="a_sensor_s_value_or_a_device_s_state_tap_to_open_1ad253" formatted="false">Egy szenzor értéke vagy egy eszköz állapota. Koppintásra megnyílik a Homaticban.</string>
     <string name="a_server_that_asks_for_it_can_t_be_reached_witho_909565" formatted="false">Az a szerver, amelyik kéri, nélküle nem érhető el.</string>
     <string name="a_smaller_size_fits_more_on_the_dashboard_system_bb7847" formatted="false">Kisebb mérettel több fér el a dashboardon. A Rendszer az Android betűméretét követi.</string>
@@ -509,6 +510,7 @@
     <string name="report_a_problem" formatted="false">Hiba bejelentése</string>
     <string name="reset" formatted="false">Nullázás</string>
     <string name="reset_to_ha_order" formatted="false">Visszaállítás a HA sorrendre</string>
+    <string name="restart" formatted="false">Újraindítás</string>
     <string name="review_update_to_x">%1$s frissítés áttekintése</string>
     <string name="run" formatted="false">Futtatás</string>
     <string name="run_entity" formatted="false">${entity} futtatása</string>

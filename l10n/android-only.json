@@ -122,5 +122,11 @@
   },
   "Open notification settings": {
     "hu": "Értesítési beállítások megnyitása"
+  },
+  "A new version of Homatic is ready": {
+    "hu": "Elkészült a Homatic új verziója"
+  },
+  "Restart": {
+    "hu": "Újraindítás"
   }
 }

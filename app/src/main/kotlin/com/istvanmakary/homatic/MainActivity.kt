@@ -8,6 +8,15 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
 import androidx.browser.customtabs.CustomTabsIntent
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import com.istvanmakary.homatic.platform.InAppUpdates
+import com.istvanmakary.homatic.ui.common.UpdateReadySnackbar
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -42,11 +51,14 @@ class MainActivity : ComponentActivity() {
     private val app get() = application as HomaticApp
     /** `homatic://entity/<id>` (widgets, notifications, links): opens that entity's more-info. Never performs anything. */
     private var deepLinkEntity by mutableStateOf<String?>(null)
+    /** Google Play in-app updates (release builds only; debug / sideloaded builds have no Play to ask). */
+    private var updates: InAppUpdates? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val debug = if (BuildConfig.DEBUG_TOOLS) DebugLaunch.read(intent) else null
         readDeepLink(intent)
+        if (!BuildConfig.DEBUG_TOOLS) updates = InAppUpdates.create(this).also { it.attach(this) }
         setContent {
             val settings = remember { AppSettings(this) }
             var credentials by remember { mutableStateOf(debug?.credentials ?: app.credentials.load()) }
@@ -67,7 +79,7 @@ class MainActivity : ComponentActivity() {
                 )
                 onDispose {}
             }
-            HomaticTheme(dark = isDark) { com.istvanmakary.homatic.ui.profile.ProvideTextSize {
+            HomaticTheme(dark = isDark) { com.istvanmakary.homatic.ui.profile.ProvideTextSize { Box(Modifier.fillMaxSize()) {
                 val c = credentials
                 if (debug?.fixture != null || (c != null && (settings.onboardingDone || debug != null))) {
                     val store = handedOver ?: remember(c?.auth?.id, debug) { makeStore(c, debug) }
@@ -97,8 +109,16 @@ class MainActivity : ComponentActivity() {
                         credentials = signedIn
                     }
                 }
-            }
+                updates?.let { u ->
+                    UpdateReadySnackbar(u.ready, u::restart, Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 92.dp))
+                }
+            } }
         } }
+    }
+
+    override fun onDestroy() {
+        updates?.detach()
+        super.onDestroy()
     }
 
     override fun onNewIntent(intent: android.content.Intent) {
@@ -118,6 +138,7 @@ class MainActivity : ComponentActivity() {
         super.onResume()
         // Back from a Custom Tab without a redirect: a waiting login gives up (a redirect arrives before onResume).
         window.decorView.post { LoginBroker.cancel() }
+        updates?.check()
     }
 
     private fun makeStore(c: Credentials?, debug: DebugLaunch?): HAStore {

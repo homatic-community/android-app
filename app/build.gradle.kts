@@ -151,6 +151,7 @@ dependencies {
     implementation(libs.play.services.location)
     // Push from Home Assistant through the relay (auth-page/worker.js). Only Messaging: no Analytics or other Firebase products.
     implementation(libs.firebase.messaging)
+    implementation(libs.play.app.update)
     debugImplementation(libs.compose.ui.tooling)
     debugImplementation(libs.compose.ui.test.manifest)
 
