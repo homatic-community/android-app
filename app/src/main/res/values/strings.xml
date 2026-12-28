@@ -39,13 +39,16 @@
     <string name="a_tap_opens_the_right_entity" formatted="false">A tap opens the right entity</string>
     <string name="a_template_can_show_any_entity_you_name_in_it" formatted="false">A template can show any entity you name in it</string>
     <string name="action_start" formatted="false">Start</string>
+    <string name="actions" formatted="false">Actions</string>
     <string name="activated_x">Activated %1$s.</string>
     <string name="activates_a_scene_runs_a_script_or_presses_a_but_dce60e" formatted="false">Activates a scene, runs a script or presses a button.</string>
     <string name="add" formatted="false">Add</string>
     <string name="add_current_wi_fi" formatted="false">Add current Wi-Fi</string>
     <string name="add_item" formatted="false">Add item</string>
+    <string name="add_lights_switches_sensors_or_other_smart_home_23d24e" formatted="false">Add lights, switches, sensors, or other smart home devices to get started.</string>
     <string name="add_to_favorites" formatted="false">Add to favorites</string>
     <string name="add_to_queue" formatted="false">Add to queue</string>
+    <string name="add_your_smart_lights_switches_or_sensors_to_thi_ddd669" formatted="false">Add your smart lights, switches, or sensors to this area to get started.</string>
     <string name="address" formatted="false">Address</string>
     <string name="addresses_and_home_wi_fi" formatted="false">Addresses and home Wi-Fi</string>
     <string name="adds_this_phone_to_home_assistant_as_a_device_so_92c6c9" formatted="false">Adds this phone to Home Assistant as a device, so automations can send notifications to Homatic.</string>
@@ -55,6 +58,7 @@
     <string name="alerts_from_automations" formatted="false">Alerts from automations</string>
     <string name="all" formatted="false">All</string>
     <string name="all_day" formatted="false">All day</string>
+    <string name="all_devices_are_organized" formatted="false">All devices are organized</string>
     <string name="allow_location_access" formatted="false">Allow location access</string>
     <string name="always" formatted="false">Always</string>
     <string name="always_see_x">Always see %1$s</string>
@@ -65,6 +69,7 @@
     <string name="app" formatted="false">App</string>
     <string name="appearance" formatted="false">Appearance</string>
     <string name="are_you_sure" formatted="false">Are you sure?</string>
+    <string name="areas" formatted="false">Areas</string>
     <string name="arm_away" formatted="false">Arm away</string>
     <string name="arm_home" formatted="false">Arm home</string>
     <string name="arm_night" formatted="false">Arm night</string>
@@ -83,6 +88,7 @@
     <string name="authentication_failed_x">Authentication failed: %1$s</string>
     <string name="author" formatted="false">Author</string>
     <string name="automation" formatted="false">Automation</string>
+    <string name="automations" formatted="false">Automations</string>
     <string name="average" formatted="false">Average</string>
     <string name="away_from_home_and_when_the_local_address_doesn_213b5a" formatted="false">Away from home, and when the local address doesn\'t respond.</string>
     <string name="back" formatted="false">Back</string>
@@ -152,6 +158,7 @@
     <string name="couldn_t_run_x">Couldn\'t run: %1$s</string>
     <string name="couldn_t_send_x">Couldn\'t send: %1$s</string>
     <string name="cover_open" formatted="false">Open</string>
+    <string name="covers" formatted="false">Covers</string>
     <string name="covers_and_gates" formatted="false">Covers and gates</string>
     <string name="crash_and_exit_reports" formatted="false">Crash and exit reports</string>
     <string name="crashes_anrs_and_unexpected_exits_collected_from_adc6a9" formatted="false">Crashes, ANRs and unexpected exits, collected from Android when the app starts and from the app\'s own crash log. They stay on this phone until you share one; turning this off deletes them.</string>
@@ -375,6 +382,7 @@
     <string name="no_config_found" formatted="false">No config found.</string>
     <string name="no_data" formatted="false">No data</string>
     <string name="no_data_in_this_period" formatted="false">No data in this period</string>
+    <string name="no_devices_here_yet" formatted="false">No devices here yet</string>
     <string name="no_events" formatted="false">No events</string>
     <string name="no_events_in_the_last_48_hours" formatted="false">No events in the last 48 hours</string>
     <string name="no_grid_source_in_the_energy_settings" formatted="false">No grid source in the Energy settings</string>
@@ -441,7 +449,10 @@
     <string name="option" formatted="false">Option</string>
     <string name="optional" formatted="false">Optional</string>
     <string name="oscillate" formatted="false">Oscillate</string>
+    <string name="other_areas" formatted="false">Other areas</string>
+    <string name="other_media_players" formatted="false">Other media players</string>
     <string name="other_network" formatted="false">Other network</string>
+    <string name="others" formatted="false">Others</string>
     <string name="outside" formatted="false">Outside</string>
     <string name="over_vpn_the_local_address_is_required" formatted="false">Over VPN the local address is required</string>
     <string name="over_vpn_local_names_usually_don_t_resolve_use_t_a84277" formatted="false">Over VPN, .local names usually don\'t resolve – use the server\'s IP address (e.g. http://192.168.1.10:8123).</string>
@@ -532,6 +543,7 @@
     <string name="scripts" formatted="false">Scripts</string>
     <string name="search" formatted="false">Search</string>
     <string name="search_music" formatted="false">Search music</string>
+    <string name="security" formatted="false">Security</string>
     <string name="see_all" formatted="false">See all</string>
     <string name="see_every_x_entity">See every %1$s entity</string>
     <string name="see_past_values_of_these_entities" formatted="false">See past values of these entities</string>
@@ -668,6 +680,7 @@
     <string name="stop_following" formatted="false">Stop following</string>
     <string name="stop_live_activity" formatted="false">Stop Live Activity</string>
     <string name="straight_to_the_device" formatted="false">Straight to the device</string>
+    <string name="summaries" formatted="false">Summaries</string>
     <string name="summary" formatted="false">Summary</string>
     <string name="switches" formatted="false">Switches</string>
     <string name="system" formatted="false">System</string>
@@ -706,6 +719,7 @@
     <string name="the_server_rejected_the_client_certificate" formatted="false">The server rejected the client certificate</string>
     <string name="the_session_has_expired_please_sign_in_again" formatted="false">The session has expired. Please sign in again.</string>
     <string name="the_sources_can_t_be_loaded" formatted="false">The sources can\'t be loaded.</string>
+    <string name="there_are_no_unassigned_devices_left_all_devices_2946de" formatted="false">There are no unassigned devices left. All devices are organized into areas.</string>
     <string name="this_card_couldn_t_be_started" formatted="false">This card couldn\'t be started.</string>
     <string name="this_card_isn_t_implemented_natively_yet" formatted="false">This card isn\'t implemented natively yet</string>
     <string name="this_card_stopped_responding_and_was_turned_off" formatted="false">This card stopped responding and was turned off.</string>
@@ -713,6 +727,7 @@
     <string name="this_dashboard_has_no_views" formatted="false">This dashboard has no views.</string>
     <string name="this_dashboard_is_generated_by_the_x_strategy_wh_aa7071">This dashboard is generated by the “%1$s” strategy, which the app doesn\'t support yet.</string>
     <string name="this_device_s_webview_is_too_old_for_the_home_as_d079ae" formatted="false">This device\'s WebView is too old for the Home Assistant settings. Update Android System WebView.</string>
+    <string name="this_is_a_blank_canvas" formatted="false">This is a blank canvas</string>
     <string name="this_month" formatted="false">this month</string>
     <string name="this_phone_was_removed_from_home_assistant_turn_992551" formatted="false">This phone was removed from Home Assistant. Turn location on again to add it back.</string>
     <string name="this_update_asks_for_more_access_the_current_ver_da3be1" formatted="false">This update asks for more access. The current version keeps working until you decide.</string>
@@ -792,9 +807,12 @@
     <string name="water" formatted="false">Water</string>
     <string name="water_consumption" formatted="false">Water consumption</string>
     <string name="water_leak_in_the_boiler_room" formatted="false">Water leak in the boiler room!</string>
+    <string name="weather" formatted="false">Weather</string>
     <string name="weather_radar" formatted="false">Weather radar</string>
     <string name="weather_radar_is_not_allowed_for_this_extension" formatted="false">Weather radar is not allowed for this extension</string>
     <string name="week" formatted="false">Week</string>
+    <string name="welcome" formatted="false">Welcome</string>
+    <string name="welcome_x">Welcome %1$s</string>
     <string name="welcome_to_homatic" formatted="false">Welcome to Homatic!</string>
     <string name="wet" formatted="false">Wet</string>
     <string name="what_bothers_you_what_s_missing" formatted="false">What bothers you, what\'s missing?</string>

@@ -171,6 +171,21 @@ fun HeadingCard(config: JSON) {
 @Composable
 private fun HeadingBadge(b: JSON) {
     val palette = LocalPalette.current
+    if (!com.istvanmakary.homatic.ui.visibleWhen(b["visibility"])) return
+    if (b["type"].string == "button") {
+        // A button badge (generated area views: all lights on / off): icon + text, runs its tap_action.
+        val tint = b["color"].string?.let { Format.namedColor(it) }?.color ?: palette.secondary
+        ActionArea(b, null, Modifier.clip(CircleShape), "none") {
+            androidx.compose.material3.Surface(shape = CircleShape, color = androidx.compose.material3.MaterialTheme.colorScheme.secondaryContainer) {
+                Row(Modifier.padding(horizontal = 10.dp, vertical = 5.dp), horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    verticalAlignment = Alignment.CenterVertically) {
+                    b["icon"].string?.let { MdiIcon(it, tint, 16.dp) }
+                    b["text"].string?.let { Text(it, style = Typo.caption, color = androidx.compose.material3.MaterialTheme.colorScheme.onSecondaryContainer) }
+                }
+            }
+        }
+        return
+    }
     val id = b["entity"].string ?: b.string ?: return
     val e = entityState(id).value
     ActionArea(if (b.string != null) jsonOf() else b, id) {

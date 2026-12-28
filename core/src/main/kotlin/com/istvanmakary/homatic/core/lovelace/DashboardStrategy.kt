@@ -18,20 +18,32 @@ object DashboardStrategy {
 
     /**
      * The config itself when it has no strategy, else the generated one. `defaultInput` gathers what the
-     * `original-states` dashboard is generated from (`HAStore.defaultDashboardInput`).
+     * `original-states` dashboard is generated from (`HAStore.defaultDashboardInput`), `areaInput` what the `areas` /
+     * `home` ones are (`HAStore.areaStrategyInput`: the strategy object, whether to load usage predictions).
      */
     suspend fun resolve(
         config: JSON, entityIDs: List<String>, entity: (String) -> Entity, isSecondary: (String) -> Boolean,
         defaultInput: suspend () -> JSON = { jsonOf() },
+        areaInput: suspend (JSON, Boolean) -> JSON = { _, _ -> jsonOf() },
     ): JSON {
         val strategy = config["strategy"]
         if (strategy == null || config["views"] != null) return config
         return when (val type = strategy["type"].string ?: "?") {
             "map" -> jsonOf("views" to listOf(mapView(entityIDs, entity, isSecondary)))
             "original-states" -> DefaultDashboard.generate(defaultInput())
+            "areas" -> AreaStrategies.areas(areaInput(strategy, false))
+            "home" -> AreaStrategies.home(areaInput(strategy, true))
             else -> throw Unsupported(type)
         }
     }
+
+    /**
+     * A dashboard load that failed on the connection (no socket, no answer, the socket failed under the request): worth
+     * waiting for the connection and loading once more instead of showing an error (iOS `DashboardScreen.isConnectionError`).
+     */
+    fun isConnectionError(e: Throwable): Boolean =
+        e is com.istvanmakary.homatic.core.HAError.NotConnected || e is com.istvanmakary.homatic.core.HAError.Timeout ||
+            (e is java.io.IOException && !e.javaClass.name.startsWith("com.istvanmakary.homatic."))
 
     /**
      * Like the frontend's map strategy: one panel view with a map of everything that has coordinates, where an entity

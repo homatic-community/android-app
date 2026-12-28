@@ -50,6 +50,7 @@ import androidx.compose.ui.Alignment
 import com.istvanmakary.homatic.core.bool
 import com.istvanmakary.homatic.core.double
 import com.istvanmakary.homatic.ui.moreinfo.MoreInfoContent
+import com.istvanmakary.homatic.core.array
 import com.istvanmakary.homatic.core.get
 import com.istvanmakary.homatic.core.string
 import com.istvanmakary.homatic.core.lovelace.DashboardStrategy
@@ -118,7 +119,10 @@ fun StoryCanvas(story: Story, store: HAStore, width: Double, dark: Boolean) {
                             if (epoch == 0) return@produceState
                             value = runCatching {
                                 DashboardStrategy.resolve(story.config, store.entityIDs.value, { store.entity(it).value }, store::isSecondary,
-                                    store::defaultDashboardInput)["views"][0]
+                                    store::defaultDashboardInput, store::areaStrategyInput)["views"].array.orEmpty().let { views ->
+                                    // `story_view`: the generated view to show, else the first (iOS `StrategyStoryScreen`).
+                                    views.firstOrNull { it["path"].string == story.config["story_view"].string } ?: views.firstOrNull()
+                                }
                             }
                         }
                         view?.let { v -> v.getOrNull()?.let { ViewRenderer(it) } ?: LoadError(v.exceptionOrNull()?.message ?: "") }

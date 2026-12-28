@@ -46,11 +46,21 @@ object Format {
             if (u != null) return if (u == "%") "$text%" else "$text $u"
             return text
         }
-        if (e.domain == "sensor" && e.deviceClass == "timestamp") {
-            Iso8601.parse(s)?.let { return relative(it) }
+        // Timestamp sensors, and domains whose state is when it was last pressed / activated / fired: "5 minutes ago".
+        if ((e.domain == "sensor" && e.deviceClass == "timestamp") || e.domain in timestampDomains) {
+            Iso8601.parse(s, fractional = true)?.let { return relative(it) }
         }
         return stateWord(s)
     }
+
+    /**
+     * Domains whose state is a timestamp (the frontend's `TIMESTAMP_STATE_DOMAINS`): a scene's last activation, a
+     * button's last press, an event's last firing…
+     */
+    val timestampDomains = setOf(
+        "ai_task", "button", "conversation", "event", "image", "infrared", "input_button", "notify", "radio_frequency",
+        "scene", "stt", "tag", "tts", "wake_word", "datetime",
+    )
 
     /**
      * "5 minutes ago": against [Clock.now], so a pinned clock gives stable text. This is the iOS path with a pinned

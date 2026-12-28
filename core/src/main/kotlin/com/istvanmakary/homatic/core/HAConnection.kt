@@ -570,21 +570,27 @@ class HAConnection(
     suspend fun performService(domain: String, service: String, entityID: String? = null, data: Map<String, JSON> = emptyMap()) {
         val msg = serviceMessage(domain, service, entityID, data)
         if (mock != null) { command(msg); return }
-        val remote = withContext(confined) {
-            if (_status.value != Status.Connected || _busy.value == Busy.verifying) {
-                if (stopped) throw HAError.NotConnected()
-                // Waiting out a reconnect backoff: try right away instead.
-                if (_status.value != Status.Connected && _status.value != Status.Connecting) reconnectNow()
-                val deadline = monoMillis() + if (_route.value == HARoute.local) 5_000 else 10_000
-                while ((_status.value != Status.Connected || _busy.value == Busy.verifying) && monoMillis() < deadline) delay(100)
-                if (_status.value != Status.Connected) {
-                    note("$domain.$service: no connection in time")
-                    throw HAError.NotConnected()
-                }
-            }
-            _route.value == HARoute.remote
+        if (!waitUntilConnected()) {
+            note("$domain.$service: no connection in time")
+            throw HAError.NotConnected()
         }
-        command(msg, timeoutMs = if (remote) 10_000 else 6_000)
+        command(msg, timeoutMs = if (_route.value == HARoute.remote) 10_000 else 6_000)
+    }
+
+    /**
+     * Waits up to 5 s (local) / 10 s (remote) for a usable socket – a reconnect, local ↔ remote switch, or checking the
+     * socket after the app was in the background; skips a running reconnect backoff. False when there is none by then.
+     */
+    suspend fun waitUntilConnected(): Boolean {
+        if (mock != null) return true
+        return withContext(confined) {
+            if (_status.value == Status.Connected && _busy.value != Busy.verifying) return@withContext true
+            if (stopped) return@withContext false
+            if (_status.value != Status.Connected && _status.value != Status.Connecting) reconnectNow()
+            val deadline = monoMillis() + if (_route.value == HARoute.local) 5_000 else 10_000
+            while ((_status.value != Status.Connected || _busy.value == Busy.verifying) && monoMillis() < deadline) delay(100)
+            _status.value == Status.Connected
+        }
     }
 
     /** Service call with `return_response`: returns the service's `response`. */

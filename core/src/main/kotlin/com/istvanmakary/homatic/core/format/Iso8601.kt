@@ -7,11 +7,20 @@ import java.time.LocalDate
  * Swift's `ISO8601DateFormatter().date(from:)` with its default options (internet date-time): `yyyy-MM-dd'T'HH:mm:ss`
  * plus `Z` or a `±HH`, `±HHMM`, `±HH:MM` offset. No fractional seconds and no zone-less text (both are nil there, so HA
  * timestamps with microseconds stay plain words). Out-of-range fields roll over like Foundation (hour 24, Feb 30).
+ * `fractional`: also with fractional seconds (`.withFractionalSeconds` as a second try), for state timestamps.
  */
 object Iso8601 {
     private val RE = Regex("(\\d{4})-(\\d{2})-(\\d{2})T(\\d{2}):(\\d{2}):(\\d{2})(Z|[+-]\\d{2}(?::?\\d{2})?)")
+    private val FRACTION = Regex("(\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2})\\.(\\d+)(.*)")
 
-    fun parse(s: String): Instant? {
+    fun parse(s: String, fractional: Boolean = false): Instant? {
+        if (fractional) {
+            FRACTION.matchEntire(s)?.let { m ->
+                val (base, digits, zone) = m.destructured
+                val nanos = (digits + "000000000").take(9).toLong()
+                return parse(base + zone)?.plusNanos(nanos)
+            }
+        }
         val m = RE.matchEntire(s) ?: return null
         val g = m.groupValues
         val month = g[2].toInt()

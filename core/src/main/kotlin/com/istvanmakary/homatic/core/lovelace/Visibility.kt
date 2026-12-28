@@ -5,6 +5,7 @@ import com.istvanmakary.homatic.core.JSON
 import com.istvanmakary.homatic.core.array
 import com.istvanmakary.homatic.core.double
 import com.istvanmakary.homatic.core.get
+import com.istvanmakary.homatic.core.int
 import com.istvanmakary.homatic.core.string
 
 /**
@@ -32,6 +33,13 @@ object Visibility {
         val kind = c["condition"].string ?: if (c["entity"] != null) "state" else ""
         return when (kind) {
             "screen" -> mediaQuery(c["media_query"].string ?: "", width)
+            "view_columns" -> {
+                // The sections view's column count at this width (`ViewRenderer`'s without the view's max).
+                val n = (width / 340).toInt().coerceIn(1, 4)
+                val lo = c["min"].int
+                val hi = c["max"].int
+                (lo == null || n >= lo) && (hi == null || n <= hi)
+            }
             "state" -> {
                 val id = c["entity"].string ?: return true
                 val s = lookup(id).state

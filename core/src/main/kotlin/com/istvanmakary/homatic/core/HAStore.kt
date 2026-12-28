@@ -318,6 +318,37 @@ class HAStore(val connection: HAConnection) {
         )
     }
 
+    /**
+     * What [com.istvanmakary.homatic.core.lovelace.AreaStrategies] builds the `areas` / `home` dashboards from: the default
+     * dashboard's input plus floors, the usage predictions (home only; null when the integration isn't loaded), the
+     * strategy config and headings.
+     */
+    suspend fun areaStrategyInput(strategy: JSON, predictions: Boolean): JSON = kotlinx.coroutines.coroutineScope {
+        suspend fun cmd(vararg p: Pair<String, Any?>) = runCatching { connection.command(jsonOf(*p)) }.getOrNull()
+        val floors = async { cmd("type" to "config/floor_registry/list") }
+        val predicted = async { if (predictions) cmd("type" to "usage_prediction/common_control") else null }
+        val name = user.value.name.split(' ').firstOrNull().orEmpty()
+        val strings = mapOf(
+            "areas" to tr("Areas"), "other_areas" to tr("Other areas"), "lights" to tr("Lights"), "covers" to tr("Covers"),
+            "climate" to tr("Climate"), "media_players" to tr("Media players"), "security" to tr("Security"),
+            "actions" to tr("Actions"), "others" to tr("Others"), "devices" to tr("Devices"), "favorites" to tr("Favorites"),
+            "summaries" to tr("Summaries"), "weather" to tr("Weather"),
+            "welcome" to if (name.isEmpty()) tr("Welcome") else tr("Welcome %@", name),
+            "welcome_title" to tr("No devices here yet"),
+            "welcome_content" to tr("Add lights, switches, sensors, or other smart home devices to get started."),
+            "scenes" to tr("Scenes"), "automations" to tr("Automations"), "unnamed_device" to tr("Unnamed device"),
+            "on" to tr("On"), "off" to tr("Off"), "other_media_players" to tr("Other media players"),
+            "no_devices_title" to tr("This is a blank canvas"),
+            "no_devices_content" to tr("Add your smart lights, switches, or sensors to this area to get started."),
+            "all_organized_title" to tr("All devices are organized"),
+            "all_organized_content" to tr("There are no unassigned devices left. All devices are organized into areas."),
+        )
+        (defaultDashboardInput() as kotlinx.serialization.json.JsonObject).with(
+            "floors" to (floors.await() ?: emptyList<Any>()), "predicted" to predicted.await()?.get("entities"),
+            "config" to strategy, "strings" to strings,
+        )
+    }
+
     suspend fun history(entityIDs: List<String>, hours: Double): Map<String, List<Pair<Instant, String>>> {
         val end = Clock.now()
         return history(entityIDs, end.minusMillis((hours * 3_600_000).toLong()), end)

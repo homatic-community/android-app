@@ -106,7 +106,7 @@ object Onboarding {
             async {
                 runCatching {
                     com.istvanmakary.homatic.core.lovelace.DashboardStrategy.resolve(store.dashboardConfig(d.urlPath), store.entityIDs.value,
-                        { store.entity(it).value }, store::isSecondary, store::defaultDashboardInput)
+                        { store.entity(it).value }, store::isSecondary, store::defaultDashboardInput, store::areaStrategyInput)
                 }.getOrNull()?.let { d.id to DashboardCompatibility.report(it, nativeTypes, plugins) }
             }
         }.awaitAll().filterNotNull().toMap()

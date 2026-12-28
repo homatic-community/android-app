@@ -39,13 +39,16 @@
     <string name="a_tap_opens_the_right_entity" formatted="false">Egy koppintás megnyitja a megfelelő entitást</string>
     <string name="a_template_can_show_any_entity_you_name_in_it" formatted="false">Egy sablon bármelyik benne megnevezett entitást megjelenítheti</string>
     <string name="action_start" formatted="false">Indítás</string>
+    <string name="actions" formatted="false">Műveletek</string>
     <string name="activated_x">%1$s aktiválva.</string>
     <string name="activates_a_scene_runs_a_script_or_presses_a_but_dce60e" formatted="false">Aktivál egy jelenetet, futtat egy szkriptet vagy megnyom egy gombot.</string>
     <string name="add" formatted="false">Hozzáadás</string>
     <string name="add_current_wi_fi" formatted="false">Jelenlegi Wi-Fi hozzáadása</string>
     <string name="add_item" formatted="false">Új elem</string>
+    <string name="add_lights_switches_sensors_or_other_smart_home_23d24e" formatted="false">Adj hozzá lámpákat, kapcsolókat, érzékelőket vagy más okosotthon-eszközöket a kezdéshez.</string>
     <string name="add_to_favorites" formatted="false">Kedvencekhez</string>
     <string name="add_to_queue" formatted="false">Sor végére</string>
+    <string name="add_your_smart_lights_switches_or_sensors_to_thi_ddd669" formatted="false">Adj okoslámpákat, kapcsolókat vagy érzékelőket ehhez a helyiséghez a kezdéshez.</string>
     <string name="address" formatted="false">Cím</string>
     <string name="addresses_and_home_wi_fi" formatted="false">Címek és otthoni Wi-Fi</string>
     <string name="adds_this_phone_to_home_assistant_as_a_device_so_92c6c9" formatted="false">Eszközként hozzáadja ezt a telefont a Home Assistanthez, így az automatizmusok értesítést küldhetnek a Homaticba.</string>
@@ -55,6 +58,7 @@
     <string name="alerts_from_automations" formatted="false">Riasztások az automatizmusokból</string>
     <string name="all" formatted="false">Mind</string>
     <string name="all_day" formatted="false">Egész nap</string>
+    <string name="all_devices_are_organized" formatted="false">Minden eszköz a helyén van</string>
     <string name="allow_location_access" formatted="false">Helyhozzáférés engedélyezése</string>
     <string name="always" formatted="false">Mindig</string>
     <string name="always_see_x">Mindig látja: %1$s</string>
@@ -65,6 +69,7 @@
     <string name="app" formatted="false">Alkalmazás</string>
     <string name="appearance" formatted="false">Megjelenés</string>
     <string name="are_you_sure" formatted="false">Biztosan?</string>
+    <string name="areas" formatted="false">Helyiségek</string>
     <string name="arm_away" formatted="false">Távol</string>
     <string name="arm_home" formatted="false">Otthon</string>
     <string name="arm_night" formatted="false">Éjszaka</string>
@@ -83,6 +88,7 @@
     <string name="authentication_failed_x">Hitelesítés sikertelen: %1$s</string>
     <string name="author" formatted="false">Szerző</string>
     <string name="automation" formatted="false">Automatizálás</string>
+    <string name="automations" formatted="false">Automatizálások</string>
     <string name="average" formatted="false">Átlag</string>
     <string name="away_from_home_and_when_the_local_address_doesn_213b5a" formatted="false">Otthonon kívül, és ha a helyi cím nem válaszol.</string>
     <string name="back" formatted="false">Vissza</string>
@@ -152,6 +158,7 @@
     <string name="couldn_t_run_x">Nem sikerült: %1$s</string>
     <string name="couldn_t_send_x">Nem sikerült elküldeni: %1$s</string>
     <string name="cover_open" formatted="false">Nyit</string>
+    <string name="covers" formatted="false">Árnyékolók</string>
     <string name="covers_and_gates" formatted="false">Redőnyök és kapuk</string>
     <string name="crash_and_exit_reports" formatted="false">Összeomlás- és kilépésjelentések</string>
     <string name="crashes_anrs_and_unexpected_exits_collected_from_adc6a9" formatted="false">Összeomlások, ANR-ek és váratlan kilépések: az Android adja meg őket az app indulásakor, illetve az app saját összeomlásnaplója. Ezen a telefonon maradnak, amíg meg nem osztasz egyet; a kikapcsolás törli őket.</string>
@@ -375,6 +382,7 @@
     <string name="no_config_found" formatted="false">Nem található konfiguráció.</string>
     <string name="no_data" formatted="false">Nincs adat</string>
     <string name="no_data_in_this_period" formatted="false">Nincs adat ebben az időszakban</string>
+    <string name="no_devices_here_yet" formatted="false">Még nincsenek eszközök</string>
     <string name="no_events" formatted="false">Nincs esemény</string>
     <string name="no_events_in_the_last_48_hours" formatted="false">Nincs esemény az elmúlt 48 órában</string>
     <string name="no_grid_source_in_the_energy_settings" formatted="false">Nincs hálózati forrás az Energia beállításokban</string>
@@ -441,7 +449,10 @@
     <string name="option" formatted="false">Opció</string>
     <string name="optional" formatted="false">Nem kötelező</string>
     <string name="oscillate" formatted="false">Forgás</string>
+    <string name="other_areas" formatted="false">Egyéb helyiségek</string>
+    <string name="other_media_players" formatted="false">Egyéb médialejátszók</string>
     <string name="other_network" formatted="false">Másik hálózat</string>
+    <string name="others" formatted="false">Egyebek</string>
     <string name="outside" formatted="false">Kint</string>
     <string name="over_vpn_the_local_address_is_required" formatted="false">VPN-nel a helyi cím kötelező</string>
     <string name="over_vpn_local_names_usually_don_t_resolve_use_t_a84277" formatted="false">VPN-en át a .local nevek általában nem működnek – add meg a szerver IP-címét (pl. http://192.168.1.10:8123).</string>
@@ -532,6 +543,7 @@
     <string name="scripts" formatted="false">Szkriptek</string>
     <string name="search" formatted="false">Keresés</string>
     <string name="search_music" formatted="false">Keress zenét</string>
+    <string name="security" formatted="false">Biztonság</string>
     <string name="see_all" formatted="false">Összes</string>
     <string name="see_every_x_entity">Láthat minden %1$s entitást</string>
     <string name="see_past_values_of_these_entities" formatted="false">Láthatja ezeknek az entitásoknak a korábbi értékeit</string>
@@ -668,6 +680,7 @@
     <string name="stop_following" formatted="false">Követés leállítása</string>
     <string name="stop_live_activity" formatted="false">Live Activity leállítása</string>
     <string name="straight_to_the_device" formatted="false">Egyenesen az eszközhöz</string>
+    <string name="summaries" formatted="false">Összefoglalók</string>
     <string name="summary" formatted="false">Összesítés</string>
     <string name="switches" formatted="false">Kapcsolók</string>
     <string name="system" formatted="false">Rendszer</string>
@@ -706,6 +719,7 @@
     <string name="the_server_rejected_the_client_certificate" formatted="false">A szerver elutasította a kliens-tanúsítványt</string>
     <string name="the_session_has_expired_please_sign_in_again" formatted="false">A munkamenet lejárt. Jelentkezz be újra.</string>
     <string name="the_sources_can_t_be_loaded" formatted="false">A források nem tölthetők be.</string>
+    <string name="there_are_no_unassigned_devices_left_all_devices_2946de" formatted="false">Nincs több helyiséghez nem rendelt eszköz – minden eszköz helyiségbe van sorolva.</string>
     <string name="this_card_couldn_t_be_started" formatted="false">Ezt a kártyát nem sikerült elindítani.</string>
     <string name="this_card_isn_t_implemented_natively_yet" formatted="false">Ez a kártya még nincs natívan megvalósítva</string>
     <string name="this_card_stopped_responding_and_was_turned_off" formatted="false">Ez a kártya nem válaszolt, ezért kikapcsoltuk.</string>
@@ -713,6 +727,7 @@
     <string name="this_dashboard_has_no_views" formatted="false">Ebben a dashboardban nincs nézet.</string>
     <string name="this_dashboard_is_generated_by_the_x_strategy_wh_aa7071">Ezt a dashboardot a(z) „%1$s” strategy generálja, amit az app még nem támogat.</string>
     <string name="this_device_s_webview_is_too_old_for_the_home_as_d079ae" formatted="false">Az eszköz WebView-ja túl régi a Home Assistant beállításokhoz. Frissítsd az Android System WebView-t.</string>
+    <string name="this_is_a_blank_canvas" formatted="false">Ez egy üres vászon</string>
     <string name="this_month" formatted="false">ebben a hónapban</string>
     <string name="this_phone_was_removed_from_home_assistant_turn_992551" formatted="false">Ezt a telefont törölték a Home Assistantből. Kapcsold be újra a helyzetkövetést, hogy visszakerüljön.</string>
     <string name="this_update_asks_for_more_access_the_current_ver_da3be1" formatted="false">Ez a frissítés több hozzáférést kér. Amíg nem döntesz, a jelenlegi verzió működik tovább.</string>
@@ -792,9 +807,12 @@
     <string name="water" formatted="false">Víz</string>
     <string name="water_consumption" formatted="false">Vízfogyasztás</string>
     <string name="water_leak_in_the_boiler_room" formatted="false">Beázás a kazánházban!</string>
+    <string name="weather" formatted="false">Időjárás</string>
     <string name="weather_radar" formatted="false">Időjárási radar</string>
     <string name="weather_radar_is_not_allowed_for_this_extension" formatted="false">Ez a bővítmény nem jeleníthet meg időjárási radart</string>
     <string name="week" formatted="false">Hét</string>
+    <string name="welcome" formatted="false">Üdv</string>
+    <string name="welcome_x">Üdv, %1$s</string>
     <string name="welcome_to_homatic" formatted="false">Üdvözöl a Homatic!</string>
     <string name="wet" formatted="false">Nedves</string>
     <string name="what_bothers_you_what_s_missing" formatted="false">Mi zavar, mi hiányzik?</string>

@@ -34,11 +34,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import com.istvanmakary.homatic.core.AppLog
 import com.istvanmakary.homatic.core.DashboardInfo
 import com.istvanmakary.homatic.core.JSON
 import com.istvanmakary.homatic.core.Telemetry
 import com.istvanmakary.homatic.core.array
+import com.istvanmakary.homatic.core.bool
 import com.istvanmakary.homatic.core.get
 import com.istvanmakary.homatic.core.lovelace.DashboardCompatibility
 import com.istvanmakary.homatic.core.lovelace.DashboardStrategy
@@ -95,6 +98,8 @@ fun DashboardScreen(dashboard: DashboardInfo, onOpenDashboard: (DashboardInfo) -
     var config by remember(dashboard.id) { mutableStateOf<JSON?>(null) }
     var error by remember(dashboard.id) { mutableStateOf<String?>(null) }
     var viewIndex by remember(dashboard.id) { mutableIntStateOf(0) }
+    // Views left for a subview, for its back button.
+    val viewHistory = remember(dashboard.id) { mutableListOf<Int>() }
     var refreshing by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     val context = androidx.compose.ui.platform.LocalContext.current
@@ -102,9 +107,13 @@ fun DashboardScreen(dashboard: DashboardInfo, onOpenDashboard: (DashboardInfo) -
     LaunchedEffect(epoch, dashboard.id, versions[path]) {
         if (epoch == 0) return@LaunchedEffect
         val started = System.currentTimeMillis()
-        try {
+        // A connection error (socket dropped in the background, network switch) waits for the connection and loads once
+        // more instead of showing an error; a reconnect in the meantime restarts the effect anyway.
+        var retry = true
+        while (true) try {
             val raw = store.dashboardConfig(dashboard.urlPath)
-            val c = DashboardStrategy.resolve(raw, store.entityIDs.value, { store.entity(it).value }, store::isSecondary, store::defaultDashboardInput)
+            val c = DashboardStrategy.resolve(raw, store.entityIDs.value, { store.entity(it).value }, store::isSecondary, store::defaultDashboardInput,
+                store::areaStrategyInput)
             config = c
             ctx.indexPopups(c)
             error = null
@@ -120,27 +129,41 @@ fun DashboardScreen(dashboard: DashboardInfo, onOpenDashboard: (DashboardInfo) -
                 plugins.refreshAndDetect(c)
                 reportUsage(dashboard, c, strategy) { plugins.status(it).compatibility }
             }
+            break
         } catch (e: kotlinx.coroutines.CancellationException) {
             throw e
         } catch (e: Throwable) {
+            if (retry && DashboardStrategy.isConnectionError(e)) {
+                retry = false
+                AppLog.dashboard.notice("$path: ${e.message}, waiting for the connection")
+                if (store.connection.waitUntilConnected()) continue
+            }
             AppLog.dashboard.error("$path: load failed: ${e.message}")
             Telemetry.signal("Dashboard.loadFailed", buildMap {
                 put("kind", Telemetry.kind(e)); if (e is DashboardStrategy.Unsupported) put("strategy", e.type)
             })
             error = e.message ?: Telemetry.kind(e)
+            break
         }
     }
     LaunchedEffect(ctx.navigateToPath) {
-        val p = ctx.navigateToPath ?: return@LaunchedEffect
+        // The query ("?historyBack=1") doesn't matter here.
+        val p = ctx.navigateToPath?.substringBefore('?') ?: return@LaunchedEffect
         ctx.navigateToPath = null
+        val views = config["views"].array.orEmpty()
+        fun select(target: String) {
+            val i = views.indexOfFirst { it["path"].string == target }.takeIf { it >= 0 }
+                ?: target.toIntOrNull()?.takeIf { it in views.indices } ?: return
+            if (i == viewIndex) return
+            if (views[i]["subview"].bool == true) viewHistory += viewIndex else viewHistory.clear()
+            viewIndex = i
+        }
+        // A relative "view-path" (the area links of generated dashboards) is a view of this dashboard.
+        if (!p.startsWith("/") && views.any { it["path"].string == p }) { select(p); return@LaunchedEffect }
         val parts = p.split('/').filter { it.isNotEmpty() }
         val first = parts.firstOrNull() ?: return@LaunchedEffect
-        if (first == path) {
-            val views = config["views"].array.orEmpty()
-            val target = parts.getOrNull(1) ?: return@LaunchedEffect
-            views.indexOfFirst { it["path"].string == target }.takeIf { it >= 0 }?.let { viewIndex = it }
-                ?: target.toIntOrNull()?.takeIf { it < views.size }?.let { viewIndex = it }
-        } else store.dashboards.value.firstOrNull { (it.urlPath ?: "lovelace") == first }?.let(onOpenDashboard)
+        if (first == path) select(parts.getOrNull(1) ?: return@LaunchedEffect)
+        else store.dashboards.value.firstOrNull { (it.urlPath ?: "lovelace") == first }?.let(onOpenDashboard)
     }
 
     val views = config["views"].array.orEmpty()
@@ -156,7 +179,13 @@ fun DashboardScreen(dashboard: DashboardInfo, onOpenDashboard: (DashboardInfo) -
             val width = maxWidth.value.toDouble()
             CompositionLocalProvider(LocalScreenWidth provides width) {
                 Column(Modifier.fillMaxSize()) {
-                    if (views.size > 1 || !isRoot) TitleBar(dashboard, views, viewIndex) { viewIndex = it }
+                    val inSubview = views.getOrNull(minOf(viewIndex, views.size - 1))?.get("subview").bool == true
+                    if (views.count { it["subview"].bool != true } > 1 || !isRoot || inSubview) {
+                        TitleBar(dashboard, views, viewIndex, onSelect = { viewIndex = it; viewHistory.clear() },
+                            onBack = if (inSubview) ({
+                                viewIndex = viewHistory.removeLastOrNull() ?: views.indexOfFirst { it["subview"].bool != true }.coerceAtLeast(0)
+                            }) else null)
+                    }
                     PullToRefreshBox(isRefreshing = refreshing, onRefresh = {
                         scope.launch { refreshing = true; store.hardRefresh(); refreshing = false }
                     }, modifier = Modifier.fillMaxSize()) {
@@ -205,17 +234,26 @@ fun DashboardScreen(dashboard: DashboardInfo, onOpenDashboard: (DashboardInfo) -
 }
 
 @Composable
-private fun TitleBar(dashboard: DashboardInfo, views: List<JSON>, index: Int, onSelect: (Int) -> Unit) {
+private fun TitleBar(dashboard: DashboardInfo, views: List<JSON>, index: Int, onSelect: (Int) -> Unit, onBack: (() -> Unit)?) {
     val palette = LocalPalette.current
     var open by remember { mutableStateOf(false) }
     val title = if (views.size > 1) views.getOrNull(index)?.get("title").string ?: dashboard.title else dashboard.title
+    // A subview (an area of a generated dashboard…) isn't in the picker; its back button returns to where it was opened from.
+    val pickable = views.withIndex().filter { it.value["subview"].bool != true }
+    val picker = pickable.size > 1 || onBack != null
     Box(Modifier.fillMaxWidth().padding(vertical = 10.dp), contentAlignment = Alignment.Center) {
-        Row(Modifier.clickable(enabled = views.size > 1) { open = true }, verticalAlignment = Alignment.CenterVertically) {
+        if (onBack != null) {
+            androidx.compose.material3.IconButton(onBack, Modifier.align(Alignment.CenterStart)) {
+                MdiIcon("mdi:arrow-left", palette.primary, 24.dp,
+                    Modifier.semantics { contentDescription = tr("Back") })
+            }
+        }
+        Row(Modifier.clickable(enabled = picker) { open = true }, verticalAlignment = Alignment.CenterVertically) {
             Text(title, style = Typo.cardTitle, color = palette.primary)
-            if (views.size > 1) MdiIcon("mdi:chevron-down", palette.primary, 18.dp)
+            if (picker) MdiIcon("mdi:chevron-down", palette.primary, 18.dp)
         }
         DropdownMenu(open, { open = false }) {
-            views.forEachIndexed { i, v ->
+            pickable.forEach { (i, v) ->
                 DropdownMenuItem(
                     text = { Text(v["title"].string ?: tr("View %lld", i + 1)) },
                     leadingIcon = { MdiIcon(v["icon"].string ?: "mdi:view-dashboard", palette.primary, 20.dp) },
