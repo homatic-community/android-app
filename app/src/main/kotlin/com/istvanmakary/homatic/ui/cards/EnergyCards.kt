@@ -43,6 +43,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.istvanmakary.homatic.core.Clock
@@ -76,6 +77,7 @@ import com.istvanmakary.homatic.ui.icons.MdiIcon
 import com.istvanmakary.homatic.ui.theme.LocalPalette
 import com.istvanmakary.homatic.ui.theme.Theme
 import com.istvanmakary.homatic.ui.theme.Typo
+import com.istvanmakary.homatic.ui.theme.color
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import java.time.Instant
@@ -97,6 +99,7 @@ object EnergyCards {
         "energy-solar-consumed-gauge" to { c -> EnergyPercentGaugeCard(c, EnergyPercent.Kind.SOLAR_CONSUMED) },
         "energy-self-sufficiency-gauge" to { c -> EnergyPercentGaugeCard(c, EnergyPercent.Kind.SELF_SUFFICIENCY) },
         "energy-carbon-consumed-gauge" to { c -> EnergyPercentGaugeCard(c, EnergyPercent.Kind.CARBON) },
+        "energy-grid-balance" to { c -> GridBalanceCard(c) },
     )
 }
 
@@ -449,6 +452,70 @@ private fun EnergyDistributionCard(config: JSON) {
                                 p.place((at.x * w).toInt() - p.width / 2, (at.y * h).toInt() - half)
                             }
                         }
+                    }
+                }
+            }
+        }
+    }
+}
+
+// MARK: - energy-grid-balance
+
+/**
+ * energy-grid-balance: the period's grid import − export = net, as an equation and a two-sided bar
+ * (export grows left, import right from the centre, the net darker on its side).
+ */
+@Composable
+private fun GridBalanceCard(config: JSON) {
+    val view = rememberEnergyModel()
+    val m = view.model
+    val palette = LocalPalette.current
+    val importColor = com.istvanmakary.homatic.core.format.HAColor.blue.color
+    val exportColor = com.istvanmakary.homatic.core.format.HAColor.purple.color
+    val imported = m.fromGrid
+    val exported = m.toGrid
+    val net = imported - exported
+    val title = config["title"].string ?: tr("Grid balance")
+    val noGrid = m.gridFrom.isEmpty() && m.gridTo.isEmpty()
+    EnergyStatistics(title, m, m.gridFromSeries + m.gridToSeries, config) {
+        Card(padding = 10.dp) {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    TileIcon("mdi:transmission-tower", null, null)
+                    Spacer(Modifier.width(10.dp))
+                    Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
+                        Text(title, style = Typo.tileName, color = palette.primary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        when {
+                            !m.loaded -> Text(tr("Loading…"), style = Typo.tileValue, color = palette.secondary)
+                            noGrid -> Text(tr("Not set up in the Energy settings"), style = Typo.tileValue, color = palette.secondary)
+                            else -> Text(
+                                androidx.compose.ui.text.buildAnnotatedString {
+                                    fun part(t: String, c: Color) = withStyle(androidx.compose.ui.text.SpanStyle(color = c)) { append(t) }
+                                    part(kWhText(imported), importColor); part(" − ", palette.secondary)
+                                    part(kWhText(exported), exportColor); part(" = ", palette.secondary)
+                                    part(kWhText(net), if (net >= 0) importColor else exportColor)
+                                },
+                                style = Typo.tileValue, maxLines = 2,
+                            )
+                        }
+                    }
+                }
+                if (m.loaded && !noGrid) {
+                    val top = maxOf(imported, exported, 0.0001)
+                    Canvas(Modifier.fillMaxWidth().height(30.dp)) {
+                        val half = size.width / 2
+                        val r = androidx.compose.ui.geometry.CornerRadius(6.dp.toPx())
+                        drawRoundRect(palette.secondary.copy(alpha = 0.12f), cornerRadius = r)
+                        val ew = (half * exported / top).toFloat()
+                        drawRoundRect(exportColor.copy(alpha = 0.35f), Offset(half - ew, 0f), androidx.compose.ui.geometry.Size(ew, size.height), r)
+                        val iw = (half * imported / top).toFloat()
+                        drawRoundRect(importColor.copy(alpha = 0.35f), Offset(half, 0f), androidx.compose.ui.geometry.Size(iw, size.height), r)
+                        // Net on its own side, solid and thinner.
+                        val nw = (half * Math.abs(net) / top).toFloat()
+                        val nh = size.height * 0.4f
+                        drawRoundRect(if (net >= 0) importColor else exportColor, Offset(if (net >= 0) half else half - nw, (size.height - nh) / 2),
+                            androidx.compose.ui.geometry.Size(nw, nh), androidx.compose.ui.geometry.CornerRadius(4.dp.toPx()))
+                        drawRect(palette.primary.copy(alpha = 0.5f), Offset(half - 1.dp.toPx(), 0f), androidx.compose.ui.geometry.Size(2.dp.toPx(), size.height))
                     }
                 }
             }

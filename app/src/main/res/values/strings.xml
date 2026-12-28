@@ -249,6 +249,7 @@
     <string name="get_started_in_a_few_simple_steps" formatted="false">Get started in a few simple steps</string>
     <string name="get_the_state_of_entity" formatted="false">Get the state of ${entity}</string>
     <string name="grid" formatted="false">Grid</string>
+    <string name="grid_balance" formatted="false">Grid balance</string>
     <string name="grouping" formatted="false">Grouping</string>
     <string name="gusts_x_x">Gusts %1$s %2$s</string>
     <string name="ha_profile_security_long_lived_access_tokens_the_bb1102" formatted="false">HA → Profile → Security → Long-lived access tokens. The token is stored in the Android Keystore, only on this device.</string>
@@ -391,6 +392,8 @@
     <string name="no_ma_ingress" formatted="false">No MA ingress</string>
     <string name="no_music_assistant_player" formatted="false">No Music Assistant player</string>
     <string name="no_player" formatted="false">No player</string>
+    <string name="no_power_right_now" formatted="false">No power right now</string>
+    <string name="no_power_sensors_in_the_energy_settings" formatted="false">No power sensors in the Energy settings</string>
     <string name="no_results" formatted="false">No results</string>
     <string name="no_speakers_that_can_be_grouped" formatted="false">No speakers that can be grouped</string>
     <string name="no_such_pop_up" formatted="false">No such pop-up</string>
@@ -398,6 +401,7 @@
     <string name="none" formatted="false">None</string>
     <string name="normal" formatted="false">Normal</string>
     <string name="not_at_all" formatted="false">Not at all</string>
+    <string name="not_available_in_homatic_yet" formatted="false">Not available in Homatic yet</string>
     <string name="not_available_in_this_version_of_the_app" formatted="false">Not available in this version of the app</string>
     <string name="not_connected" formatted="false">Not connected</string>
     <string name="not_now" formatted="false">Not now</string>
@@ -524,6 +528,8 @@
     <string name="removed_by_homatic_x">Removed by Homatic: %1$s</string>
     <string name="render_home_assistant_templates_written_in_this_7ba192" formatted="false">Render Home Assistant templates written in this card\'s configuration</string>
     <string name="report_a_problem" formatted="false">Report a problem</string>
+    <string name="request" formatted="false">Request</string>
+    <string name="requested" formatted="false">Requested</string>
     <string name="reset" formatted="false">Reset</string>
     <string name="reset_to_ha_order" formatted="false">Reset to HA order</string>
     <string name="restart" formatted="false">Restart</string>
@@ -589,6 +595,8 @@
     <string name="sign_in_failed_http_x">Sign-in failed (HTTP %1$d)</string>
     <string name="sign_in_failed_please_try_again" formatted="false">Sign-in failed. Please try again.</string>
     <string name="signed_in" formatted="false">Signed in</string>
+    <string name="simplified_view_x">Simplified view · %1$s</string>
+    <string name="simplified_view_needs_a_newer_app" formatted="false">Simplified view · needs a newer app</string>
     <string name="since_the_app_was_last_started_tokens_and_full_a_2a3a8a" formatted="false">Since the app was last started. Tokens and full addresses are never logged.</string>
     <string name="siri_widgets_shortcuts" formatted="false">Siri, Widgets &amp; Shortcuts</string>
     <string name="skip" formatted="false">Skip</string>
@@ -600,6 +608,7 @@
     <string name="source" formatted="false">Source</string>
     <string name="sources" formatted="false">Sources</string>
     <string name="speakers" formatted="false">Speakers</string>
+    <string name="specify_an_entity_from_within_the_x_domains">Specify an entity from within the %1$s domains</string>
     <string name="start" formatted="false">Start</string>
     <string name="state" formatted="false">State</string>
     <string name="state_above_horizon" formatted="false">Above horizon</string>
@@ -785,10 +794,12 @@
     <string name="unlocks_a_lock_or_opens_a_cover_asks_for_face_id_bc04f6" formatted="false">Unlocks a lock or opens a cover. Asks for Face ID or the passcode first.</string>
     <string name="unmute" formatted="false">Unmute</string>
     <string name="unnamed_device" formatted="false">Unnamed device</string>
+    <string name="untracked" formatted="false">Untracked</string>
     <string name="up_next" formatted="false">Up next</string>
     <string name="update" formatted="false">Update</string>
     <string name="update_x_x_asks_for_more_access">Update %1$s → %2$s asks for more access</string>
     <string name="update_plugin" formatted="false">Update plugin?</string>
+    <string name="usage" formatted="false">Usage</string>
     <string name="use_a_token_instead" formatted="false">Use a token instead</string>
     <string name="used_on_the_home_wi_fi_if_no_home_wi_fi_is_set_i_7cba59" formatted="false">Used on the home Wi-Fi. If no home Wi-Fi is set, it is tried first on any Wi-Fi, but the token is only sent here if the address answers as Home Assistant.</string>
     <string name="user" formatted="false">User</string>

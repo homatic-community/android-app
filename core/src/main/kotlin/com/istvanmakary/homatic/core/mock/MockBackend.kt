@@ -149,12 +149,12 @@ class MockBackend(
             ).entries.associate { (d, t) -> "component.$d.title" to t })
             "energy/get_prefs" -> return jsonOf(
                 "energy_sources" to listOf(
-                    jsonOf("type" to "grid", "stat_energy_from" to GRID_IMPORT, "stat_energy_to" to GRID_EXPORT),
-                    jsonOf("type" to "solar", "stat_energy_from" to SOLAR),
+                    jsonOf("type" to "grid", "stat_energy_from" to GRID_IMPORT, "stat_energy_to" to GRID_EXPORT, "stat_rate" to GRID_POWER),
+                    jsonOf("type" to "solar", "stat_energy_from" to SOLAR, "stat_rate" to SOLAR_POWER),
                     jsonOf("type" to "gas", "stat_energy_from" to GAS),
                     jsonOf("type" to "water", "stat_energy_from" to WATER),
                 ),
-                "device_consumption" to DEVICES.map { jsonOf("stat_consumption" to it.first, "name" to it.second) },
+                "device_consumption" to DEVICES.map { jsonOf("stat_consumption" to it.first, "name" to it.second, "stat_rate" to it.first + "_power") },
             )
             "todo/item/list" -> return jsonOf("items" to locked { todoList(msg["entity_id"].string ?: "") })
             "config/area_registry/list" -> return JsonArray(areas)
@@ -719,6 +719,9 @@ class MockBackend(
         const val GRID_IMPORT = "sensor.mock_grid_import"
         const val GRID_EXPORT = "sensor.mock_grid_export"
         const val SOLAR = "sensor.mock_solar"
+        /** Power sensors (`stat_rate`) of the grid / solar sources; devices' are their energy id + `_power`. */
+        const val GRID_POWER = "sensor.mock_grid_power"
+        const val SOLAR_POWER = "sensor.mock_solar_power"
         const val GAS = "sensor.mock_gas"
         const val WATER = "sensor.mock_water"
         val DEVICES = listOf("sensor.mock_device_washer" to "Mosógép", "sensor.mock_device_fridge" to "Hűtő", "sensor.mock_device_tv" to "TV")

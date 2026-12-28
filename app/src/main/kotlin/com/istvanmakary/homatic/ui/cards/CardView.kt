@@ -37,7 +37,7 @@ object CardRegistry {
     val renderers: Map<String, CardRenderer> by lazy {
         LayoutCards.renderers + EntityCards.renderers + InfoCards.renderers + ListCards.renderers + TemplateCards.renderers +
             MarkdownCards.renderers + DialCards.renderers + GraphCards.renderers + EnergyCards.renderers +
-            PictureCards.renderers + CustomCards.renderers
+            PictureCards.renderers + CustomCards.renderers + AlertCards.renderers + PowerCards.renderers
     }
 }
 
@@ -71,22 +71,6 @@ fun CardView(config: JSON, modifier: Modifier = Modifier) {
 fun Card(modifier: Modifier = Modifier, padding: Dp = 12.dp, content: @Composable ColumnScope.() -> Unit) {
     val palette = LocalPalette.current
     Column(modifier.fillMaxWidth().glass(palette).padding(padding), content = content)
-}
-
-/** Shown for card types without a native implementation (or a plugin not installed). */
-@Composable
-fun PlaceholderCard(type: String, note: String? = null, modifier: Modifier = Modifier) {
-    val palette = LocalPalette.current
-    Card(modifier) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            MdiIcon("mdi:puzzle-outline", palette.secondary)
-            Spacer(Modifier.width(10.dp))
-            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(type.removePrefix("custom:"), style = Typo.rowValue, color = palette.primary)
-                Text(note ?: tr("This card isn't implemented natively yet"), style = Typo.caption, color = palette.secondary)
-            }
-        }
-    }
 }
 
 /** `entities:` lists come as strings or {entity, name} objects. */

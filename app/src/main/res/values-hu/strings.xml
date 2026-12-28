@@ -249,6 +249,7 @@
     <string name="get_started_in_a_few_simple_steps" formatted="false">Kezdj hozzá pár egyszerű lépéssel</string>
     <string name="get_the_state_of_entity" formatted="false">${entity} állapota</string>
     <string name="grid" formatted="false">Hálózat</string>
+    <string name="grid_balance" formatted="false">Hálózati egyenleg</string>
     <string name="grouping" formatted="false">Csoportosítás</string>
     <string name="gusts_x_x">Széllökés %1$s %2$s</string>
     <string name="ha_profile_security_long_lived_access_tokens_the_bb1102" formatted="false">HA → Profil → Biztonság → Hosszú élettartamú hozzáférési tokenek. A token az Android Keystore-ban tárolódik, és csak ezen a készüléken.</string>
@@ -391,6 +392,8 @@
     <string name="no_ma_ingress" formatted="false">Nincs MA ingress</string>
     <string name="no_music_assistant_player" formatted="false">Nincs Music Assistant lejátszó</string>
     <string name="no_player" formatted="false">Nincs lejátszó</string>
+    <string name="no_power_right_now" formatted="false">Most nincs teljesítmény</string>
+    <string name="no_power_sensors_in_the_energy_settings" formatted="false">Nincs teljesítmény-szenzor az Energia beállításokban</string>
     <string name="no_results" formatted="false">Nincs találat</string>
     <string name="no_speakers_that_can_be_grouped" formatted="false">Nincs csoportosítható hangszóró</string>
     <string name="no_such_pop_up" formatted="false">Nincs ilyen pop-up</string>
@@ -398,6 +401,7 @@
     <string name="none" formatted="false">Egy sem</string>
     <string name="normal" formatted="false">Normál</string>
     <string name="not_at_all" formatted="false">Egyáltalán nem</string>
+    <string name="not_available_in_homatic_yet" formatted="false">Még nem érhető el a Homaticban</string>
     <string name="not_available_in_this_version_of_the_app" formatted="false">Az app ezen verziójában nem érhető el</string>
     <string name="not_connected" formatted="false">Nincs kapcsolat</string>
     <string name="not_now" formatted="false">Most nem</string>
@@ -524,6 +528,8 @@
     <string name="removed_by_homatic_x">A Homatic eltávolította: %1$s</string>
     <string name="render_home_assistant_templates_written_in_this_7ba192" formatted="false">Home Assistant-sablonokat jeleníthet meg a kártya beállításaiból</string>
     <string name="report_a_problem" formatted="false">Hiba bejelentése</string>
+    <string name="request" formatted="false">Kérem</string>
+    <string name="requested" formatted="false">Kérve</string>
     <string name="reset" formatted="false">Nullázás</string>
     <string name="reset_to_ha_order" formatted="false">Visszaállítás a HA sorrendre</string>
     <string name="restart" formatted="false">Újraindítás</string>
@@ -589,6 +595,8 @@
     <string name="sign_in_failed_http_x">A bejelentkezés nem sikerült (HTTP %1$d)</string>
     <string name="sign_in_failed_please_try_again" formatted="false">A bejelentkezés nem sikerült. Próbáld újra.</string>
     <string name="signed_in" formatted="false">Bejelentkezve</string>
+    <string name="simplified_view_x">Egyszerűsített nézet · %1$s</string>
+    <string name="simplified_view_needs_a_newer_app" formatted="false">Egyszerűsített nézet · újabb app kell</string>
     <string name="since_the_app_was_last_started_tokens_and_full_a_2a3a8a" formatted="false">Az app utolsó indítása óta. Tokent és teljes címet sosem naplóz.</string>
     <string name="siri_widgets_shortcuts" formatted="false">Siri, widgetek és Parancsok</string>
     <string name="skip" formatted="false">Kihagyás</string>
@@ -600,6 +608,7 @@
     <string name="source" formatted="false">Forrás</string>
     <string name="sources" formatted="false">Források</string>
     <string name="speakers" formatted="false">Hangszórók</string>
+    <string name="specify_an_entity_from_within_the_x_domains">Válassz entitást ezekből a domainekből: %1$s</string>
     <string name="start" formatted="false">Kezdet</string>
     <string name="state" formatted="false">Állapot</string>
     <string name="state_above_horizon" formatted="false">Horizont felett</string>
@@ -785,10 +794,12 @@
     <string name="unlocks_a_lock_or_opens_a_cover_asks_for_face_id_bc04f6" formatted="false">Felold egy zárat vagy kinyit egy redőnyt, kaput. Előbb Face ID-t vagy kódot kér.</string>
     <string name="unmute" formatted="false">Némítás ki</string>
     <string name="unnamed_device" formatted="false">Névtelen eszköz</string>
+    <string name="untracked" formatted="false">Nem mért</string>
     <string name="up_next" formatted="false">Következik</string>
     <string name="update" formatted="false">Frissítés</string>
     <string name="update_x_x_asks_for_more_access">A(z) %1$s → %2$s frissítés több hozzáférést kér</string>
     <string name="update_plugin" formatted="false">Frissíted a bővítményt?</string>
+    <string name="usage" formatted="false">Fogyasztás</string>
     <string name="use_a_token_instead" formatted="false">Token megadása</string>
     <string name="used_on_the_home_wi_fi_if_no_home_wi_fi_is_set_i_7cba59" formatted="false">Az otthoni Wi-Fin ezt használja. Ha nincs otthoni Wi-Fi megadva, Wi-Fin ezt próbálja először, de a tokent csak akkor küldi ide, ha a cím Home Assistantként válaszol.</string>
     <string name="user" formatted="false">Felhasználó</string>

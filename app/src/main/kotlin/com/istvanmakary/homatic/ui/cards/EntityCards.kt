@@ -89,6 +89,7 @@ object EntityCards {
         )) put(t, tile)
         put("custom:bubble-card") { c -> if (c["card_type"].string != "pop-up") TileCard(c) }
         put("button") { c -> ButtonCard(c) }
+        put("entity-button") { c -> ButtonCard(c) }
         put("heading") { c -> HeadingCard(c) }
         put("custom:mushroom-title-card") { c -> MushroomTitleCard(c) }
         put("entities") { c -> EntitiesCard(c) }

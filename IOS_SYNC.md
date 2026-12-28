@@ -10,5 +10,6 @@ Each Android chunk records the `ios-app` commit it was ported from. Before a pha
 | Phase 2 cards 2A–2G, harness, shell | 415c35e…94dce1b | 33ddf19 | stories exported from iOS (fixtures/stories.json) |
 
 | Phases 2H–6A, 5B/5C (more-info, onboarding, profile, music, diagnostics, integrations, plugins) | 589df82…(this) | 33ddf19 + abf6b52 | gallery parity 322/322 renderable (+8 iOS-only) |
+| Native alert / grid balance / power cards, card fallback | (this) | 0051df3, 0f4f3b4, 1030da0 | power cards draw live `stat_rate` sensors; fallback = domain-aware stand-in + Request |
 
 Last synced iOS commit: **33ddf19**

@@ -58,7 +58,6 @@ import com.istvanmakary.homatic.plugins.runtime.PluginRoot
 import com.istvanmakary.homatic.ui.LocalDashboard
 import com.istvanmakary.homatic.ui.LocalStore
 import com.istvanmakary.homatic.ui.cards.Card
-import com.istvanmakary.homatic.ui.cards.PlaceholderCard
 import com.istvanmakary.homatic.ui.cards.runAction
 import com.istvanmakary.homatic.ui.cards.CardSupport
 import com.istvanmakary.homatic.ui.icons.MdiIcon
@@ -294,8 +293,8 @@ fun PluginPlaceholderCard(type: String, config: JSON, modifier: Modifier = Modif
             }
         }
         is PluginHost.CardStatus.Blocked -> PluginErrorCard(status.plugin.name, status.reason, modifier)
-        PluginHost.CardStatus.Incompatible -> PlaceholderCard(type, note = tr("Needs a newer version of the app"), modifier = modifier)
-        else -> PlaceholderCard(type, modifier = modifier)
+        PluginHost.CardStatus.Incompatible -> com.istvanmakary.homatic.ui.cards.FallbackCard(type, config, modifier, needsUpdate = true)
+        else -> com.istvanmakary.homatic.ui.cards.FallbackCard(type, config, modifier)
     }
 }
 
