@@ -6,6 +6,7 @@ import com.istvanmakary.homatic.core.support.entity
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Test
 
 class PictureCardsLogicTest {
@@ -21,6 +22,21 @@ class PictureCardsLogicTest {
         assertEquals(0.25, PictureCardsLogic.percent(json("25%"), 50.0), 1e-9)
         assertEquals(0.5, PictureCardsLogic.percent(null, 50.0), 1e-9)
         assertEquals(0.5, PictureCardsLogic.percent(json("12px"), 50.0), 1e-9)
+    }
+
+    @Test fun imageLengthIsPercentOfCardOrPx() {
+        assertEquals(300.0, PictureCardsLogic.length(json("100%"), 300.0)!!, 1e-9)
+        assertEquals(75.0, PictureCardsLogic.length(json("25 %"), 300.0)!!, 1e-9)
+        assertEquals(40.0, PictureCardsLogic.length(json("40px"), 300.0)!!, 1e-9)
+        assertEquals(40.0, PictureCardsLogic.length(json(40), 300.0)!!, 1e-9)
+        assertNull(PictureCardsLogic.length(null, 300.0))
+        assertNull(PictureCardsLogic.length(json("auto"), 300.0))
+    }
+
+    @Test fun imageOpacity() {
+        assertEquals(0.6f, PictureCardsLogic.opacity(json("0.6")), 1e-6f)
+        assertEquals(0.3f, PictureCardsLogic.opacity(json(0.3)), 1e-6f)
+        assertEquals(1f, PictureCardsLogic.opacity(null), 1e-6f)
     }
 
     @Test fun pictureSourcePrefersEntityPicture() {

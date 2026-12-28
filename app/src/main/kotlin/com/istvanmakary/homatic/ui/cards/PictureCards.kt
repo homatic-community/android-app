@@ -25,6 +25,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
@@ -135,7 +136,15 @@ private fun PictureElementsCard(config: JSON) {
                 content = { elements.forEach { el -> Box { PictureElement(el, light) } } },
                 modifier = Modifier.fillMaxSize(),
             ) { measurables, c ->
-                val placeables = measurables.map { it.measure(Constraints(maxWidth = c.maxWidth, maxHeight = c.maxHeight)) }
+                val placeables = measurables.mapIndexed { i, m ->
+                    // `image` elements take `style.width` (default the card's width) and an optional `style.height`, like iOS.
+                    if (elements[i]["type"].string == "image") {
+                        val st = elements[i]["style"]
+                        val w = PictureCardsLogic.length(st["width"], c.maxWidth.toDp().value.toDouble())?.dp?.roundToPx() ?: c.maxWidth
+                        val h = PictureCardsLogic.length(st["height"], c.maxHeight.toDp().value.toDouble())?.dp?.roundToPx()
+                        m.measure(if (h != null) Constraints.fixed(w, h) else Constraints.fixedWidth(w))
+                    } else m.measure(Constraints(maxWidth = c.maxWidth, maxHeight = c.maxHeight))
+                }
                 layout(c.maxWidth, c.maxHeight) {
                     placeables.forEachIndexed { i, p ->
                         val st = elements[i]["style"]
@@ -175,6 +184,23 @@ private fun PictureElement(el: JSON, lightPicture: Boolean) {
     val capsuleFill = if (lightPicture) Color.White.copy(alpha = 0.85f) else Color.Black.copy(alpha = 0.5f)
     val capsuleText = if (lightPicture) Color.Black else Color.White
     when (el["type"].string) {
+        "image" -> {
+            // An overlay picture (state_image per state, else image / the camera still), centred on left / top like HA.
+            val camera = optionalEntity(el["camera_image"].string)?.attributes?.get("entity_picture").string
+            val path = e?.let { el["state_image"][it.state].string } ?: camera ?: el["image"].string
+            val maxPx = with(LocalDensity.current) { LocalConfiguration.current.screenWidthDp.dp.roundToPx() }.coerceIn(64, 2048)
+            val bitmap = rememberBitmap(path?.let { store.connection.absolute(it) }, maxPx)
+            val fixedHeight = el["style"]["height"] != null
+            val picture: @Composable () -> Unit = {
+                bitmap?.let {
+                    Image(it, null, (if (fixedHeight) Modifier.fillMaxSize() else Modifier.fillMaxWidth().aspectRatio(it.width.toFloat() / it.height))
+                        .alpha(PictureCardsLogic.opacity(el["style"]["opacity"])), contentScale = ContentScale.Fit)
+                }
+            }
+            // Decoration unless it names an entity or an action (iOS allowsHitTesting), so taps reach the elements below.
+            if (id != null || el["tap_action"] != null) ActionArea(el, id, defaultTap = if (id == null) "none" else "more-info") { picture() }
+            else picture()
+        }
         "state-icon" -> ActionArea(el, id) {
             PendingIndicator { ShadowIcon(Icons.mdiName(el["icon"].string, e), e?.let { Format.stateColor(it)?.color } ?: Color.White) }
         }

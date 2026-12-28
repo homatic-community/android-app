@@ -36,6 +36,17 @@ object PictureCardsLogic {
         return s.dropLast(1).toDoubleOrNull()?.let { it / 100 } ?: (default / 100)
     }
 
+    /** An `image` element's `style.width` / `style.height` in dp: a percentage of `total` (the card's side, dp) or plain px; null when absent. */
+    fun length(j: JSON?, total: Double): Double? {
+        (j as? JsonPrimitive)?.takeIf { !it.isString }?.content?.toDoubleOrNull()?.let { return it }
+        val s = j.string?.trim() ?: return null
+        if (s.endsWith("%")) return s.dropLast(1).trim().toDoubleOrNull()?.let { total * it / 100 }
+        return s.removeSuffix("px").trim().toDoubleOrNull()
+    }
+
+    /** An `image` element's `style.opacity` ("0.6" or 0.6), 1 when absent. */
+    fun opacity(j: JSON?): Float = ((j as? JsonPrimitive)?.content?.trim()?.toFloatOrNull() ?: 1f).coerceIn(0f, 1f)
+
     /** Entity ids named by `conditional` elements' conditions (what a picture-elements card has to watch). */
     fun conditionalEntities(elements: JSON?): List<String> {
         val out = LinkedHashSet<String>()
