@@ -112,6 +112,8 @@
     <string name="cloud_coverage" formatted="false">Felhőzet</string>
     <string name="code" formatted="false">Kód</string>
     <string name="coffee_maker" formatted="false">Kávéfőző</string>
+    <string name="color" formatted="false">Szín</string>
+    <string name="color_temperature" formatted="false">Színhőmérséklet</string>
     <string name="community_extensions" formatted="false">Közösségi bővítmények</string>
     <string name="community_plugins_are_reviewed_and_signed_by_hom_600227" formatted="false">A közösségi bővítményeket a Homatic ellenőrzi és aláírja. Elszigetelten futnak, és csak a fent felsoroltakat tehetik.</string>
     <string name="compass_e" formatted="false">K</string>
@@ -271,6 +273,7 @@
     <string name="how_do_you_like_homatic" formatted="false">Hogy tetszik a Homatic?</string>
     <string name="how_happy_are_you_with_homatic" formatted="false">Mennyire vagy elégedett a Homatic-kal?</string>
     <string name="how_likely_are_you_to_recommend_it_to_a_friend" formatted="false">Mennyire ajánlanád egy ismerősödnek?</string>
+    <string name="hue" formatted="false">Színárnyalat</string>
     <string name="humidifying" formatted="false">Párásít</string>
     <string name="humidifying_x">Párásítás %1$s</string>
     <string name="humidifying_time" formatted="false">Párásítás</string>
@@ -520,6 +523,7 @@
     <string name="run_scene_or_script" formatted="false">Jelenet vagy szkript futtatása</string>
     <string name="run_the_actions_set_in_the_card_s_x_option">Futtathatja a kártya „%1$s” beállításában megadott műveleteket</string>
     <string name="running_per_day" formatted="false">Működés naponta</string>
+    <string name="saturation" formatted="false">Telítettség</string>
     <string name="save" formatted="false">Mentés</string>
     <string name="scene_or_script" formatted="false">Jelenet vagy szkript</string>
     <string name="scenes" formatted="false">Jelenetek</string>

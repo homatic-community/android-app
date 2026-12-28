@@ -107,7 +107,10 @@ internal fun MoreInfoControls(e: Entity) {
     when (e.domain) {
         "light" -> ListSection {
             item { ToggleRow(tr("On"), on) { store.toggle(e) } }
-            if (on) row { BrightnessSlider(e) }
+            if (on) {
+                row { BrightnessSlider(e) }
+                lightColorRows(e)
+            }
         }
         "switch", "input_boolean", "automation", "siren", "remote" -> ListSection { item { ToggleRow(tr("On"), on) { store.toggle(e) } } }
         "fan" -> ListSection {

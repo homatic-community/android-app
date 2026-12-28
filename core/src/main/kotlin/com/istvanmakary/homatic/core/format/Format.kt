@@ -2,6 +2,7 @@ package com.istvanmakary.homatic.core.format
 
 import com.istvanmakary.homatic.core.Clock
 import com.istvanmakary.homatic.core.Entity
+import com.istvanmakary.homatic.core.array
 import com.istvanmakary.homatic.core.displayString
 import com.istvanmakary.homatic.core.double
 import com.istvanmakary.homatic.core.get
@@ -286,6 +287,7 @@ object Format {
             }
         }
         if (!isActive(e)) return null
+        lightColor(e)?.let { return it }
         return when (e.domain) {
             "light", "switch", "input_boolean", "automation", "script", "group", "remote", "schedule", "calendar", "timer",
             "sun", "camera" -> HAColor.amber
@@ -312,6 +314,17 @@ object Format {
             "update" -> HAColor.orange
             else -> null
         }
+    }
+
+    /**
+     * A lit light's own colour (`rgb_color`), like HA's icon. Near-white (cool white, unsaturated) stays amber,
+     * else it would vanish on a light background.
+     */
+    fun lightColor(e: Entity): Rgba? {
+        if (e.domain != "light" || e.state != "on") return null
+        val rgb = e.attributes["rgb_color"].array?.mapNotNull { it.double } ?: return null
+        if (rgb.size != 3 || rgb.min() >= 200) return null
+        return Rgba(rgb[0] / 255, rgb[1] / 255, rgb[2] / 255)
     }
 
     /** Colour a slider uses even while the entity is off. */

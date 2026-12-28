@@ -112,6 +112,8 @@
     <string name="cloud_coverage" formatted="false">Cloud coverage</string>
     <string name="code" formatted="false">Code</string>
     <string name="coffee_maker" formatted="false">Coffee maker</string>
+    <string name="color" formatted="false">Color</string>
+    <string name="color_temperature" formatted="false">Color temperature</string>
     <string name="community_extensions" formatted="false">Community extensions</string>
     <string name="community_plugins_are_reviewed_and_signed_by_hom_600227" formatted="false">Community plugins are reviewed and signed by Homatic. They run in a sandbox and can only do what is listed above.</string>
     <string name="compass_e" formatted="false">E</string>
@@ -271,6 +273,7 @@
     <string name="how_do_you_like_homatic" formatted="false">How do you like Homatic?</string>
     <string name="how_happy_are_you_with_homatic" formatted="false">How happy are you with Homatic?</string>
     <string name="how_likely_are_you_to_recommend_it_to_a_friend" formatted="false">How likely are you to recommend it to a friend?</string>
+    <string name="hue" formatted="false">Hue</string>
     <string name="humidifying" formatted="false">Humidifying</string>
     <string name="humidifying_x">Humidifying %1$s</string>
     <string name="humidifying_time" formatted="false">Humidifying time</string>
@@ -520,6 +523,7 @@
     <string name="run_scene_or_script" formatted="false">Run Scene or Script</string>
     <string name="run_the_actions_set_in_the_card_s_x_option">Run the actions set in the card\'s “%1$s” option</string>
     <string name="running_per_day" formatted="false">Running per day</string>
+    <string name="saturation" formatted="false">Saturation</string>
     <string name="save" formatted="false">Save</string>
     <string name="scene_or_script" formatted="false">Scene or script</string>
     <string name="scenes" formatted="false">Scenes</string>

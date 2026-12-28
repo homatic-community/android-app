@@ -1,5 +1,6 @@
 package com.istvanmakary.homatic.core.mock
 
+import com.istvanmakary.homatic.core.moreinfo.LightColor
 import com.istvanmakary.homatic.core.Clock
 import com.istvanmakary.homatic.core.HAError
 import com.istvanmakary.homatic.core.JSON
@@ -824,6 +825,15 @@ class MockBackend(
                     if (pct != null) a["brightness"] = json(swiftRound(pct * 2.55))
                     else if (b != null) a["brightness"] = b
                     else if (a["brightness"] == null || a["brightness"].isNull) a["brightness"] = json(255)
+                    data["color_temp_kelvin"]?.let { k ->
+                        val (r, g, b) = LightColor.kelvinRgb(k.double ?: 4000.0)
+                        a["color_mode"] = json("color_temp"); a["color_temp_kelvin"] = k; a["rgb_color"] = json(listOf(r, g, b))
+                    }
+                    val hs = data["hs_color"].array?.mapNotNull { it.double }
+                    if (hs != null && hs.size == 2) {
+                        val (r, g, b) = LightColor.hsRgb(hs[0], hs[1])
+                        a["color_mode"] = json("hs"); a["hs_color"] = data["hs_color"]!!; a.remove("color_temp_kelvin"); a["rgb_color"] = json(listOf(r, g, b))
+                    }
                 }
             }
             fun turnOff() {
