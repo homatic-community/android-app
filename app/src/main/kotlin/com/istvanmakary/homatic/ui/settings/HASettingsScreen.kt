@@ -3,6 +3,7 @@ package com.istvanmakary.homatic.ui.settings
 import android.annotation.SuppressLint
 import android.graphics.Color as AColor
 import android.net.Uri
+import android.view.ViewGroup
 import android.webkit.ClientCertRequest
 import android.webkit.CookieManager
 import android.webkit.WebResourceError
@@ -129,6 +130,9 @@ private fun HAFrontendView(base: HttpUrl, connection: HAConnection, onLoaded: ()
     AndroidView(modifier = modifier, factory = { ctx ->
         WebView(ctx).apply {
             holder[0] = this
+            // Without explicit MATCH_PARENT the view gets WRAP_CONTENT, and WebView then lays the page out with a zero
+            // viewport height: 100vh = 0, so the whole HA frontend collapses to nothing (black page).
+            layoutParams = ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
             setBackgroundColor(AColor.TRANSPARENT)
             settings.apply {
                 javaScriptEnabled = true

@@ -50,7 +50,7 @@ android {
         targetSdk = 36
         // Same rule as iOS: semver name from 0.1.0, code just increments.
         versionName = "0.1.0"
-        versionCode = 6
+        versionCode = 7
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
