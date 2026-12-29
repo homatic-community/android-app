@@ -27,6 +27,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asAndroidBitmap
@@ -67,6 +68,7 @@ import com.istvanmakary.homatic.ui.theme.Typo
 import com.istvanmakary.homatic.ui.theme.color
 import com.istvanmakary.homatic.ui.theme.glass
 import kotlin.math.max
+import kotlin.math.roundToInt
 
 /**
  * Picture cards (iOS `InfoCards.swift`): picture, picture-elements and the map card. `picture-entity` /
@@ -132,8 +134,16 @@ private fun PictureElementsCard(config: JSON) {
     Box(Modifier.fillMaxWidth().clip(pictureShape)) {
         RemoteImage(camera ?: config["image"].string) { bitmap ->
             val light = remember(bitmap) { bitmap?.let { isLight(it) } ?: false }
+            val transforms = elements.map { PictureCardsLogic.transform(it["style"]) }
             Layout(
-                content = { elements.forEach { el -> Box { PictureElement(el, light) } } },
+                content = {
+                    elements.forEachIndexed { i, el ->
+                        val t = transforms[i]
+                        Box(if (t.sx == 1.0 && t.sy == 1.0) Modifier else Modifier.graphicsLayer { scaleX = t.sx.toFloat(); scaleY = t.sy.toFloat() }) {
+                            PictureElement(el, light)
+                        }
+                    }
+                },
                 modifier = Modifier.fillMaxSize(),
             ) { measurables, c ->
                 val placeables = measurables.mapIndexed { i, m ->
@@ -147,10 +157,12 @@ private fun PictureElementsCard(config: JSON) {
                 }
                 layout(c.maxWidth, c.maxHeight) {
                     placeables.forEachIndexed { i, p ->
+                        // HA: the box's top-left on left / top, then the CSS transform (default translate(-50%, -50%)).
                         val st = elements[i]["style"]
-                        val x = c.maxWidth * PictureCardsLogic.percent(st["left"], 50.0)
-                        val y = c.maxHeight * PictureCardsLogic.percent(st["top"], 50.0)
-                        p.place((x - p.width / 2).toInt(), (y - p.height / 2).toInt())
+                        val t = transforms[i]
+                        val x = c.maxWidth * PictureCardsLogic.percent(st["left"], 50.0) + t.tx * p.width + t.dx.dp.toPx()
+                        val y = c.maxHeight * PictureCardsLogic.percent(st["top"], 50.0) + t.ty * p.height + t.dy.dp.toPx()
+                        p.place(x.roundToInt(), y.roundToInt())
                     }
                 }
             }
@@ -202,7 +214,10 @@ private fun PictureElement(el: JSON, lightPicture: Boolean) {
             else picture()
         }
         "state-icon" -> ActionArea(el, id) {
-            PendingIndicator { ShadowIcon(Icons.mdiName(el["icon"].string, e), e?.let { Format.stateColor(it)?.color } ?: Color.White) }
+            // HA's state-badge box is 40 × 40 with the icon in the middle: a transform without translate offsets by it.
+            Box(Modifier.size(40.dp), contentAlignment = Alignment.Center) {
+                PendingIndicator { ShadowIcon(Icons.mdiName(el["icon"].string, e), e?.let { Format.stateColor(it)?.color } ?: Color.White) }
+            }
         }
         "state-label" -> if (e != null) {
             val text = el["attribute"].string?.let { Format.attributeText(e, it) } ?: Format.stateText(e)

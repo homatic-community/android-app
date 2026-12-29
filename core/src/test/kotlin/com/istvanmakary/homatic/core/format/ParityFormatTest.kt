@@ -4,6 +4,7 @@ import com.istvanmakary.homatic.core.EntityService
 import com.istvanmakary.homatic.core.JSON
 import com.istvanmakary.homatic.core.L10n
 import com.istvanmakary.homatic.core.array
+import com.istvanmakary.homatic.core.cards.PictureCardsLogic
 import com.istvanmakary.homatic.core.double
 import com.istvanmakary.homatic.core.get
 import com.istvanmakary.homatic.core.int
@@ -17,7 +18,7 @@ import java.io.File
 import java.time.Duration
 import java.time.Instant
 
-/** Runs `fixtures/parity/{format,icons,markdown}.json` (the same files the Swift `ParityFormatTests` run). */
+/** Runs `fixtures/parity/{format,icons,markdown,picture}.json` (the same files the Swift `ParityFormatTests` run). */
 class ParityFormatTest {
     private fun run(c: ParityVectors.Case, body: () -> JSON?): JSON? = c.run {
         if (c.locale == "en") L10n.localizer = XcstringsLocalizer("en")
@@ -104,4 +105,13 @@ class ParityFormatTest {
     @TestFactory fun format() = area("format", ::format)
     @TestFactory fun icons() = area("icons", ::icons)
     @TestFactory fun markdown() = area("markdown", ::markdown)
+
+    private fun picture(c: ParityVectors.Case): JSON? = when (c.fn) {
+        "transform" -> PictureCardsLogic.transform(c.input["style"]).let { t ->
+            json(mapOf("sx" to t.sx, "sy" to t.sy, "tx" to t.tx, "ty" to t.ty, "dx" to t.dx, "dy" to t.dy))
+        }
+        else -> error("unknown fn ${c.fn}")
+    }
+
+    @TestFactory fun picture() = area("picture", ::picture)
 }
