@@ -189,6 +189,7 @@ fun PluginNodeView(tree: PluginTree, id: Int, parent: PluginParent = PluginParen
                 "Toggle" -> PluginToggle(props, dispatch)
                 "Pressable" -> PluginPressable(props, dispatch) { Column { Children(tree, kids) { PluginParent.Col(this) } } }
                 "Swipe" -> PluginSwipe(props, dispatch) { Column { Children(tree, kids) { PluginParent.Col(this) } } }
+                "Pager" -> PluginPager(tree, props, kids, dispatch)
                 "Slider" -> PluginSlider(props, dispatch)
                 "Picker" -> PluginPicker(props, dispatch)
                 "DatePicker" -> PluginDatePicker(props, dispatch)
@@ -268,7 +269,7 @@ private fun frameAlignment(type: String, p: Map<String, JSON>): Alignment = when
     "Text" -> when (textAlignment(p)) { "center" -> Alignment.Center; "trailing" -> Alignment.CenterEnd; else -> Alignment.CenterStart }
     "ZStack" -> align9(p["align"].string)
     "VStack" -> when (p["align"].string) { "center" -> Alignment.TopCenter; "trailing" -> Alignment.TopEnd; else -> Alignment.TopStart }
-    "HStack", "ScrollView", "Pressable", "Swipe", "ChildCard" -> Alignment.TopStart
+    "HStack", "ScrollView", "Pressable", "Swipe", "Pager", "ChildCard" -> Alignment.TopStart
     else -> Alignment.Center
 }
 

@@ -92,7 +92,7 @@ class PluginTreeTest {
     @Test fun schemaMatchesTheSDK() {
         val s = PrimitiveSchema.bundled
         assertEquals(1, s.protocolVersion)
-        assertEquals(setOf("VStack", "HStack", "Text", "Icon", "Button", "Toggle", "Spacer", "ZStack", "ScrollView", "Pressable", "Swipe", "Slider", "Picker",
+        assertEquals(setOf("VStack", "HStack", "Text", "Icon", "Button", "Toggle", "Spacer", "ZStack", "ScrollView", "Pressable", "Swipe", "Pager", "Slider", "Picker",
             "DatePicker", "TextField", "Progress", "Path", "Chart", "Image", "RadarMap", "Modal", "ChildCard"), s.primitives.keys)
         assertEquals(250, s.limits.watchdogMs)
         assertTrue(s.limits.maxChartPoints == 2000 && s.limits.maxPathBytes == 8192 && s.limits.maxImageBytes == 2_097_152)
@@ -160,6 +160,7 @@ class PluginTreeTest {
                 a("radar marker without longitude", c(1, "RadarMap", mapOf("markers" to listOf(mapOf("latitude" to 1))))),
                 a("children of Slider", c(1, "Slider"), c(2, "Icon"), jsonOf("op" to "append", "parent" to 1, "child" to 2)),
                 a("wrong type", c(1, "Toggle", mapOf("value" to "yes"))),
+                a("too many pages visible", c(1, "Pager", mapOf("pagesVisible" to 7))),
                 a("bad callback", c(1, "Button", mapOf("onPress" to mapOf("\$cb" to "x")))),
                 a("text outside Text", c(1, "VStack"), c(2, "#text", mapOf("value" to "x")), jsonOf("op" to "append", "parent" to 1, "child" to 2)),
                 a("children of Icon", c(1, "Icon"), c(2, "Icon"), jsonOf("op" to "append", "parent" to 1, "child" to 2)),
