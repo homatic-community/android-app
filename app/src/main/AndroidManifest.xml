@@ -15,6 +15,10 @@
     <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION" />
     <!-- Geofences and location updates are gone after a reboot: set up again. -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- Doorbell calls: talking to the door (asked on the first answer), call audio routing, the call screen over the lock screen. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
 
     <application
         android:name=".HomaticApp"
@@ -140,6 +144,13 @@
         <receiver android:name=".push.NotificationActionReceiver" android:exported="false" />
         <activity android:name=".push.PushActionActivity" android:exported="false" android:excludeFromRecents="true"
             android:noHistory="true" android:taskAffinity="" android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+        <!-- Doorbell call screen: the call notification's full-screen intent / Answer (over the lock screen); not exported. -->
+        <activity android:name=".doorbell.DoorbellActivity" android:exported="false" android:launchMode="singleTop"
+            android:excludeFromRecents="true" android:taskAffinity="com.istvanmakary.homatic.doorbell" android:showWhenLocked="true"
+            android:turnScreenOn="true" android:theme="@style/Theme.Homatic"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|uiMode" />
+        <!-- The call notification's Decline button. -->
+        <receiver android:name=".doorbell.DoorbellActionReceiver" android:exported="false" />
         <!-- No FCM token until the user turns notifications on; nothing else reported to Google. -->
         <meta-data android:name="firebase_messaging_auto_init_enabled" android:value="false" />
         <meta-data android:name="firebase_analytics_collection_deactivated" android:value="true" />

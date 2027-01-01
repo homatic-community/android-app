@@ -152,6 +152,9 @@ dependencies {
     // Push from Home Assistant through the relay (auth-page/worker.js). Only Messaging: no Analytics or other Firebase products.
     implementation(libs.firebase.messaging)
     implementation(libs.play.app.update)
+    // Doorbell calls: WebRTC to the camera (HA camera WebRTC or the go2rtc add-on), picture + two-way audio.
+    implementation(libs.webrtc)
+    implementation(libs.webrtc.ui)
     debugImplementation(libs.compose.ui.tooling)
     debugImplementation(libs.compose.ui.test.manifest)
 

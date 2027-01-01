@@ -22,7 +22,9 @@ import com.istvanmakary.homatic.MainActivity
 import com.istvanmakary.homatic.R
 import com.istvanmakary.homatic.core.AppLog
 import com.istvanmakary.homatic.core.HAQuickClient
+import com.istvanmakary.homatic.core.doorbell.DoorbellPush
 import com.istvanmakary.homatic.core.push.PushContent
+import com.istvanmakary.homatic.doorbell.Doorbell
 import com.istvanmakary.homatic.core.tr
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
@@ -42,6 +44,13 @@ class HomaticMessagingService : FirebaseMessagingService() {
     }
 
     override fun onMessageReceived(message: RemoteMessage) {
+        // A doorbell call (the app's own automation, `homatic_call`): rings like a phone call instead of a notification.
+        DoorbellPush.call(message.data)?.let { (config, id) ->
+            val doorbell = Doorbell.of(this)
+            if (!doorbell.enabled) { AppLog.doorbell.notice("doorbell: push ignored, off on this device"); return }
+            android.os.Handler(mainLooper).post { doorbell.center.ring(config, id, push = true) }
+            return
+        }
         val content = PushContent.from(message.data) ?: return
         // Runs on a background thread with ~20 s for high-priority messages: the picture gets at most 8 of them.
         val picture = content.image?.let { image -> runBlocking { withTimeoutOrNull(8_000) { Notifier.picture(image) } } }
