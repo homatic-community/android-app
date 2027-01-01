@@ -96,6 +96,8 @@ class MainActivity : ComponentActivity() {
                         handedOver = null
                         credentials = c
                     })
+                    // Doorbell rings while the app is open: the call screen over everything.
+                    CompositionLocalProvider(LocalStore provides store) { com.istvanmakary.homatic.ui.doorbell.DoorbellWatcher(store) }
                     deepLinkEntity?.let { id ->
                         CompositionLocalProvider(LocalStore provides store) { MoreInfoPresenter(id, null) { deepLinkEntity = null } }
                     }

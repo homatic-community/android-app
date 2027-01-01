@@ -117,6 +117,7 @@ fun ProfileHost(others: List<DashboardInfo>, onOpen: (DashboardInfo) -> Unit, on
             DashboardOrderPage(dashboards, settings.dashboardOrder, reports, { if (it.isEmpty()) Telemetry.signal("Settings.dashboardOrder", mapOf("action" to "reset")); settings.dashboardOrder = it }, back,
                 onDropped = { Telemetry.signal("Settings.dashboardOrder", mapOf("action" to "move")) })
         }
+        ProfilePageId.Doorbell -> DoorbellSettingsPage(back)
         ProfilePageId.CommunityExtensions -> com.istvanmakary.homatic.ui.plugins.CommunityExtensionsPage(back)
     }
 }

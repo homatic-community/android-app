@@ -42,7 +42,7 @@ import com.istvanmakary.homatic.ui.theme.Theme
 import com.istvanmakary.homatic.ui.icons.MdiIcon
 
 /** Where a Profile row leads (the pushed pages of the tab). */
-enum class ProfilePageId { Server, HASettings, Notifications, Location, Exposure, Appearance, Language, TabBar, Diagnostics, Feedback, CommunityExtensions }
+enum class ProfilePageId { Server, HASettings, Notifications, Location, Exposure, Appearance, Language, TabBar, Doorbell, Diagnostics, Feedback, CommunityExtensions }
 
 /** What the "On this phone" and "App" rows show on their right (device state the Profile tab doesn't own). */
 data class ProfileSummary(
@@ -113,6 +113,8 @@ fun ProfileScreen(
             ProfileRow(tr("Language"), icon = "translate", value = summary.language, chevron = true, onClick = { onOpenPage(ProfilePageId.Language) })
             RowDivider(inset = true)
             ProfileRow(tr("Tab bar"), icon = "dock-bottom", chevron = true, onClick = { onOpenPage(ProfilePageId.TabBar) })
+            RowDivider(inset = true)
+            ProfileRow(tr("Doorbell"), icon = "doorbell-video", chevron = true, onClick = { onOpenPage(ProfilePageId.Doorbell) })
             RowDivider(inset = true)
             val installedPlugins = com.istvanmakary.homatic.ui.plugins.rememberPluginHost().installedFlow.collectAsState().value.size
             ProfileRow(tr("Community extensions"), icon = "puzzle-outline", value = if (installedPlugins > 0) "$installedPlugins" else null, chevron = true,
