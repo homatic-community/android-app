@@ -79,6 +79,26 @@ object HAQuickClient {
     /** A JSON POST (mobile_app registration, webhooks), over the same route and auth as everything else here. */
     suspend fun post(path: String, body: JSON): JSON = request(path, "POST", body.toString())
 
+    /**
+     * Any REST call, errors thrown (not read as an empty answer): the doorbell automation's config (GET / POST / DELETE,
+     * `Failure.Http` 404 when there is none).
+     */
+    suspend fun send(path: String, method: String = "GET", body: JSON? = null): JSON {
+        val bytes = raw(path, method, body?.toString(), 32L * 1024 * 1024)
+        return runCatching { parseJson(bytes.decodeToString()) }.getOrDefault(kotlinx.serialization.json.JsonNull)
+    }
+
+    /**
+     * The base URL of the route picked now and a valid access token: the doorbell's own WebSocket (iOS
+     * `HAQuickClient.endpoint`), which rings with the app closed, where the app's connection isn't up.
+     */
+    suspend fun endpoint(): Pair<HttpUrl, String> {
+        val c = credentialStore?.load() ?: throw Failure.SignedOut()
+        val a = auth?.takeIf { it.auth == c.auth } ?: HAAuth(c.auth).also { auth = it }
+        val (base, _) = route(c) ?: throw HAError.NotHome()
+        return base to a.accessToken(base)
+    }
+
     /** Raw bytes (notification images: `camera_proxy`, `/api/image/...`), capped at `maxBytes`. */
     suspend fun data(path: String, maxBytes: Long = 10L * 1024 * 1024): ByteArray = raw(path, "GET", null, maxBytes)
 
