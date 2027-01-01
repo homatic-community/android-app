@@ -15,6 +15,7 @@
         <item quantity="other">%1$d groups</item>
     </plurals>
     <string name="x_h">%1$d h</string>
+    <string name="x_min">%1$d min</string>
     <string name="x_of_x">%1$d of %2$d</string>
     <string name="x_of_x_on">%1$d of %2$d on</string>
     <string name="x_stars">%1$d stars</string>
@@ -53,6 +54,7 @@
     <string name="addresses_and_home_wi_fi" formatted="false">Addresses and home Wi-Fi</string>
     <string name="adds_this_phone_to_home_assistant_as_a_device_so_92c6c9" formatted="false">Adds this phone to Home Assistant as a device, so automations can send notifications to Homatic.</string>
     <string name="administrator" formatted="false">Administrator</string>
+    <string name="after_this_long_without_a_touch_open_pop_ups_clo_f554f7" formatted="false">After this long without a touch, open pop-ups close and the start dashboard comes back.</string>
     <string name="album" formatted="false">Album</string>
     <string name="albums" formatted="false">Albums</string>
     <string name="alerts_from_automations" formatted="false">Alerts from automations</string>
@@ -63,8 +65,12 @@
     <string name="always" formatted="false">Always</string>
     <string name="always_see_x">Always see %1$s</string>
     <string name="always_used_on_any_network" formatted="false">Always used, on any network.</string>
+    <string name="android_asks_for_this_separately_without_it_a_ri_3e048e" formatted="false">Android asks for this separately: without it a ring shows as a notification banner instead of the full call screen on the locked phone.</string>
     <string name="android_only_reveals_the_wi_fi_name_with_it" formatted="false">Android only reveals the Wi-Fi name with it</string>
     <string name="anonymous_usage_statistics" formatted="false">Anonymous usage statistics</string>
+    <string name="answer" formatted="false">Answer</string>
+    <string name="answer_hang_up_the_intercom_s_own_buttons_presse_1ef464" formatted="false">Answer / hang-up: the intercom\'s own buttons, pressed when you answer and hang up. \"Hang up right after answering\" frees the door station for talking once the indoor station went quiet (Hikvision). Talking goes through Home Assistant where the camera supports two-way audio; for others (e.g. Hikvision) name a stream of the go2rtc add-on – admin users only.</string>
+    <string name="answer_button" formatted="false">Answer button</string>
     <string name="answer_without_opening_the_app" formatted="false">Answer without opening the app</string>
     <string name="app" formatted="false">App</string>
     <string name="appearance" formatted="false">Appearance</string>
@@ -78,6 +84,7 @@
     <string name="artists" formatted="false">Artists</string>
     <string name="artists_albums_tracks" formatted="false">Artists, albums, tracks</string>
     <string name="artists_albums_tracks_playlists_and_radio_in_the_429c00" formatted="false">Artists, albums, tracks, playlists and radio – in the library and from providers.</string>
+    <string name="as_before" formatted="false">As before</string>
     <string name="ask_zigbee2mqtt_for_the_zigbee_network_map_devic_90d009" formatted="false">Ask Zigbee2MQTT for the Zigbee network map (devices, links and signal quality).</string>
     <string name="assistant_widgets_shortcuts" formatted="false">Assistant, widgets &amp; shortcuts</string>
     <string name="at_least_one_address_is_required" formatted="false">At least one address is required</string>
@@ -92,19 +99,26 @@
     <string name="average" formatted="false">Average</string>
     <string name="away_from_home_and_when_the_local_address_doesn_213b5a" formatted="false">Away from home, and when the local address doesn\'t respond.</string>
     <string name="back" formatted="false">Back</string>
+    <string name="back_to_kiosk_mode" formatted="false">Back to kiosk mode</string>
     <string name="back_to_now" formatted="false">Back to now</string>
+    <string name="back_to_start" formatted="false">Back to start</string>
     <string name="back_to_the_start_view" formatted="false">Back to the start view</string>
     <string name="battery" formatted="false">Battery</string>
+    <string name="brightness" formatted="false">Brightness</string>
+    <string name="brightness_when_it_wakes" formatted="false">Brightness when it wakes</string>
     <string name="built_in" formatted="false">Built-in</string>
     <string name="buttons" formatted="false">Buttons</string>
     <string name="buttons_in_the_notification" formatted="false">Buttons in the notification</string>
     <string name="by_x">by %1$s</string>
     <string name="by_its_wi_fi_name" formatted="false">By its Wi-Fi name</string>
+    <string name="call_ended" formatted="false">Call ended</string>
+    <string name="camera" formatted="false">Camera</string>
     <string name="can_t_be_expanded" formatted="false">Can\'t be expanded</string>
     <string name="cancel" formatted="false">Cancel</string>
     <string name="category" formatted="false">Category</string>
     <string name="certificate_password" formatted="false">Certificate password</string>
     <string name="change" formatted="false">Change</string>
+    <string name="change_kiosk_mode" formatted="false">Change kiosk mode</string>
     <string name="check_for_updates" formatted="false">Check for updates</string>
     <string name="checking" formatted="false">Checking…</string>
     <string name="choose_a_speaker" formatted="false">Choose a speaker</string>
@@ -138,6 +152,7 @@
     <string name="connect_to_x">Connect to %1$s</string>
     <string name="connect_your_server" formatted="false">Connect your server</string>
     <string name="connected" formatted="false">Connected</string>
+    <string name="connecting_the_microphone" formatted="false">Connecting the microphone…</string>
     <string name="connecting" formatted="false">Connecting…</string>
     <string name="connection" formatted="false">Connection</string>
     <string name="connection_log" formatted="false">Connection log</string>
@@ -148,6 +163,7 @@
     <string name="cooling_x">Cooling %1$s</string>
     <string name="cooling_per_day" formatted="false">Cooling per day</string>
     <string name="cooling_time" formatted="false">Cooling time</string>
+    <string name="couldn_t_connect_to_the_camera" formatted="false">Couldn\'t connect to the camera.</string>
     <string name="couldn_t_get_a_notification_token_from_apple_ple_48dd9f" formatted="false">Couldn\'t get a notification token from Apple. Please try again later.</string>
     <string name="couldn_t_get_a_notification_token_please_try_aga_34fca2" formatted="false">Couldn\'t get a notification token. Please try again later.</string>
     <string name="couldn_t_get_the_phone_s_location" formatted="false">Couldn\'t get the phone\'s location.</string>
@@ -173,13 +189,17 @@
     <string name="daily_reports_metrickit" formatted="false">Daily reports (MetricKit)</string>
     <string name="dark" formatted="false">Dark</string>
     <string name="dashboard_order" formatted="false">Dashboard order</string>
+    <string name="dashboard_status_line" formatted="false">Dashboard status line</string>
     <string name="dashboards" formatted="false">Dashboards</string>
     <string name="day" formatted="false">Day</string>
+    <string name="decline" formatted="false">Decline</string>
     <string name="decrease" formatted="false">Decrease</string>
     <string name="default_" formatted="false">Default</string>
     <string name="detailed_thermostat_history_only_covers_a_few_da_2da88b" formatted="false">Detailed thermostat history only covers a few days – pick 24 hours or 7 days.</string>
     <string name="details" formatted="false">Details</string>
     <string name="details_and_source" formatted="false">Details and source</string>
+    <string name="detect_again" formatted="false">Detect again</string>
+    <string name="detect_again_keeps_the_camera_and_the_go2rtc_str_389b8d" formatted="false">Detect again keeps the camera and the go2rtc stream. Test ring rings only here; the door isn\'t opened unless you tap Open door.</string>
     <string name="detected" formatted="false">Detected</string>
     <string name="device" formatted="false">Device</string>
     <string name="device_state" formatted="false">Device State</string>
@@ -187,10 +207,15 @@
     <string name="devices" formatted="false">Devices</string>
     <string name="dew_point_x_x">Dew point %1$s %2$s</string>
     <string name="diagnostics" formatted="false">Diagnostics</string>
+    <string name="dim_after" formatted="false">Dim after</string>
     <string name="disarm" formatted="false">Disarm</string>
     <string name="disconnected" formatted="false">Disconnected</string>
     <string name="dock" formatted="false">Dock</string>
     <string name="done" formatted="false">Done</string>
+    <string name="door_opened" formatted="false">Door opened</string>
+    <string name="doorbell" formatted="false">Doorbell</string>
+    <string name="doorbell_calls" formatted="false">Doorbell calls</string>
+    <string name="doorbell_on_this_device" formatted="false">Doorbell on this device</string>
     <string name="drag_a_speaker_onto_another_to_group_them_only_s_d85a6f" formatted="false">Drag a speaker onto another to group them. Only speakers that can play together accept it.</string>
     <string name="drag_to_reorder_the_first_4_go_to_the_tab_bar" formatted="false">Drag to reorder. The first 4 go to the tab bar.</string>
     <string name="drop_here_to_ungroup" formatted="false">Drop here to ungroup</string>
@@ -233,6 +258,7 @@
     <string name="file" formatted="false">File</string>
     <string name="filter" formatted="false">Filter</string>
     <string name="finish" formatted="false">Finish</string>
+    <string name="first_tab" formatted="false">First tab</string>
     <string name="follow_in_live_activity" formatted="false">Follow in Live Activity</string>
     <string name="follow_in_notification" formatted="false">Follow in notification</string>
     <string name="followed_devices" formatted="false">Followed devices</string>
@@ -242,24 +268,30 @@
     <string name="forgotten_tracks" formatted="false">Forgotten tracks</string>
     <string name="from_battery" formatted="false">From battery</string>
     <string name="from_grid" formatted="false">From grid</string>
+    <string name="full_screen_calls" formatted="false">Full-screen calls</string>
     <string name="garage" formatted="false">Garage</string>
     <string name="gas" formatted="false">Gas</string>
     <string name="gas_consumption" formatted="false">Gas consumption</string>
     <string name="get_device_state" formatted="false">Get Device State</string>
     <string name="get_started_in_a_few_simple_steps" formatted="false">Get started in a few simple steps</string>
     <string name="get_the_state_of_entity" formatted="false">Get the state of ${entity}</string>
+    <string name="go2rtc_stream" formatted="false">go2rtc stream</string>
     <string name="grid" formatted="false">Grid</string>
     <string name="grid_balance" formatted="false">Grid balance</string>
     <string name="grouping" formatted="false">Grouping</string>
     <string name="gusts_x_x">Gusts %1$s %2$s</string>
     <string name="ha_profile_security_long_lived_access_tokens_the_bb1102" formatted="false">HA → Profile → Security → Long-lived access tokens. The token is stored in the Android Keystore, only on this device.</string>
     <string name="ha_profile_security_long_lived_access_tokens_the_a62ea8" formatted="false">HA → Profile → Security → Long-lived access tokens. The token is stored in the Keychain, only on this device.</string>
+    <string name="hang_up" formatted="false">Hang up</string>
+    <string name="hang_up_right_after_answering" formatted="false">Hang up right after answering</string>
+    <string name="hang_up_button" formatted="false">Hang-up button</string>
     <string name="heating" formatted="false">Heating</string>
     <string name="heating_x">Heating %1$s</string>
     <string name="heating_per_day" formatted="false">Heating per day</string>
     <string name="heating_time" formatted="false">Heating time</string>
     <string name="helpers" formatted="false">Helpers</string>
     <string name="hide_speakers" formatted="false">Hide speakers</string>
+    <string name="hide_the_status_bar" formatted="false">Hide the status bar</string>
     <string name="history_24_hours" formatted="false">History (24 hours)</string>
     <string name="history_from_x">History from: %1$s</string>
     <string name="history_statistics_and_logbook" formatted="false">History, statistics and logbook</string>
@@ -298,6 +330,7 @@
     <string name="install_plugin" formatted="false">Install plugin?</string>
     <string name="installing" formatted="false">Installing…</string>
     <string name="integration_x">Integration: %1$s</string>
+    <string name="intercom" formatted="false">Intercom</string>
     <string name="invalid_address" formatted="false">Invalid address</string>
     <string name="invalid_local_address" formatted="false">Invalid local address</string>
     <string name="invalid_ma_address" formatted="false">Invalid MA address</string>
@@ -305,7 +338,9 @@
     <string name="ios_only_reveals_the_wi_fi_name_with_it" formatted="false">iOS only reveals the Wi-Fi name with it</string>
     <string name="it_can" formatted="false">It can</string>
     <string name="its_cards_go_back_to_the_placeholder_and_its_sav_72235b" formatted="false">Its cards go back to the placeholder and its saved data is deleted.</string>
+    <string name="keep_the_screen_on" formatted="false">Keep the screen on</string>
     <string name="keep_up_to_x_kb_of_its_own_data_on_this_phone">Keep up to %1$d KB of its own data on this phone</string>
+    <string name="kiosk_mode" formatted="false">Kiosk mode</string>
     <string name="language" formatted="false">Language</string>
     <string name="large" formatted="false">Large</string>
     <string name="last_x">Last %1$s</string>
@@ -313,6 +348,7 @@
     <string name="last_sent" formatted="false">Last sent</string>
     <string name="later" formatted="false">Later</string>
     <string name="leaks_doors_alarms_the_moment_they_happen" formatted="false">Leaks, doors, alarms – the moment they happen</string>
+    <string name="leave_the_kiosk_dashboard" formatted="false">Leave the kiosk dashboard</string>
     <string name="less" formatted="false">Less</string>
     <string name="library" formatted="false">Library</string>
     <string name="library_only" formatted="false">Library only</string>
@@ -320,7 +356,9 @@
     <string name="light" formatted="false">Light</string>
     <string name="lights" formatted="false">Lights</string>
     <string name="lights_switches_locks_covers_and_scenes_one_tap_11f25a" formatted="false">Lights, switches, locks, covers and scenes – one tap to switch.</string>
+    <string name="like_a_phone_call_rings_and_shows_the_caller_eve_bbe26e" formatted="false">Like a phone call: rings and shows the caller even when the phone is locked. The app keeps an automation in Home Assistant (\"Homatic – …\") that calls every device with this on.</string>
     <string name="line_average_band_min_max" formatted="false">Line: average · band: min–max</string>
+    <string name="listening_only_this_camera_can_t_take_your_voice" formatted="false">Listening only – this camera can\'t take your voice</string>
     <string name="living_room" formatted="false">Living room</string>
     <string name="loading_your_home" formatted="false">Loading your home…</string>
     <string name="loading" formatted="false">Loading…</string>
@@ -354,6 +392,7 @@
     <string name="media_players" formatted="false">Media players</string>
     <string name="min" formatted="false">Min</string>
     <string name="minimum" formatted="false">Minimum</string>
+    <string name="missed_doorbell_ring" formatted="false">Missed doorbell ring</string>
     <string name="mode" formatted="false">Mode</string>
     <string name="month" formatted="false">Month</string>
     <string name="monthly_change" formatted="false">Monthly change</string>
@@ -372,18 +411,21 @@
     <string name="native_screen" formatted="false">Native screen</string>
     <string name="navigation" formatted="false">Navigation</string>
     <string name="needs_a_newer_version_of_the_app" formatted="false">Needs a newer version of the app</string>
+    <string name="needs_an_admin_user_in_home_assistant_the_app_wr_390f7f" formatted="false">Needs an admin user in Home Assistant: the app writes an automation there that calls this device.</string>
     <string name="net_export_to_the_grid" formatted="false">Net export to the grid</string>
     <string name="net_import_from_the_grid" formatted="false">Net import from the grid</string>
     <string name="new_" formatted="false">New</string>
     <string name="next" formatted="false">Next</string>
     <string name="next_frame" formatted="false">Next frame</string>
     <string name="night" formatted="false">Night</string>
+    <string name="no_camera_set_for_the_doorbell" formatted="false">No camera set for the doorbell.</string>
     <string name="no_cards" formatted="false">No cards</string>
     <string name="no_community_plugins_installed_when_a_dashboard_6fe927" formatted="false">No community plugins installed. When a dashboard uses a card that a plugin can show, Homatic asks you first.</string>
     <string name="no_config_found" formatted="false">No config found.</string>
     <string name="no_data" formatted="false">No data</string>
     <string name="no_data_in_this_period" formatted="false">No data in this period</string>
     <string name="no_devices_here_yet" formatted="false">No devices here yet</string>
+    <string name="no_doorbell_found_pick_its_ring_signal" formatted="false">No doorbell found. Pick its ring signal:</string>
     <string name="no_events" formatted="false">No events</string>
     <string name="no_events_in_the_last_48_hours" formatted="false">No events in the last 48 hours</string>
     <string name="no_grid_source_in_the_energy_settings" formatted="false">No grid source in the Energy settings</string>
@@ -398,7 +440,9 @@
     <string name="no_speakers_that_can_be_grouped" formatted="false">No speakers that can be grouped</string>
     <string name="no_such_pop_up" formatted="false">No such pop-up</string>
     <string name="no_upcoming_events" formatted="false">No upcoming events</string>
-    <string name="none" formatted="false">None</string>
+    <string name="none" formatted="false">none</string>
+    <string name="none_6eef66" formatted="false">None</string>
+    <string name="none_yet_add_some_below" formatted="false">None yet – add some below.</string>
     <string name="normal" formatted="false">Normal</string>
     <string name="not_at_all" formatted="false">Not at all</string>
     <string name="not_available_in_homatic_yet" formatted="false">Not available in Homatic yet</string>
@@ -428,6 +472,8 @@
     <string name="on" formatted="false">On</string>
     <string name="on_other_wi_fi_networks_and_on_cellular_the_remo_2fa976" formatted="false">On other Wi-Fi networks and on cellular the remote address is used. Android only reveals the Wi-Fi name with location access.</string>
     <string name="on_other_wi_fi_networks_and_on_cellular_the_remo_c193c1" formatted="false">On other Wi-Fi networks and on cellular the remote address is used. iOS only reveals the Wi-Fi name with location access.</string>
+    <string name="on_the_screen_saver" formatted="false">On the screen saver</string>
+    <string name="on_the_start_dashboard" formatted="false">On the start dashboard</string>
     <string name="on_this_iphone" formatted="false">On this iPhone</string>
     <string name="on_this_phone" formatted="false">On this phone</string>
     <string name="on_time" formatted="false">On time</string>
@@ -440,16 +486,21 @@
     <string name="only_speakers_that_support_grouping_are_shown_he_0bd107" formatted="false">Only speakers that support grouping are shown here.</string>
     <string name="only_what_is_turned_on_here_can_be_used_by_the_a_a97050" formatted="false">Only what is turned on here can be used by the assistant, widgets, Quick Settings tiles, Device Controls and shortcuts. Stored only on this device; nothing changes in HA.</string>
     <string name="only_what_is_turned_on_here_can_be_used_with_sir_bd3700" formatted="false">Only what is turned on here can be used with Siri, Shortcuts, widgets and Control Center, e.g. “Turn on Living room light in Homatic”. Stored only on this device; nothing changes in HA.</string>
+    <string name="only_while_charging" formatted="false">Only while charging</string>
     <string name="open" formatted="false">Open</string>
     <string name="open_x">Open · %1$d%%</string>
     <string name="open_entity" formatted="false">Open ${entity}</string>
+    <string name="open_door" formatted="false">Open door</string>
     <string name="open_in_settings" formatted="false">Open in Settings</string>
     <string name="open_ios_settings" formatted="false">Open iOS Settings</string>
     <string name="open_notification_settings" formatted="false">Open notification settings</string>
     <string name="open_or_close" formatted="false">Open or Close</string>
     <string name="open_or_unlock" formatted="false">Open or Unlock</string>
     <string name="open_system_settings" formatted="false">Open system settings</string>
+    <string name="open_the_door" formatted="false">Open the door?</string>
+    <string name="opened" formatted="false">Opened</string>
     <string name="opening_x">Opening %1$s.</string>
+    <string name="opens_the_door" formatted="false">Opens the door</string>
     <string name="option" formatted="false">Option</string>
     <string name="optional" formatted="false">Optional</string>
     <string name="oscillate" formatted="false">Oscillate</string>
@@ -534,6 +585,11 @@
     <string name="reset_to_ha_order" formatted="false">Reset to HA order</string>
     <string name="restart" formatted="false">Restart</string>
     <string name="review_update_to_x">Review update to %1$s</string>
+    <string name="ring" formatted="false">Ring</string>
+    <string name="ring_signal" formatted="false">Ring signal</string>
+    <string name="ring_when_the_app_is_closed" formatted="false">Ring when the app is closed</string>
+    <string name="ringing_state" formatted="false">Ringing state</string>
+    <string name="ringing" formatted="false">Ringing…</string>
     <string name="run" formatted="false">Run</string>
     <string name="run_entity" formatted="false">Run ${entity}</string>
     <string name="run_scene" formatted="false">Run Scene</string>
@@ -545,10 +601,13 @@
     <string name="scene_or_script" formatted="false">Scene or script</string>
     <string name="scenes" formatted="false">Scenes</string>
     <string name="scheduler" formatted="false">Scheduler</string>
+    <string name="screen_saver" formatted="false">Screen saver</string>
     <string name="script" formatted="false">Script</string>
     <string name="scripts" formatted="false">Scripts</string>
     <string name="search" formatted="false">Search</string>
+    <string name="search_entities" formatted="false">Search entities</string>
     <string name="search_music" formatted="false">Search music</string>
+    <string name="search_to_find_any_other_entity" formatted="false">Search to find any other entity.</string>
     <string name="security" formatted="false">Security</string>
     <string name="see_all" formatted="false">See all</string>
     <string name="see_every_x_entity">See every %1$s entity</string>
@@ -574,6 +633,7 @@
     <string name="server_error_x">server error (%1$d)</string>
     <string name="server_settings" formatted="false">Server settings</string>
     <string name="service" formatted="false">Service</string>
+    <string name="set_a_passcode_on_this_device_first_settings_fac_e9bd19" formatted="false">Set a passcode on this device first (Settings → Face ID &amp; Passcode), otherwise anyone can leave kiosk mode.</string>
     <string name="set_home_assistant_s_home_location_to_show_the_r_2aef19" formatted="false">Set Home Assistant\'s home location to show the radar</string>
     <string name="set_location_to_allow_all_the_time_in_the_system_bd053c" formatted="false">Set Location to “Allow all the time” in the system settings, otherwise arrivals and departures are only seen while the app is open.</string>
     <string name="set_location_to_always_in_ios_settings_otherwise_13438d" formatted="false">Set Location to “Always” in iOS Settings, otherwise arrivals and departures are only seen while the app is open.</string>
@@ -583,7 +643,10 @@
     <string name="show_a_weather_radar_map" formatted="false">Show a weather radar map</string>
     <string name="show_more" formatted="false">Show more</string>
     <string name="show_speakers" formatted="false">Show speakers</string>
+    <string name="show_the_clock" formatted="false">Show the clock</string>
+    <string name="show_the_tab_bar" formatted="false">Show the tab bar</string>
     <string name="shows_x_card_s_on_this_dashboard">Shows %1$d card(s) on this dashboard</string>
+    <string name="shows_one_dashboard_without_the_tab_bar_keeps_th_4bb738" formatted="false">Shows one dashboard without the tab bar, keeps the screen on, goes back to the start and dims when nobody touches it. Tap with two fingers to bring the tab bar back.</string>
     <string name="shows_the_state_in_an_ongoing_notification_updat_fa13d3" formatted="false">Shows the state in an ongoing notification. Updates while Homatic is running.</string>
     <string name="shows_the_state_on_the_lock_screen_updates_while_9f3242" formatted="false">Shows the state on the lock screen. Updates while Homatic is open.</string>
     <string name="shrink_while_scrolling" formatted="false">Shrink while scrolling</string>
@@ -604,12 +667,16 @@
     <string name="smart_notifications" formatted="false">Smart notifications</string>
     <string name="solar" formatted="false">Solar</string>
     <string name="solar_production" formatted="false">Solar production</string>
+    <string name="someone_is_at_the_door" formatted="false">Someone is at the door</string>
     <string name="sort_by" formatted="false">Sort by</string>
     <string name="source" formatted="false">Source</string>
     <string name="sources" formatted="false">Sources</string>
+    <string name="speaker" formatted="false">Speaker</string>
     <string name="speakers" formatted="false">Speakers</string>
     <string name="specify_an_entity_from_within_the_x_domains">Specify an entity from within the %1$s domains</string>
     <string name="start" formatted="false">Start</string>
+    <string name="start_dashboard" formatted="false">Start dashboard</string>
+    <string name="start_screen_saver" formatted="false">Start screen saver</string>
     <string name="state" formatted="false">State</string>
     <string name="state_above_horizon" formatted="false">Above horizon</string>
     <string name="state_active" formatted="false">Active</string>
@@ -704,12 +771,14 @@
     <string name="temperature_24_hours" formatted="false">Temperature (24 hours)</string>
     <string name="temperature_and_heating" formatted="false">Temperature and heating</string>
     <string name="test_notification" formatted="false">Test notification</string>
+    <string name="test_ring" formatted="false">Test ring</string>
     <string name="text_size" formatted="false">Text size</string>
     <string name="thanks_for_the_feedback" formatted="false">Thanks for the feedback!</string>
     <string name="the_app_loads_radar_images_from_rainviewer_for_t_05aa51" formatted="false">The app loads radar images from RainViewer for the area shown</string>
     <string name="the_certificate_couldn_t_be_saved_x">The certificate couldn\'t be saved (%1$d)</string>
     <string name="the_file_has_no_certificate_with_a_private_key_p_e14438" formatted="false">The file has no certificate with a private key (.p12 / .pfx)</string>
     <string name="the_first_x_dashboards_shown_in_the_ha_sidebar_g_a4df74">The first %1$d dashboards (shown in the HA sidebar) go to the tab bar, the rest under Profile. The order is stored only on this device; nothing changes in HA.</string>
+    <string name="the_go2rtc_add_on_isn_t_installed" formatted="false">The go2rtc add-on isn\'t installed.</string>
     <string name="the_home_page_and_the_library_show_these_search_692c5b" formatted="false">The home page and the library show these. Search always covers every source.</string>
     <string name="the_leak_sensor_detected_water" formatted="false">The leak sensor detected water.</string>
     <string name="the_list_fills_in_once_the_app_has_connected_to_85c3e0" formatted="false">The list fills in once the app has connected to Home Assistant.</string>
@@ -728,6 +797,8 @@
     <string name="the_server_rejected_the_client_certificate" formatted="false">The server rejected the client certificate</string>
     <string name="the_session_has_expired_please_sign_in_again" formatted="false">The session has expired. Please sign in again.</string>
     <string name="the_sources_can_t_be_loaded" formatted="false">The sources can\'t be loaded.</string>
+    <string name="the_status_line_is_the_start_dashboard_s_header_1326ce" formatted="false">The status line is the start dashboard\'s header text (a markdown card at the top of its first view), with its templates live.</string>
+    <string name="the_tab_bar_and_these_settings_come_back_only_af_6e87fd" formatted="false">The tab bar and these settings come back only after the device unlock. With Face ID, anyone whose face is set up on this device can unlock it.</string>
     <string name="there_are_no_unassigned_devices_left_all_devices_2946de" formatted="false">There are no unassigned devices left. All devices are organized into areas.</string>
     <string name="this_card_couldn_t_be_started" formatted="false">This card couldn\'t be started.</string>
     <string name="this_card_isn_t_implemented_natively_yet" formatted="false">This card isn\'t implemented natively yet</string>
@@ -748,6 +819,7 @@
     <string name="to_battery" formatted="false">To battery</string>
     <string name="to_grid" formatted="false">To grid</string>
     <string name="to_stop_for_good_also_delete_the_homatic_device_29d09e" formatted="false">To stop for good, also delete the Homatic device in Home Assistant (Settings → Devices).</string>
+    <string name="to_stop_the_home_gesture_from_leaving_the_app_to_ac6f61" formatted="false">To stop the home gesture from leaving the app too, turn on Guided Access (Settings → Accessibility → Guided Access) and triple-click the side button in Homatic. The app can\'t enforce that by itself.</string>
     <string name="today" formatted="false">today</string>
     <string name="today_24345a" formatted="false">Today</string>
     <string name="toggle" formatted="false">Toggle</string>
@@ -772,6 +844,7 @@
     <string name="turn_on_device" formatted="false">Turn On Device</string>
     <string name="turn_on_location" formatted="false">Turn on location</string>
     <string name="turn_on_notifications" formatted="false">Turn on notifications</string>
+    <string name="turn_on_notifications_first_profile_notification_e0827c" formatted="false">Turn on notifications first (Profile → Notifications).</string>
     <string name="turn_the_phone_for_full_screen" formatted="false">Turn the phone for full screen</string>
     <string name="turn_ons" formatted="false">Turn-ons</string>
     <string name="turned_off_x">Turned off %1$s.</string>
@@ -788,6 +861,9 @@
     <string name="unknown" formatted="false">Unknown</string>
     <string name="unknown_error" formatted="false">Unknown error</string>
     <string name="unlock" formatted="false">Unlock</string>
+    <string name="unlock_with_face_id_or_passcode" formatted="false">Unlock with Face ID or passcode</string>
+    <string name="unlock_with_the_passcode" formatted="false">Unlock with the passcode</string>
+    <string name="unlock_with_touch_id_or_passcode" formatted="false">Unlock with Touch ID or passcode</string>
     <string name="unlock_your_iphone_first_or_say_open_x_in_homati_9528eb">Unlock your iPhone first, or say “Open %1$s in Homatic”.</string>
     <string name="unlocked" formatted="false">Unlocked</string>
     <string name="unlocked_x">Unlocked %1$s.</string>
@@ -796,6 +872,7 @@
     <string name="unnamed_device" formatted="false">Unnamed device</string>
     <string name="untracked" formatted="false">Untracked</string>
     <string name="up_next" formatted="false">Up next</string>
+    <string name="up_to_x_drag_to_reorder_swipe_to_remove">Up to %1$d. Drag to reorder, swipe to remove.</string>
     <string name="update" formatted="false">Update</string>
     <string name="update_x_x_asks_for_more_access">Update %1$s → %2$s asks for more access</string>
     <string name="update_plugin" formatted="false">Update plugin?</string>
@@ -815,6 +892,7 @@
     <string name="view_x">View %1$d</string>
     <string name="visibility" formatted="false">Visibility</string>
     <string name="volume" formatted="false">Volume</string>
+    <string name="wake_the_screen" formatted="false">Wake the screen</string>
     <string name="water" formatted="false">Water</string>
     <string name="water_consumption" formatted="false">Water consumption</string>
     <string name="water_leak_in_the_boiler_room" formatted="false">Water leak in the boiler room!</string>
@@ -828,6 +906,7 @@
     <string name="wet" formatted="false">Wet</string>
     <string name="what_bothers_you_what_s_missing" formatted="false">What bothers you, what\'s missing?</string>
     <string name="what_do_you_like" formatted="false">What do you like?</string>
+    <string name="when_it_rings_a_call_screen_comes_up_with_the_ca_fc409d" formatted="false">When it rings, a call screen comes up with the camera, the door opener and – where the camera can – talking.</string>
     <string name="which_features_and_settings_are_used_where_setup_7e23d5" formatted="false">Which features and settings are used, where setup gets stuck, which card types are missing. Never names, addresses, Wi-Fi names or entity IDs.</string>
     <string name="while_using_the_app" formatted="false">While using the app</string>
     <string name="wi_fi" formatted="false">Wi-Fi</string>

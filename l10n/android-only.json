@@ -128,5 +128,14 @@
   },
   "Restart": {
     "hu": "Újraindítás"
+  },
+  "Doorbell calls": {
+    "hu": "Kaputelefon hívások"
+  },
+  "Full-screen calls": {
+    "hu": "Teljes képernyős hívás"
+  },
+  "Android asks for this separately: without it a ring shows as a notification banner instead of the full call screen on the locked phone.": {
+    "hu": "Ezt az Android külön kéri: nélküle a csengetés lezárt telefonon értesítési sávként jelenik meg, nem teljes hívásképernyőként."
   }
 }

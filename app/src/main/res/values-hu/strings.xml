@@ -15,6 +15,7 @@
         <item quantity="other">%1$d csoport</item>
     </plurals>
     <string name="x_h">%1$d ó</string>
+    <string name="x_min">%1$d perc</string>
     <string name="x_of_x">%1$d / %2$d</string>
     <string name="x_of_x_on">%1$d / %2$d bekapcsolva</string>
     <string name="x_stars">%1$d csillag</string>
@@ -53,6 +54,7 @@
     <string name="addresses_and_home_wi_fi" formatted="false">Címek és otthoni Wi-Fi</string>
     <string name="adds_this_phone_to_home_assistant_as_a_device_so_92c6c9" formatted="false">Eszközként hozzáadja ezt a telefont a Home Assistanthez, így az automatizmusok értesítést küldhetnek a Homaticba.</string>
     <string name="administrator" formatted="false">Adminisztrátor</string>
+    <string name="after_this_long_without_a_touch_open_pop_ups_clo_f554f7" formatted="false">Ennyi idő érintés nélkül a nyitott ablakok bezárulnak, és visszajön a kezdő dashboard.</string>
     <string name="album" formatted="false">Album</string>
     <string name="albums" formatted="false">Albumok</string>
     <string name="alerts_from_automations" formatted="false">Riasztások az automatizmusokból</string>
@@ -63,8 +65,12 @@
     <string name="always" formatted="false">Mindig</string>
     <string name="always_see_x">Mindig látja: %1$s</string>
     <string name="always_used_on_any_network" formatted="false">Mindig ezt használja, bármilyen hálózaton.</string>
+    <string name="android_asks_for_this_separately_without_it_a_ri_3e048e" formatted="false">Ezt az Android külön kéri: nélküle a csengetés lezárt telefonon értesítési sávként jelenik meg, nem teljes hívásképernyőként.</string>
     <string name="android_only_reveals_the_wi_fi_name_with_it" formatted="false">Az Android csak így adja ki a Wi-Fi nevét</string>
     <string name="anonymous_usage_statistics" formatted="false">Névtelen használati statisztika</string>
+    <string name="answer" formatted="false">Fogadás</string>
+    <string name="answer_hang_up_the_intercom_s_own_buttons_presse_1ef464" formatted="false">Fogadás / bontás: a kaputelefon saját gombjai, a hívás fogadásakor és bontásakor nyomja meg őket az app. A „Bontás rögtön a fogadás után” felszabadítja a kültérit a beszédhez, miután a beltéri elhallgatott (Hikvision). A beszéd a Home Assistanton át megy, ahol a kamera tudja a kétirányú hangot; másoknál (pl. Hikvision) add meg a go2rtc add-on egy streamjét – csak admin usernek.</string>
+    <string name="answer_button" formatted="false">Fogadás gomb</string>
     <string name="answer_without_opening_the_app" formatted="false">Válaszolj az app megnyitása nélkül</string>
     <string name="app" formatted="false">Alkalmazás</string>
     <string name="appearance" formatted="false">Megjelenés</string>
@@ -78,6 +84,7 @@
     <string name="artists" formatted="false">Előadók</string>
     <string name="artists_albums_tracks" formatted="false">Előadók, albumok, számok</string>
     <string name="artists_albums_tracks_playlists_and_radio_in_the_429c00" formatted="false">Előadók, albumok, számok, lejátszási listák és rádiók – a könyvtárban és a szolgáltatóknál.</string>
+    <string name="as_before" formatted="false">Ahogy előtte volt</string>
     <string name="ask_zigbee2mqtt_for_the_zigbee_network_map_devic_90d009" formatted="false">Lekérheti a Zigbee2MQTT-től a Zigbee-hálózat térképét (eszközök, kapcsolatok és jelminőség).</string>
     <string name="assistant_widgets_shortcuts" formatted="false">Asszisztens, widgetek és parancsikonok</string>
     <string name="at_least_one_address_is_required" formatted="false">Legalább egy cím kell</string>
@@ -92,19 +99,26 @@
     <string name="average" formatted="false">Átlag</string>
     <string name="away_from_home_and_when_the_local_address_doesn_213b5a" formatted="false">Otthonon kívül, és ha a helyi cím nem válaszol.</string>
     <string name="back" formatted="false">Vissza</string>
+    <string name="back_to_kiosk_mode" formatted="false">Vissza kiosk módba</string>
     <string name="back_to_now" formatted="false">Vissza a mostra</string>
+    <string name="back_to_start" formatted="false">Visszaállás</string>
     <string name="back_to_the_start_view" formatted="false">Vissza a kiinduló nézethez</string>
     <string name="battery" formatted="false">Akkumulátor</string>
+    <string name="brightness" formatted="false">Fényerő</string>
+    <string name="brightness_when_it_wakes" formatted="false">Fényerő ébredéskor</string>
     <string name="built_in" formatted="false">Beépített</string>
     <string name="buttons" formatted="false">Gombok</string>
     <string name="buttons_in_the_notification" formatted="false">Gombok az értesítésben</string>
     <string name="by_x">Készítő: %1$s</string>
     <string name="by_its_wi_fi_name" formatted="false">A Wi-Fi neve alapján</string>
+    <string name="call_ended" formatted="false">Hívás vége</string>
+    <string name="camera" formatted="false">Kamera</string>
     <string name="can_t_be_expanded" formatted="false">Nem bontható</string>
     <string name="cancel" formatted="false">Mégse</string>
     <string name="category" formatted="false">Kategória</string>
     <string name="certificate_password" formatted="false">Tanúsítvány jelszava</string>
     <string name="change" formatted="false">Változás</string>
+    <string name="change_kiosk_mode" formatted="false">A kiosk mód módosítása</string>
     <string name="check_for_updates" formatted="false">Frissítések keresése</string>
     <string name="checking" formatted="false">Ellenőrzés…</string>
     <string name="choose_a_speaker" formatted="false">Válassz hangszórót</string>
@@ -138,6 +152,7 @@
     <string name="connect_to_x">Kapcsolódás ide: %1$s</string>
     <string name="connect_your_server" formatted="false">Kapcsolódj a szerveredhez</string>
     <string name="connected" formatted="false">Kapcsolódva</string>
+    <string name="connecting_the_microphone" formatted="false">Mikrofon kapcsolódása…</string>
     <string name="connecting" formatted="false">Kapcsolódás…</string>
     <string name="connection" formatted="false">Kapcsolat</string>
     <string name="connection_log" formatted="false">Kapcsolati napló</string>
@@ -148,6 +163,7 @@
     <string name="cooling_x">Hűtés %1$s</string>
     <string name="cooling_per_day" formatted="false">Hűtés naponta</string>
     <string name="cooling_time" formatted="false">Hűtés</string>
+    <string name="couldn_t_connect_to_the_camera" formatted="false">Nem sikerült csatlakozni a kamerához.</string>
     <string name="couldn_t_get_a_notification_token_from_apple_ple_48dd9f" formatted="false">Nem sikerült értesítési tokent kapni az Apple-től. Próbáld újra később.</string>
     <string name="couldn_t_get_a_notification_token_please_try_aga_34fca2" formatted="false">Nem sikerült értesítési tokent kérni. Próbáld újra később.</string>
     <string name="couldn_t_get_the_phone_s_location" formatted="false">Nem sikerült lekérni a telefon helyzetét.</string>
@@ -173,13 +189,17 @@
     <string name="daily_reports_metrickit" formatted="false">Napi riportok (MetricKit)</string>
     <string name="dark" formatted="false">Sötét</string>
     <string name="dashboard_order" formatted="false">Dashboardok sorrendje</string>
+    <string name="dashboard_status_line" formatted="false">Dashboard statussor</string>
     <string name="dashboards" formatted="false">Dashboardok</string>
     <string name="day" formatted="false">Nap</string>
+    <string name="decline" formatted="false">Elutasítás</string>
     <string name="decrease" formatted="false">Csökkentés</string>
     <string name="default_" formatted="false">Alapértelmezett</string>
     <string name="detailed_thermostat_history_only_covers_a_few_da_2da88b" formatted="false">A termosztát részletes előzményei csak pár napra vannak meg – válaszd a 24 órát vagy a 7 napot.</string>
     <string name="details" formatted="false">Részletek</string>
     <string name="details_and_source" formatted="false">Részletek és forráskód</string>
+    <string name="detect_again" formatted="false">Felismerés újra</string>
+    <string name="detect_again_keeps_the_camera_and_the_go2rtc_str_389b8d" formatted="false">A Felismerés újra megtartja a kamerát és a go2rtc streamet. A Próbacsengetés csak itt csenget; az ajtó csak akkor nyílik, ha a Nyitásra koppintasz.</string>
     <string name="detected" formatted="false">Észlelve</string>
     <string name="device" formatted="false">Eszköz</string>
     <string name="device_state" formatted="false">Állapot</string>
@@ -187,10 +207,15 @@
     <string name="devices" formatted="false">Eszközök</string>
     <string name="dew_point_x_x">Harmatpont %1$s %2$s</string>
     <string name="diagnostics" formatted="false">Diagnosztika</string>
+    <string name="dim_after" formatted="false">Sötétítés</string>
     <string name="disarm" formatted="false">Hatástalanítás</string>
     <string name="disconnected" formatted="false">Nincs kapcsolat</string>
     <string name="dock" formatted="false">Dokkolás</string>
     <string name="done" formatted="false">Kész</string>
+    <string name="door_opened" formatted="false">Ajtó kinyitva</string>
+    <string name="doorbell" formatted="false">Kaputelefon</string>
+    <string name="doorbell_calls" formatted="false">Kaputelefon hívások</string>
+    <string name="doorbell_on_this_device" formatted="false">Kaputelefon ezen az eszközön</string>
     <string name="drag_a_speaker_onto_another_to_group_them_only_s_d85a6f" formatted="false">Húzz egy hangszórót egy másikra a csoportosításhoz. Csak az együtt szólni képes hangszórók fogadják.</string>
     <string name="drag_to_reorder_the_first_4_go_to_the_tab_bar" formatted="false">Húzással rendezd. Az első 4 az alsó sávba kerül.</string>
     <string name="drop_here_to_ungroup" formatted="false">Húzd ide a leválasztáshoz</string>
@@ -233,6 +258,7 @@
     <string name="file" formatted="false">Fájl</string>
     <string name="filter" formatted="false">Szűrés</string>
     <string name="finish" formatted="false">Befejezés</string>
+    <string name="first_tab" formatted="false">Első fül</string>
     <string name="follow_in_live_activity" formatted="false">Követés Live Activityben</string>
     <string name="follow_in_notification" formatted="false">Követés értesítésben</string>
     <string name="followed_devices" formatted="false">Követett eszközök</string>
@@ -242,24 +268,30 @@
     <string name="forgotten_tracks" formatted="false">Elfelejtett számok</string>
     <string name="from_battery" formatted="false">Akkumulátorból</string>
     <string name="from_grid" formatted="false">Hálózatból</string>
+    <string name="full_screen_calls" formatted="false">Teljes képernyős hívás</string>
     <string name="garage" formatted="false">Garázs</string>
     <string name="gas" formatted="false">Gáz</string>
     <string name="gas_consumption" formatted="false">Gázfogyasztás</string>
     <string name="get_device_state" formatted="false">Eszköz állapota</string>
     <string name="get_started_in_a_few_simple_steps" formatted="false">Kezdj hozzá pár egyszerű lépéssel</string>
     <string name="get_the_state_of_entity" formatted="false">${entity} állapota</string>
+    <string name="go2rtc_stream" formatted="false">go2rtc stream</string>
     <string name="grid" formatted="false">Hálózat</string>
     <string name="grid_balance" formatted="false">Hálózati egyenleg</string>
     <string name="grouping" formatted="false">Csoportosítás</string>
     <string name="gusts_x_x">Széllökés %1$s %2$s</string>
     <string name="ha_profile_security_long_lived_access_tokens_the_bb1102" formatted="false">HA → Profil → Biztonság → Hosszú élettartamú hozzáférési tokenek. A token az Android Keystore-ban tárolódik, és csak ezen a készüléken.</string>
     <string name="ha_profile_security_long_lived_access_tokens_the_a62ea8" formatted="false">HA → Profil → Biztonság → Hosszú élettartamú hozzáférési tokenek. A token a Keychainben tárolódik, és csak ezen a készüléken.</string>
+    <string name="hang_up" formatted="false">Bontás</string>
+    <string name="hang_up_right_after_answering" formatted="false">Bontás rögtön a fogadás után</string>
+    <string name="hang_up_button" formatted="false">Bontás gomb</string>
     <string name="heating" formatted="false">Fűt</string>
     <string name="heating_x">Fűtés %1$s</string>
     <string name="heating_per_day" formatted="false">Fűtés naponta</string>
     <string name="heating_time" formatted="false">Fűtés</string>
     <string name="helpers" formatted="false">Segítők</string>
     <string name="hide_speakers" formatted="false">Hangszórók elrejtése</string>
+    <string name="hide_the_status_bar" formatted="false">Státuszsáv elrejtése</string>
     <string name="history_24_hours" formatted="false">Előzmények (24 óra)</string>
     <string name="history_from_x">Előzmények ettől: %1$s</string>
     <string name="history_statistics_and_logbook" formatted="false">Előzmények, statisztikák és napló</string>
@@ -298,6 +330,7 @@
     <string name="install_plugin" formatted="false">Telepíted a bővítményt?</string>
     <string name="installing" formatted="false">Telepítés…</string>
     <string name="integration_x">Integráció: %1$s</string>
+    <string name="intercom" formatted="false">Hívásvezérlés</string>
     <string name="invalid_address" formatted="false">Érvénytelen cím</string>
     <string name="invalid_local_address" formatted="false">Érvénytelen helyi cím</string>
     <string name="invalid_ma_address" formatted="false">Hibás MA cím</string>
@@ -305,7 +338,9 @@
     <string name="ios_only_reveals_the_wi_fi_name_with_it" formatted="false">Az iOS csak így adja ki a Wi-Fi nevét</string>
     <string name="it_can" formatted="false">Amit tehet</string>
     <string name="its_cards_go_back_to_the_placeholder_and_its_sav_72235b" formatted="false">A kártyái helyére újra a helyőrző kerül, a mentett adatai törlődnek.</string>
+    <string name="keep_the_screen_on" formatted="false">Ébren tartás</string>
     <string name="keep_up_to_x_kb_of_its_own_data_on_this_phone">Legfeljebb %1$d KB saját adatot tárolhat ezen a telefonon</string>
+    <string name="kiosk_mode" formatted="false">Kiosk mód</string>
     <string name="language" formatted="false">Nyelv</string>
     <string name="large" formatted="false">Nagy</string>
     <string name="last_x">Utolsó %1$s</string>
@@ -313,6 +348,7 @@
     <string name="last_sent" formatted="false">Utoljára elküldve</string>
     <string name="later" formatted="false">Később</string>
     <string name="leaks_doors_alarms_the_moment_they_happen" formatted="false">Beázás, ajtó, riasztó – azonnal</string>
+    <string name="leave_the_kiosk_dashboard" formatted="false">Kilépés a kiosk dashboardról</string>
     <string name="less" formatted="false">Kevesebb</string>
     <string name="library" formatted="false">Könyvtár</string>
     <string name="library_only" formatted="false">Csak könyvtár</string>
@@ -320,7 +356,9 @@
     <string name="light" formatted="false">Világos</string>
     <string name="lights" formatted="false">Lámpák</string>
     <string name="lights_switches_locks_covers_and_scenes_one_tap_11f25a" formatted="false">Lámpák, kapcsolók, zárak, redőnyök és jelenetek – egy koppintással.</string>
+    <string name="like_a_phone_call_rings_and_shows_the_caller_eve_bbe26e" formatted="false">Mint egy telefonhívás: lezárt telefonon is csenget és mutatja, ki hív. Az app a Home Assistantban egy automatizmust tart fenn („Homatic – …”), ami minden eszközt felhív, ahol ez be van kapcsolva.</string>
     <string name="line_average_band_min_max" formatted="false">Vonal: átlag · sáv: min–max</string>
+    <string name="listening_only_this_camera_can_t_take_your_voice" formatted="false">Csak hallgatás – ez a kamera nem tudja átvinni a hangodat</string>
     <string name="living_room" formatted="false">Nappali</string>
     <string name="loading_your_home" formatted="false">Otthonod betöltése…</string>
     <string name="loading" formatted="false">Betöltés…</string>
@@ -354,6 +392,7 @@
     <string name="media_players" formatted="false">Médialejátszók</string>
     <string name="min" formatted="false">Min</string>
     <string name="minimum" formatted="false">Minimum</string>
+    <string name="missed_doorbell_ring" formatted="false">Nem fogadott csengetés</string>
     <string name="mode" formatted="false">Mód</string>
     <string name="month" formatted="false">Hónap</string>
     <string name="monthly_change" formatted="false">Változás havonta</string>
@@ -372,18 +411,21 @@
     <string name="native_screen" formatted="false">Natív képernyő</string>
     <string name="navigation" formatted="false">Navigáció</string>
     <string name="needs_a_newer_version_of_the_app" formatted="false">Az app újabb verziója kell hozzá</string>
+    <string name="needs_an_admin_user_in_home_assistant_the_app_wr_390f7f" formatted="false">Admin user kell a Home Assistantban: az app ott egy automatizmust ír, ami felhívja ezt az eszközt.</string>
     <string name="net_export_to_the_grid" formatted="false">Nettó visszatáplálás a hálózatba</string>
     <string name="net_import_from_the_grid" formatted="false">Nettó vételezés a hálózatból</string>
     <string name="new_" formatted="false">Új</string>
     <string name="next" formatted="false">Következő</string>
     <string name="next_frame" formatted="false">Következő kép</string>
     <string name="night" formatted="false">Éjjel</string>
+    <string name="no_camera_set_for_the_doorbell" formatted="false">Nincs kamera beállítva a kaputelefonhoz.</string>
     <string name="no_cards" formatted="false">Nincs kártya</string>
     <string name="no_community_plugins_installed_when_a_dashboard_6fe927" formatted="false">Nincs telepített közösségi bővítmény. Ha egy dashboard olyan kártyát használ, amit egy bővítmény meg tud jeleníteni, a Homatic előbb megkérdez.</string>
     <string name="no_config_found" formatted="false">Nem található konfiguráció.</string>
     <string name="no_data" formatted="false">Nincs adat</string>
     <string name="no_data_in_this_period" formatted="false">Nincs adat ebben az időszakban</string>
     <string name="no_devices_here_yet" formatted="false">Még nincsenek eszközök</string>
+    <string name="no_doorbell_found_pick_its_ring_signal" formatted="false">Nem találtam kaputelefont. Válaszd ki a csengetés jelét:</string>
     <string name="no_events" formatted="false">Nincs esemény</string>
     <string name="no_events_in_the_last_48_hours" formatted="false">Nincs esemény az elmúlt 48 órában</string>
     <string name="no_grid_source_in_the_energy_settings" formatted="false">Nincs hálózati forrás az Energia beállításokban</string>
@@ -398,7 +440,9 @@
     <string name="no_speakers_that_can_be_grouped" formatted="false">Nincs csoportosítható hangszóró</string>
     <string name="no_such_pop_up" formatted="false">Nincs ilyen pop-up</string>
     <string name="no_upcoming_events" formatted="false">Nincs közelgő esemény</string>
-    <string name="none" formatted="false">Egy sem</string>
+    <string name="none" formatted="false">nincs</string>
+    <string name="none_6eef66" formatted="false">Egy sem</string>
+    <string name="none_yet_add_some_below" formatted="false">Még nincs – adj hozzá lent.</string>
     <string name="normal" formatted="false">Normál</string>
     <string name="not_at_all" formatted="false">Egyáltalán nem</string>
     <string name="not_available_in_homatic_yet" formatted="false">Még nem érhető el a Homaticban</string>
@@ -428,6 +472,8 @@
     <string name="on" formatted="false">Be</string>
     <string name="on_other_wi_fi_networks_and_on_cellular_the_remo_2fa976" formatted="false">Más Wi-Fi-hálózaton és mobilneten a távoli címet használja. A Wi-Fi nevét az Android csak helyhozzáféréssel adja ki.</string>
     <string name="on_other_wi_fi_networks_and_on_cellular_the_remo_c193c1" formatted="false">Más Wi-Fin és mobilneten a távoli címet használja. A Wi-Fi nevét az iOS csak helyhozzáféréssel adja ki.</string>
+    <string name="on_the_screen_saver" formatted="false">A képernyővédőn</string>
+    <string name="on_the_start_dashboard" formatted="false">A kezdő dashboardon</string>
     <string name="on_this_iphone" formatted="false">Ezen az iPhone-on</string>
     <string name="on_this_phone" formatted="false">Ezen a telefonon</string>
     <string name="on_time" formatted="false">Bekapcsolva</string>
@@ -440,16 +486,21 @@
     <string name="only_speakers_that_support_grouping_are_shown_he_0bd107" formatted="false">Csak a csoportosítást támogató hangszórók látszanak itt.</string>
     <string name="only_what_is_turned_on_here_can_be_used_by_the_a_a97050" formatted="false">Csak az itt bekapcsoltakat érheti el az asszisztens, a widgetek, a Gyorsbeállítások csempék, az Eszközvezérlők és a parancsikonok. Csak ezen az eszközön tárolódik; a HA-ban semmi nem változik.</string>
     <string name="only_what_is_turned_on_here_can_be_used_with_sir_bd3700" formatted="false">Sirivel, a Parancsok appban, widgeten és a Vezérlőközpontban csak az itt bekapcsoltak használhatók, pl. „Turn on Nappali lámpa in Homatic”. Csak ezen az eszközön tárolódik, a HA-ban nem változik semmi.</string>
+    <string name="only_while_charging" formatted="false">Csak töltés közben</string>
     <string name="open" formatted="false">Nyitva</string>
     <string name="open_x">Nyitva · %1$d%%</string>
     <string name="open_entity" formatted="false">${entity} nyitása</string>
+    <string name="open_door" formatted="false">Nyitás</string>
     <string name="open_in_settings" formatted="false">Megnyitás a Beállításokban</string>
     <string name="open_ios_settings" formatted="false">iOS Beállítások megnyitása</string>
     <string name="open_notification_settings" formatted="false">Értesítési beállítások megnyitása</string>
     <string name="open_or_close" formatted="false">Nyitás vagy zárás</string>
     <string name="open_or_unlock" formatted="false">Nyitás / zár feloldása</string>
     <string name="open_system_settings" formatted="false">Rendszerbeállítások megnyitása</string>
+    <string name="open_the_door" formatted="false">Kinyitod az ajtót?</string>
+    <string name="opened" formatted="false">Kinyitva</string>
     <string name="opening_x">%1$s nyílik.</string>
+    <string name="opens_the_door" formatted="false">Ajtónyitó</string>
     <string name="option" formatted="false">Opció</string>
     <string name="optional" formatted="false">Nem kötelező</string>
     <string name="oscillate" formatted="false">Forgás</string>
@@ -534,6 +585,11 @@
     <string name="reset_to_ha_order" formatted="false">Visszaállítás a HA sorrendre</string>
     <string name="restart" formatted="false">Újraindítás</string>
     <string name="review_update_to_x">%1$s frissítés áttekintése</string>
+    <string name="ring" formatted="false">Csengetés</string>
+    <string name="ring_signal" formatted="false">Csengetés jele</string>
+    <string name="ring_when_the_app_is_closed" formatted="false">Csengessen zárt appnál is</string>
+    <string name="ringing_state" formatted="false">Csengetés állapota</string>
+    <string name="ringing" formatted="false">Csengetnek…</string>
     <string name="run" formatted="false">Futtatás</string>
     <string name="run_entity" formatted="false">${entity} futtatása</string>
     <string name="run_scene" formatted="false">Jelenet</string>
@@ -545,10 +601,13 @@
     <string name="scene_or_script" formatted="false">Jelenet vagy szkript</string>
     <string name="scenes" formatted="false">Jelenetek</string>
     <string name="scheduler" formatted="false">Ütemező</string>
+    <string name="screen_saver" formatted="false">Képernyővédő</string>
     <string name="script" formatted="false">Script</string>
     <string name="scripts" formatted="false">Szkriptek</string>
     <string name="search" formatted="false">Keresés</string>
+    <string name="search_entities" formatted="false">Entitások keresése</string>
     <string name="search_music" formatted="false">Keress zenét</string>
+    <string name="search_to_find_any_other_entity" formatted="false">Bármely más entitást kereséssel találsz meg.</string>
     <string name="security" formatted="false">Biztonság</string>
     <string name="see_all" formatted="false">Összes</string>
     <string name="see_every_x_entity">Láthat minden %1$s entitást</string>
@@ -574,6 +633,7 @@
     <string name="server_error_x">szerverhiba (%1$d)</string>
     <string name="server_settings" formatted="false">Szerver beállítások</string>
     <string name="service" formatted="false">Szolgáltatás</string>
+    <string name="set_a_passcode_on_this_device_first_settings_fac_e9bd19" formatted="false">Előbb állíts be kódot ezen az eszközön (Beállítások → Face ID és jelkód), különben bárki kiléphet a kiosk módból.</string>
     <string name="set_home_assistant_s_home_location_to_show_the_r_2aef19" formatted="false">A radarhoz állítsd be az otthon helyét a Home Assistantban</string>
     <string name="set_location_to_allow_all_the_time_in_the_system_bd053c" formatted="false">Állítsd a Helyzetet „Mindig engedélyezett” értékre a rendszerbeállításokban, különben az érkezést és az indulást csak megnyitott appnál látja.</string>
     <string name="set_location_to_always_in_ios_settings_otherwise_13438d" formatted="false">Állítsd a Helyzetet „Mindig”-re az iOS Beállításokban, különben az érkezést és az indulást csak nyitott appnál látja.</string>
@@ -583,7 +643,10 @@
     <string name="show_a_weather_radar_map" formatted="false">Időjárási radartérkép megjelenítése</string>
     <string name="show_more" formatted="false">Továbbiak</string>
     <string name="show_speakers" formatted="false">Hangszórók mutatása</string>
+    <string name="show_the_clock" formatted="false">Óra megjelenítése</string>
+    <string name="show_the_tab_bar" formatted="false">A tabbár megjelenítése</string>
     <string name="shows_x_card_s_on_this_dashboard">%1$d kártyát jelenít meg ezen a dashboardon</string>
+    <string name="shows_one_dashboard_without_the_tab_bar_keeps_th_4bb738" formatted="false">Egyetlen dashboardot mutat tabbár nélkül, ébren tartja a képernyőt, és ha senki nem nyúl hozzá, visszaáll a kezdőképre, majd elsötétedik. Kétujjas koppintással jön vissza a tabbár.</string>
     <string name="shows_the_state_in_an_ongoing_notification_updat_fa13d3" formatted="false">Az állapotot egy folyamatos értesítésben mutatja. Amíg a Homatic fut, frissül.</string>
     <string name="shows_the_state_on_the_lock_screen_updates_while_9f3242" formatted="false">Az állapot a zárolt képernyőn látszik. Amíg a Homatic nyitva van, frissül.</string>
     <string name="shrink_while_scrolling" formatted="false">Összecsukás görgetéskor</string>
@@ -604,12 +667,16 @@
     <string name="smart_notifications" formatted="false">Okos értesítések</string>
     <string name="solar" formatted="false">Napelem</string>
     <string name="solar_production" formatted="false">Napelem termelés</string>
+    <string name="someone_is_at_the_door" formatted="false">Csengetnek a kapunál</string>
     <string name="sort_by" formatted="false">Rendezés</string>
     <string name="source" formatted="false">Forrás</string>
     <string name="sources" formatted="false">Források</string>
+    <string name="speaker" formatted="false">Hangszóró</string>
     <string name="speakers" formatted="false">Hangszórók</string>
     <string name="specify_an_entity_from_within_the_x_domains">Válassz entitást ezekből a domainekből: %1$s</string>
     <string name="start" formatted="false">Kezdet</string>
+    <string name="start_dashboard" formatted="false">Kezdő dashboard</string>
+    <string name="start_screen_saver" formatted="false">Képernyővédő indítása</string>
     <string name="state" formatted="false">Állapot</string>
     <string name="state_above_horizon" formatted="false">Horizont felett</string>
     <string name="state_active" formatted="false">Aktív</string>
@@ -704,12 +771,14 @@
     <string name="temperature_24_hours" formatted="false">Hőmérséklet (24 óra)</string>
     <string name="temperature_and_heating" formatted="false">Hőmérséklet és fűtés</string>
     <string name="test_notification" formatted="false">Teszt értesítés</string>
+    <string name="test_ring" formatted="false">Próbacsengetés</string>
     <string name="text_size" formatted="false">Szövegméret</string>
     <string name="thanks_for_the_feedback" formatted="false">Köszönjük a visszajelzést!</string>
     <string name="the_app_loads_radar_images_from_rainviewer_for_t_05aa51" formatted="false">Az app a RainViewertől tölti le a látható terület radarképeit</string>
     <string name="the_certificate_couldn_t_be_saved_x">A tanúsítványt nem sikerült elmenteni (%1$d)</string>
     <string name="the_file_has_no_certificate_with_a_private_key_p_e14438" formatted="false">A fájlban nincs privát kulccsal együtt tárolt tanúsítvány (.p12 / .pfx)</string>
     <string name="the_first_x_dashboards_shown_in_the_ha_sidebar_g_a4df74">Az első %1$d (HA oldalsávban látható) dashboard kerül az alsó sávba, a többi a Profil alá. A sorrend csak ezen a készüléken tárolódik, a HA-ban nem változik semmi.</string>
+    <string name="the_go2rtc_add_on_isn_t_installed" formatted="false">A go2rtc add-on nincs telepítve.</string>
     <string name="the_home_page_and_the_library_show_these_search_692c5b" formatted="false">A főoldalon és a könyvtárban ezek látszanak. A keresés mindig minden forrásban keres.</string>
     <string name="the_leak_sensor_detected_water" formatted="false">A szivárgásérzékelő vizet jelzett.</string>
     <string name="the_list_fills_in_once_the_app_has_connected_to_85c3e0" formatted="false">A lista akkor töltődik fel, amikor az app csatlakozott a Home Assistanthez.</string>
@@ -728,6 +797,8 @@
     <string name="the_server_rejected_the_client_certificate" formatted="false">A szerver elutasította a kliens-tanúsítványt</string>
     <string name="the_session_has_expired_please_sign_in_again" formatted="false">A munkamenet lejárt. Jelentkezz be újra.</string>
     <string name="the_sources_can_t_be_loaded" formatted="false">A források nem tölthetők be.</string>
+    <string name="the_status_line_is_the_start_dashboard_s_header_1326ce" formatted="false">A statussor a kezdő dashboard fejlécszövege (az első view tetején lévő markdown kártya), élő template-ekkel.</string>
+    <string name="the_tab_bar_and_these_settings_come_back_only_af_6e87fd" formatted="false">A tabbár és ezek a beállítások csak az eszköz feloldása után jönnek elő. Face ID-nál bárki feloldhatja, akinek az arca be van állítva ezen az eszközön.</string>
     <string name="there_are_no_unassigned_devices_left_all_devices_2946de" formatted="false">Nincs több helyiséghez nem rendelt eszköz – minden eszköz helyiségbe van sorolva.</string>
     <string name="this_card_couldn_t_be_started" formatted="false">Ezt a kártyát nem sikerült elindítani.</string>
     <string name="this_card_isn_t_implemented_natively_yet" formatted="false">Ez a kártya még nincs natívan megvalósítva</string>
@@ -748,6 +819,7 @@
     <string name="to_battery" formatted="false">Akkumulátorba</string>
     <string name="to_grid" formatted="false">Hálózatba</string>
     <string name="to_stop_for_good_also_delete_the_homatic_device_29d09e" formatted="false">A végleges leállításhoz töröld a Homatic eszközt a Home Assistantben is (Beállítások → Eszközök).</string>
+    <string name="to_stop_the_home_gesture_from_leaving_the_app_to_ac6f61" formatted="false">Hogy a kezdőképernyő-gesztussal se lehessen kilépni, kapcsold be az Irányított hozzáférést (Beállítások → Kisegítő lehetőségek → Irányított hozzáférés), és a Homaticban nyomd meg háromszor az oldalsó gombot. Ezt az app magától nem tudja kikényszeríteni.</string>
     <string name="today" formatted="false">ma</string>
     <string name="today_24345a" formatted="false">Ma</string>
     <string name="toggle" formatted="false">Kapcsolás</string>
@@ -772,6 +844,7 @@
     <string name="turn_on_device" formatted="false">Eszköz bekapcsolása</string>
     <string name="turn_on_location" formatted="false">Helyzetkövetés bekapcsolása</string>
     <string name="turn_on_notifications" formatted="false">Értesítések bekapcsolása</string>
+    <string name="turn_on_notifications_first_profile_notification_e0827c" formatted="false">Előbb kapcsold be az értesítéseket (Profil → Értesítések).</string>
     <string name="turn_the_phone_for_full_screen" formatted="false">Fordítsd el a telefont a teljes képernyőhöz</string>
     <string name="turn_ons" formatted="false">Bekapcsolás</string>
     <string name="turned_off_x">%1$s kikapcsolva.</string>
@@ -788,6 +861,9 @@
     <string name="unknown" formatted="false">Ismeretlen</string>
     <string name="unknown_error" formatted="false">Ismeretlen hiba</string>
     <string name="unlock" formatted="false">Nyitás</string>
+    <string name="unlock_with_face_id_or_passcode" formatted="false">Feloldás Face ID-val vagy kóddal</string>
+    <string name="unlock_with_the_passcode" formatted="false">Feloldás kóddal</string>
+    <string name="unlock_with_touch_id_or_passcode" formatted="false">Feloldás Touch ID-val vagy kóddal</string>
     <string name="unlock_your_iphone_first_or_say_open_x_in_homati_9528eb">Előbb oldd fel az iPhone-t, vagy mondd: „Open %1$s in Homatic”.</string>
     <string name="unlocked" formatted="false">Kinyitva</string>
     <string name="unlocked_x">%1$s feloldva.</string>
@@ -796,6 +872,7 @@
     <string name="unnamed_device" formatted="false">Névtelen eszköz</string>
     <string name="untracked" formatted="false">Nem mért</string>
     <string name="up_next" formatted="false">Következik</string>
+    <string name="up_to_x_drag_to_reorder_swipe_to_remove">Legfeljebb %1$d. Húzással rendezheted, balra húzással törölheted.</string>
     <string name="update" formatted="false">Frissítés</string>
     <string name="update_x_x_asks_for_more_access">A(z) %1$s → %2$s frissítés több hozzáférést kér</string>
     <string name="update_plugin" formatted="false">Frissíted a bővítményt?</string>
@@ -815,6 +892,7 @@
     <string name="view_x">Nézet %1$d</string>
     <string name="visibility" formatted="false">Látótávolság</string>
     <string name="volume" formatted="false">Hangerő</string>
+    <string name="wake_the_screen" formatted="false">A képernyő felébresztése</string>
     <string name="water" formatted="false">Víz</string>
     <string name="water_consumption" formatted="false">Vízfogyasztás</string>
     <string name="water_leak_in_the_boiler_room" formatted="false">Beázás a kazánházban!</string>
@@ -828,6 +906,7 @@
     <string name="wet" formatted="false">Nedves</string>
     <string name="what_bothers_you_what_s_missing" formatted="false">Mi zavar, mi hiányzik?</string>
     <string name="what_do_you_like" formatted="false">Mi tetszik?</string>
+    <string name="when_it_rings_a_call_screen_comes_up_with_the_ca_fc409d" formatted="false">Csengetéskor hívásképernyő jelenik meg a kamerával, az ajtónyitóval és – ahol a kamera tudja – beszéddel.</string>
     <string name="which_features_and_settings_are_used_where_setup_7e23d5" formatted="false">Mely funkciókat és beállításokat használod, hol akad el a beállítás, mely kártyatípusok hiányoznak. Nevet, címet, Wi-Fi nevet vagy entitás azonosítót sosem küld.</string>
     <string name="while_using_the_app" formatted="false">Az app használata közben</string>
     <string name="wi_fi" formatted="false">Wi-Fi</string>
