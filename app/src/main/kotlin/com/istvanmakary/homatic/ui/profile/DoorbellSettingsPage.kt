@@ -40,7 +40,12 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import com.istvanmakary.homatic.core.Telemetry
+import com.istvanmakary.homatic.core.array
 import com.istvanmakary.homatic.core.doorbell.DoorbellAutomation
+import com.istvanmakary.homatic.core.get
+import com.istvanmakary.homatic.core.jsonOf
+import com.istvanmakary.homatic.core.location.MobileAppRegistration
+import com.istvanmakary.homatic.core.string
 import com.istvanmakary.homatic.core.doorbell.DoorbellConfig
 import com.istvanmakary.homatic.core.tr
 import com.istvanmakary.homatic.doorbell.Doorbell
@@ -56,9 +61,14 @@ import kotlinx.coroutines.launch
 data class DoorbellSettingsPreset(
     val config: DoorbellConfig?,
     val enabled: Boolean = true,
-    val ringsClosed: Boolean = false,
     val admin: Boolean = true,
+    /** Homatic devices in HA, this device first; `ringing`: the ones the automation calls. */
+    val devices: List<RingDevice> = emptyList(),
+    val ringing: Set<String> = emptySet(),
 )
+
+/** One Homatic device registered in HA (its `mobile_app` entry) and the `notify` service that reaches it (iOS `RingDevice`). */
+data class RingDevice(val name: String, val service: String)
 
 /** The entity picker a row opened: its title, the ids to choose from, the setter. */
 private class Picking(val title: String, val ids: List<String>, val selected: String?, val allowsNone: Boolean, val onPick: (String?) -> Unit)
@@ -83,8 +93,10 @@ fun DoorbellSettingsPage(onBack: (() -> Unit)?, preset: DoorbellSettingsPreset? 
     val service = remember(pushVersion) { if (preset != null) null else push.state().takeIf { it.isOn }?.service }
     var enabled by remember { mutableStateOf(preset?.enabled ?: doorbell.enabled) }
     var config by remember { mutableStateOf(preset?.config) }
-    var ringsClosed by remember { mutableStateOf(preset?.ringsClosed ?: false) }
-    var busy by remember { mutableStateOf(false) }
+    var devices by remember { mutableStateOf(preset?.devices ?: emptyList()) }
+    var ringing by remember { mutableStateOf(preset?.ringing ?: emptySet()) }
+    var busyService by remember { mutableStateOf<String?>(null) }
+    val ownService = if (preset != null) preset.devices.firstOrNull()?.service else service
     var error by remember { mutableStateOf<String?>(null) }
     var picking by remember { mutableStateOf<Picking?>(null) }
     var editing by remember { mutableStateOf<Triple<String, String, (String) -> Unit>?>(null) }
@@ -101,7 +113,14 @@ fun DoorbellSettingsPage(onBack: (() -> Unit)?, preset: DoorbellSettingsPreset? 
         val saved = doorbell.load(server)
         config = saved ?: detect()?.also { save(it) }
         val c = config ?: return@LaunchedEffect
-        if (admin && service != null) runCatching { DoorbellAutomation.load(c) }.getOrNull()?.let { ringsClosed = service in DoorbellAutomation.services(it) }
+        if (!admin) return@LaunchedEffect
+        // Admins choose for every Homatic device – family members' phones included (they can't write automations).
+        runCatching { store.connection.command(jsonOf("type" to "config_entries/get", "domain" to "mobile_app")) }.getOrNull()?.array?.let { entries ->
+            devices = entries.mapNotNull { it["title"].string }.filter { it.endsWith(" Homatic") }
+                .map { RingDevice(it.removeSuffix(" Homatic"), MobileAppRegistration.service(it)) }
+                .sortedWith(compareBy({ if (it.service == ownService) 0 else 1 }, { it.name }))
+        }
+        runCatching { DoorbellAutomation.load(c) }.getOrNull()?.let { ringing = DoorbellAutomation.services(it).toSet() }
     }
 
     picking?.let { p ->
@@ -146,7 +165,7 @@ fun DoorbellSettingsPage(onBack: (() -> Unit)?, preset: DoorbellSettingsPreset? 
                 }
             }
             ProfileSection(header = tr("Intercom"),
-                footer = tr("Answer / hang-up: the intercom's own buttons, pressed when you answer and hang up. \"Hang up right after answering\" frees the door station for talking once the indoor station went quiet (Hikvision). Talking goes through Home Assistant where the camera supports two-way audio; for others (e.g. Hikvision) name a stream of the go2rtc add-on – admin users only.")) {
+                footer = tr("Answer / hang-up: the intercom's own buttons, pressed when you answer and hang up. \"Hang up right after answering\" frees the door station for talking once the indoor station went quiet (Hikvision). Talking goes through Home Assistant where the camera supports two-way audio; for others (e.g. Hikvision) name a go2rtc stream – for every user through the WebRTC Camera integration, without it admins only.")) {
                 EntityRow(tr("Answer button"), c.answer, ::name) { pick(tr("Answer button"), setOf("button", "input_button"), c.answer) { save(c.copy(answer = it)) } }
                 RowDivider()
                 EntityRow(tr("Hang-up button"), c.hangup, ::name) { pick(tr("Hang-up button"), setOf("button", "input_button"), c.hangup) { save(c.copy(hangup = it)) } }
@@ -157,19 +176,18 @@ fun DoorbellSettingsPage(onBack: (() -> Unit)?, preset: DoorbellSettingsPreset? 
                     editing = Triple(tr("go2rtc stream"), c.go2rtcStream.orEmpty()) { v -> save(c.copy(go2rtcStream = v.ifEmpty { null })) }
                 })
             }
-            ClosedSection(c, admin, preset != null || service != null, ringsClosed, busy, live = preset == null) { on ->
-                if (preset != null) { ringsClosed = on; return@ClosedSection }
-                val s = service ?: return@ClosedSection
+            ClosedSection(c, admin, devices, ringing, ownService, busyService, live = preset == null) { s, on ->
+                if (preset != null) { ringing = if (on) ringing + s else ringing - s; return@ClosedSection }
                 scope.launch {
-                    busy = true
+                    busyService = s
                     error = null
                     try {
                         DoorbellAutomation.set(s, on, c)
-                        ringsClosed = on
-                        Telemetry.signal("Doorbell.ringsClosed", mapOf("on" to on.toString()))
+                        ringing = if (on) ringing + s else ringing - s
+                        Telemetry.signal("Doorbell.ringsClosed", mapOf("on" to on.toString(), "own" to (s == ownService).toString()))
                     } catch (e: CancellationException) { throw e } catch (e: Exception) {
                         error = e.message ?: e::class.simpleName
-                    } finally { busy = false }
+                    } finally { busyService = null }
                 }
             }
             ProfileSection(footer = tr("Detect again keeps the camera and the go2rtc stream. Test ring rings only here; the door isn't opened unless you tap Open door.")) {
@@ -194,18 +212,33 @@ fun DoorbellSettingsPage(onBack: (() -> Unit)?, preset: DoorbellSettingsPreset? 
     }
 }
 
-/** "Ring when the app is closed": an admin user writes the automation; needs notifications on this phone. */
+/**
+ * "Ring when the app is closed": admins switch it for every Homatic device in HA (the automation is theirs to write);
+ * others see it off, with who can turn it on.
+ */
 @Composable
-private fun ClosedSection(c: DoorbellConfig, admin: Boolean, pushOn: Boolean, on: Boolean, busy: Boolean, live: Boolean, onChange: (Boolean) -> Unit) {
+private fun ClosedSection(c: DoorbellConfig, admin: Boolean, devices: List<RingDevice>, ringing: Set<String>, ownService: String?,
+                          busyService: String?, live: Boolean, onChange: (String, Boolean) -> Unit) {
     val context = LocalContext.current
-    val footer = when {
-        !admin -> tr("Needs an admin user in Home Assistant: the app writes an automation there that calls this device.")
-        !pushOn -> tr("Turn on notifications first (Profile → Notifications).")
-        else -> tr("Like a phone call: rings and shows the caller even when the phone is locked. The app keeps an automation in Home Assistant (\"Homatic – …\") that calls every device with this on.")
+    if (admin) {
+        ProfileSection(header = tr("Ring when the app is closed"),
+            footer = tr("Like a phone call: rings and shows the caller even when the phone is locked. The app keeps an automation in Home Assistant (\"Homatic – …\") that calls every device turned on here.")) {
+            if (devices.isEmpty()) {
+                Text(tr("No Homatic devices with notifications in Home Assistant yet."), style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(16.dp))
+            }
+            devices.forEachIndexed { i, d ->
+                if (i > 0) RowDivider()
+                SwitchRow(d.name, d.service in ringing, enabled = busyService == null, busy = busyService == d.service,
+                    supporting = if (d.service == ownService) tr("This device") else null) { onChange(d.service, it) }
+            }
+        }
+    } else {
+        ProfileSection(footer = tr("Needs an admin user in Home Assistant. An admin can turn it on for this device in their own app: Profile → Doorbell.")) {
+            SwitchRow(tr("Ring when the app is closed"), false, enabled = false) {}
+        }
     }
-    ProfileSection(footer = footer) {
-        SwitchRow(tr("Ring when the app is closed"), on, enabled = !busy && admin && pushOn, busy = busy, onChange = onChange)
-    }
+    val on = ownService != null && ownService in ringing
     // Android 14+: full-screen intents need their own grant (calling apps get it by default, others ask). Device state: not in the catalog.
     if (live && on && c.signal.isNotEmpty() && !DoorbellNotifications.canFullScreen(context)) {
         ProfileSection(footer = tr("Android asks for this separately: without it a ring shows as a notification banner instead of the full call screen on the locked phone.")) {
@@ -225,9 +258,10 @@ private fun Context.openFullScreenIntentSettings() {
 
 /** A row with a switch at the end; the whole row toggles it. */
 @Composable
-private fun SwitchRow(title: String, checked: Boolean, enabled: Boolean = true, busy: Boolean = false, onChange: (Boolean) -> Unit) {
+private fun SwitchRow(title: String, checked: Boolean, enabled: Boolean = true, busy: Boolean = false, supporting: String? = null, onChange: (Boolean) -> Unit) {
     ListItem(
         headlineContent = { Text(title, color = if (enabled) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)) },
+        supportingContent = supporting?.let { { Text(it) } },
         modifier = Modifier.clickable(enabled = enabled, role = Role.Switch) { onChange(!checked) },
         trailingContent = {
             if (busy) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)

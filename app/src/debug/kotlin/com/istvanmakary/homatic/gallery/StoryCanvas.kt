@@ -280,7 +280,8 @@ fun ProfileStoryScreen(id: String, store: HAStore, width: Double) {
             "kaputelefon-beallitasok", "kaputelefon-beallitasok-nem-admin", "kaputelefon-beallitasok-nincs-kaputelefon" -> {
                 val admin = id != "kaputelefon-beallitasok-nem-admin"
                 DoorbellSettingsPage(null, DoorbellSettingsPreset(if (id.endsWith("nincs-kaputelefon")) null else DoorbellStories.config,
-                    ringsClosed = admin, admin = admin))
+                    admin = admin, devices = if (admin) DoorbellStories.ringDevices else emptyList(),
+                    ringing = setOf("mobile_app_isti_s_iphone_homatic", "mobile_app_lilla_s_iphone_homatic")))
             }
             "kaputelefon-entitas-valaszto" -> EntityChoiceList(tr("Opens the door"),
                 listOf("button.main_door_answer_call_2", "button.main_door_hangup_call_2", "switch.main_door_door_relay_0"),

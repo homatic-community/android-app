@@ -69,7 +69,7 @@
     <string name="android_only_reveals_the_wi_fi_name_with_it" formatted="false">Az Android csak így adja ki a Wi-Fi nevét</string>
     <string name="anonymous_usage_statistics" formatted="false">Névtelen használati statisztika</string>
     <string name="answer" formatted="false">Fogadás</string>
-    <string name="answer_hang_up_the_intercom_s_own_buttons_presse_1ef464" formatted="false">Fogadás / bontás: a kaputelefon saját gombjai, a hívás fogadásakor és bontásakor nyomja meg őket az app. A „Bontás rögtön a fogadás után” felszabadítja a kültérit a beszédhez, miután a beltéri elhallgatott (Hikvision). A beszéd a Home Assistanton át megy, ahol a kamera tudja a kétirányú hangot; másoknál (pl. Hikvision) add meg a go2rtc add-on egy streamjét – csak admin usernek.</string>
+    <string name="answer_hang_up_the_intercom_s_own_buttons_presse_f9e7a8" formatted="false">Fogadás / bontás: a kaputelefon saját gombjai, a hívás fogadásakor és bontásakor nyomja meg őket az app. A „Bontás rögtön a fogadás után” felszabadítja a kültérit a beszédhez, miután a beltéri elhallgatott (Hikvision). A beszéd a Home Assistanton át megy, ahol a kamera tudja a kétirányú hangot; másoknál (pl. Hikvision) add meg egy go2rtc stream nevét – a WebRTC Camera integrációval minden usernek, nélküle csak adminnak.</string>
     <string name="answer_button" formatted="false">Fogadás gomb</string>
     <string name="answer_without_opening_the_app" formatted="false">Válaszolj az app megnyitása nélkül</string>
     <string name="app" formatted="false">Alkalmazás</string>
@@ -356,7 +356,7 @@
     <string name="light" formatted="false">Világos</string>
     <string name="lights" formatted="false">Lámpák</string>
     <string name="lights_switches_locks_covers_and_scenes_one_tap_11f25a" formatted="false">Lámpák, kapcsolók, zárak, redőnyök és jelenetek – egy koppintással.</string>
-    <string name="like_a_phone_call_rings_and_shows_the_caller_eve_bbe26e" formatted="false">Mint egy telefonhívás: lezárt telefonon is csenget és mutatja, ki hív. Az app a Home Assistantban egy automatizmust tart fenn („Homatic – …”), ami minden eszközt felhív, ahol ez be van kapcsolva.</string>
+    <string name="like_a_phone_call_rings_and_shows_the_caller_eve_217703" formatted="false">Mint egy telefonhívás: lezárt telefonon is csenget és mutatja, ki hív. Az app a Home Assistantban egy automatizmust tart fenn („Homatic – …”), ami minden itt bekapcsolt eszközt felhív.</string>
     <string name="line_average_band_min_max" formatted="false">Vonal: átlag · sáv: min–max</string>
     <string name="listening_only_this_camera_can_t_take_your_voice" formatted="false">Csak hallgatás – ez a kamera nem tudja átvinni a hangodat</string>
     <string name="living_room" formatted="false">Nappali</string>
@@ -411,7 +411,7 @@
     <string name="native_screen" formatted="false">Natív képernyő</string>
     <string name="navigation" formatted="false">Navigáció</string>
     <string name="needs_a_newer_version_of_the_app" formatted="false">Az app újabb verziója kell hozzá</string>
-    <string name="needs_an_admin_user_in_home_assistant_the_app_wr_390f7f" formatted="false">Admin user kell a Home Assistantban: az app ott egy automatizmust ír, ami felhívja ezt az eszközt.</string>
+    <string name="needs_an_admin_user_in_home_assistant_an_admin_c_f8d7c9" formatted="false">Admin user kell hozzá a Home Assistantban. Egy admin a saját appjában kapcsolhatja be ennek az eszköznek: Profil → Kaputelefon.</string>
     <string name="net_export_to_the_grid" formatted="false">Nettó visszatáplálás a hálózatba</string>
     <string name="net_import_from_the_grid" formatted="false">Nettó vételezés a hálózatból</string>
     <string name="new_" formatted="false">Új</string>
@@ -429,6 +429,7 @@
     <string name="no_events" formatted="false">Nincs esemény</string>
     <string name="no_events_in_the_last_48_hours" formatted="false">Nincs esemény az elmúlt 48 órában</string>
     <string name="no_grid_source_in_the_energy_settings" formatted="false">Nincs hálózati forrás az Energia beállításokban</string>
+    <string name="no_homatic_devices_with_notifications_in_home_as_afa271" formatted="false">Még nincs értesítésekkel regisztrált Homatic eszköz a Home Assistantban.</string>
     <string name="no_home_assistant_explore_a_shared_demo_home" formatted="false">Nincs Home Assistantod? Nézz körül egy közös demó otthonban.</string>
     <string name="no_location_to_show" formatted="false">Nincs megjeleníthető hely</string>
     <string name="no_ma_ingress" formatted="false">Nincs MA ingress</string>
@@ -806,6 +807,7 @@
     <string name="this_card_was_reloaded" formatted="false">Ez a kártya újratöltődött.</string>
     <string name="this_dashboard_has_no_views" formatted="false">Ebben a dashboardban nincs nézet.</string>
     <string name="this_dashboard_is_generated_by_the_x_strategy_wh_aa7071">Ezt a dashboardot a(z) „%1$s” strategy generálja, amit az app még nem támogat.</string>
+    <string name="this_device" formatted="false">Ez az eszköz</string>
     <string name="this_device_s_webview_is_too_old_for_the_home_as_d079ae" formatted="false">Az eszköz WebView-ja túl régi a Home Assistant beállításokhoz. Frissítsd az Android System WebView-t.</string>
     <string name="this_is_a_blank_canvas" formatted="false">Ez egy üres vászon</string>
     <string name="this_month" formatted="false">ebben a hónapban</string>
@@ -844,7 +846,6 @@
     <string name="turn_on_device" formatted="false">Eszköz bekapcsolása</string>
     <string name="turn_on_location" formatted="false">Helyzetkövetés bekapcsolása</string>
     <string name="turn_on_notifications" formatted="false">Értesítések bekapcsolása</string>
-    <string name="turn_on_notifications_first_profile_notification_e0827c" formatted="false">Előbb kapcsold be az értesítéseket (Profil → Értesítések).</string>
     <string name="turn_the_phone_for_full_screen" formatted="false">Fordítsd el a telefont a teljes képernyőhöz</string>
     <string name="turn_ons" formatted="false">Bekapcsolás</string>
     <string name="turned_off_x">%1$s kikapcsolva.</string>

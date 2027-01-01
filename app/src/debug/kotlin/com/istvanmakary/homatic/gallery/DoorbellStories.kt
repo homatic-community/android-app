@@ -7,6 +7,14 @@ import java.time.Instant
 
 /** The iOS `ProfileStory` doorbell cases ("Kaputelefon"): the setup and the moments of a call, by story id. */
 object DoorbellStories {
+    /** Homatic devices in HA for the admin's list (iOS `ProfileStory.ringDevices`). */
+    val ringDevices = listOf(
+        com.istvanmakary.homatic.ui.profile.RingDevice("Isti’s iPhone", "mobile_app_isti_s_iphone_homatic"),
+        com.istvanmakary.homatic.ui.profile.RingDevice("Kiosk’s iPad", "mobile_app_kiosk_s_ipad_homatic"),
+        com.istvanmakary.homatic.ui.profile.RingDevice("Lilla’s iPhone", "mobile_app_lilla_s_iphone_homatic"),
+        com.istvanmakary.homatic.ui.profile.RingDevice("Lilla’s Pixel", "mobile_app_lilla_s_pixel_homatic"),
+    )
+
     val config = DoorbellConfig("Bejárat", "sensor.main_door_call_state", ringValue = "ringing", camera = "camera.kapu",
         unlock = "switch.main_door_door_relay_0", answer = "button.main_door_answer_call_2", hangup = "button.main_door_hangup_call_2",
         go2rtcStream = "kapu")
