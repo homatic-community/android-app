@@ -28,6 +28,11 @@ import com.istvanmakary.homatic.platform.ClientCertificates
 import com.istvanmakary.homatic.ui.profile.AppearancePage
 import com.istvanmakary.homatic.ui.profile.CertificateState
 import com.istvanmakary.homatic.ui.profile.DashboardOrderPage
+import com.istvanmakary.homatic.ui.profile.DoorbellSettingsPage
+import com.istvanmakary.homatic.ui.profile.DoorbellSettingsPreset
+import com.istvanmakary.homatic.ui.profile.EntityChoiceList
+import com.istvanmakary.homatic.ui.doorbell.DoorbellActions
+import com.istvanmakary.homatic.ui.doorbell.DoorbellScreen
 import com.istvanmakary.homatic.ui.profile.LanguagePage
 import com.istvanmakary.homatic.ui.profile.LocationPage
 import com.istvanmakary.homatic.ui.profile.LocationPermission
@@ -218,7 +223,10 @@ fun ProfileStoryScreen(id: String, store: HAStore, width: Double) {
         "profil-visszajelzes-hiba" -> 1080
         "profil-visszajelzes-elkuldve" -> 300
         "profil-visszajelzes-banner" -> 160
-        else -> 844
+        "kaputelefon-beallitasok", "kaputelefon-beallitasok-nem-admin" -> 1300
+        "kaputelefon-beallitasok-nincs-kaputelefon" -> 400
+        "kaputelefon-entitas-valaszto" -> 500
+        else -> if (id.startsWith("kaputelefon-hivas-")) 760 else 844
     }
     val cert = { expired: Boolean ->
         CertificateState(ClientCertificates.Info("homatic-iphone", Instant.ofEpochSecond(if (expired) 1_764_547_200 else 1_830_297_600)))
@@ -268,6 +276,17 @@ fun ProfileStoryScreen(id: String, store: HAStore, width: Double) {
             }
             "profil-ha-beallitasok-betoltes" -> ProfilePage(tr("Home Assistant settings"), null, scrolls = false, padded = false) {
                 Box(Modifier.weight(1f)) { HASettingsScreen(preview = true) }
+            }
+            "kaputelefon-beallitasok", "kaputelefon-beallitasok-nem-admin", "kaputelefon-beallitasok-nincs-kaputelefon" -> {
+                val admin = id != "kaputelefon-beallitasok-nem-admin"
+                DoorbellSettingsPage(null, DoorbellSettingsPreset(if (id.endsWith("nincs-kaputelefon")) null else DoorbellStories.config,
+                    ringsClosed = admin, admin = admin))
+            }
+            "kaputelefon-entitas-valaszto" -> EntityChoiceList(tr("Opens the door"),
+                listOf("button.main_door_answer_call_2", "button.main_door_hangup_call_2", "switch.main_door_door_relay_0"),
+                "switch.main_door_door_relay_0", onBack = null) {}
+            else -> DoorbellStories.call(id)?.let { (call, state) ->
+                DoorbellScreen(call, state, DoorbellActions(), now = Instant.ofEpochSecond(1_767_261_421))
             }
         }
     }

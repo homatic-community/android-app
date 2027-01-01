@@ -1,7 +1,7 @@
 # Homatic for Android
 
 Native Kotlin + Jetpack Compose port of the Homatic iOS app (`../ios-app`): same scope (dashboards with native cards,
-Music Assistant, community plugins, widgets / tiles / controls / shortcuts, location, push), same priorities:
+Music Assistant, community plugins, widgets / tiles / controls / shortcuts, location, push, doorbell calls), same priorities:
 security > load/render speed > local↔remote switch speed > native feel.
 
 ## Parity rule
