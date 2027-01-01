@@ -198,4 +198,10 @@ class DoorbellTest {
         assertEquals("https://x.ui.nabu.casa/api/hassio_ingress/abc123/api/ws?src=kapu", u.toString())
         assertNotNull(u)
     }
+
+    @Test fun webRTCCameraProxyURL() {
+        val u = Go2RTCSignaling.proxyURL("https://x.ui.nabu.casa/".toHttpUrl(), "kapu", "/api/webrtc/ws?url=kapu&authSig=abc.def")
+        assertEquals("https://x.ui.nabu.casa/api/webrtc/ws?url=kapu&authSig=abc.def", u.toString())
+        assertEquals(null, Go2RTCSignaling.proxyURL("https://x.ui.nabu.casa".toHttpUrl(), "kapu", "/api/webrtc/ws?url=kapu"))
+    }
 }

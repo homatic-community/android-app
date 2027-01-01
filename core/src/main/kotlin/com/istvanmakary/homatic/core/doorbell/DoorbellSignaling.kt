@@ -14,12 +14,16 @@ import com.istvanmakary.homatic.core.obj
 import com.istvanmakary.homatic.core.parseJson
 import com.istvanmakary.homatic.core.string
 import com.istvanmakary.homatic.core.tr
+import com.istvanmakary.homatic.core.AppLog
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.withTimeout
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import okhttp3.HttpUrl
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.Request
 import okhttp3.Response
 import okhttp3.WebSocket
@@ -201,9 +205,11 @@ class HACameraSignaling(val camera: String) : DoorbellSignaling {
 }
 
 /**
- * A go2rtc add-on stream over HA ingress (iOS `Go2RTCSignaling`): the add-on's own WebSocket API
- * (`api/ws?src=<stream>`), reached with an ingress session – admin users only, also away from home (Nabu Casa), no port
- * opened. go2rtc talks to e.g. Hikvision ISAPI two-way audio, so the microphone works.
+ * A go2rtc stream (iOS `Go2RTCSignaling`): the go2rtc WebSocket API (`webrtc/offer` / `answer` / `candidate`), reached
+ * through Home Assistant – no port opened, also away from home (Nabu Casa). go2rtc talks to e.g. Hikvision ISAPI two-way
+ * audio, so the microphone works. Two ways in, the first that exists:
+ * - the WebRTC Camera integration (AlexxIT) proxy `/api/webrtc/ws?url=<stream>` with a signed path – any HA user;
+ * - the go2rtc add-on's ingress (`<ingress_url>api/ws?src=<stream>` with an ingress session) – admin users only.
  */
 class Go2RTCSignaling(val stream: String) : DoorbellSignaling {
     private val socket = HASocket()
@@ -213,10 +219,19 @@ class Go2RTCSignaling(val stream: String) : DoorbellSignaling {
     private var url: HttpUrl? = null
     private var cookie: String? = null
 
-    /** Finds the add-on (slug containing "go2rtc"), its ingress URL and a session. */
+    /** The WebRTC Camera proxy if it's installed, else the add-on (slug containing "go2rtc"), its ingress URL and a session. */
     suspend fun prepare(camera: String?) {
         socket.open()
         val base = socket.base ?: throw HAError.NotConnected()
+        if (camera != null) runCatching { socket.command(jsonOf("type" to "camera/webrtc/get_client_config", "entity_id" to camera)) }.getOrNull()?.let {
+            iceServers = DoorbellIceServer.parse(it["configuration"]["iceServers"])
+        }
+        if (iceServers.isEmpty()) iceServers = DoorbellIceServer.fallback
+        webRTCCameraProxy(base)?.let {
+            url = it
+            AppLog.doorbell.notice("doorbell media: go2rtc through the WebRTC Camera integration")
+            return
+        }
         val addons = socket.command(jsonOf("type" to "supervisor/api", "endpoint" to "/addons", "method" to "get"))
         val slug = addons["addons"].array?.mapNotNull { it["slug"].string }?.firstOrNull { it.contains("go2rtc") }
             ?: throw HAError.Server(tr("The go2rtc add-on isn't installed."))
@@ -226,17 +241,29 @@ class Go2RTCSignaling(val stream: String) : DoorbellSignaling {
         val s = session["session"].string ?: throw HAError.Server("go2rtc: no ingress session")
         cookie = "ingress_session=$s"
         url = ingressURL(base, ingress, stream)
-        if (camera != null) runCatching { socket.command(jsonOf("type" to "camera/webrtc/get_client_config", "entity_id" to camera)) }.getOrNull()?.let {
-            iceServers = DoorbellIceServer.parse(it["configuration"]["iceServers"])
+        AppLog.doorbell.notice("doorbell media: go2rtc through the add-on's ingress")
+    }
+
+    /**
+     * The integration's signed WebSocket URL, if it answers (a plain GET without the upgrade is refused by it, but isn't a
+     * 404). Signed like the integration's own card does: HA signs the path, only `authSig` is taken.
+     */
+    private suspend fun webRTCCameraProxy(base: HttpUrl): HttpUrl? {
+        val signed = runCatching {
+            socket.command(jsonOf("type" to "auth/sign_path", "path" to proxyPath(stream), "expires" to 300))["path"].string
+        }.getOrNull() ?: return null
+        val url = proxyURL(base, stream, signed) ?: return null
+        val code = withContext(Dispatchers.IO) {
+            runCatching { Http.ha.newCall(Request.Builder().url(url).build()).execute().use { it.code } }.getOrNull()
         }
-        if (iceServers.isEmpty()) iceServers = DoorbellIceServer.fallback
+        return url.takeIf { code != null && code != 404 }
     }
 
     override suspend fun start(offer: String, onAnswer: (String) -> Unit, onCandidate: (DoorbellCandidate) -> Unit, onError: (String) -> Unit) {
         val url = url ?: throw HAError.NotConnected()
-        val cookie = cookie ?: throw HAError.NotConnected()
         val client = Http.ha.newBuilder().readTimeout(0, TimeUnit.MILLISECONDS).build()
-        val t = client.newWebSocket(Request.Builder().url(url).header("Cookie", cookie).build(), object : WebSocketListener() {
+        val request = Request.Builder().url(url).apply { cookie?.let { header("Cookie", it) } }.build()
+        val t = client.newWebSocket(request, object : WebSocketListener() {
             override fun onMessage(webSocket: WebSocket, text: String) {
                 val j = runCatching { parseJson(text) }.getOrNull()?.takeIf { it.obj != null } ?: return
                 when (j["type"].string) {
@@ -264,6 +291,15 @@ class Go2RTCSignaling(val stream: String) : DoorbellSignaling {
     }
 
     companion object {
+        /** The WebRTC Camera integration's WebSocket path for a go2rtc stream name. */
+        fun proxyPath(stream: String): String = "/api/webrtc/ws?url=" + java.net.URLEncoder.encode(stream, "UTF-8").replace("+", "%20")
+
+        /** `<base>/api/webrtc/ws?url=<stream>&authSig=…` from HA's signed path (only its `authSig` is used). */
+        fun proxyURL(base: HttpUrl, stream: String, signedPath: String): HttpUrl? {
+            val sig = signedPath.substringAfter('?', "").split('&').firstOrNull { it.startsWith("authSig=") } ?: return null
+            return (base.toString().trimEnd('/') + proxyPath(stream) + "&" + sig).toHttpUrlOrNull()
+        }
+
         /** `<base><ingress_url>api/ws?src=<stream>` (the ingress URL is an absolute path like `/api/hassio_ingress/<token>/`). */
         fun ingressURL(base: HttpUrl, ingress: String, stream: String): HttpUrl =
             base.newBuilder().encodedPath("/").addPathSegments(ingress.trim('/') + "/api/ws").addQueryParameter("src", stream).build()
