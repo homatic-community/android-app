@@ -356,6 +356,8 @@
     <string name="light" formatted="false">Light</string>
     <string name="lights" formatted="false">Lights</string>
     <string name="lights_switches_locks_covers_and_scenes_one_tap_11f25a" formatted="false">Lights, switches, locks, covers and scenes – one tap to switch.</string>
+    <string name="like_a_phone_call_rings_and_shows_the_caller_eve_710076" formatted="false">Like a phone call: rings and shows the caller even when the phone is locked.</string>
+    <string name="like_a_phone_call_rings_and_shows_the_caller_eve_d9ec14" formatted="false">Like a phone call: rings and shows the caller even when the phone is locked. Home Assistant rings every device turned on here.</string>
     <string name="like_a_phone_call_rings_and_shows_the_caller_eve_217703" formatted="false">Like a phone call: rings and shows the caller even when the phone is locked. The app keeps an automation in Home Assistant (\"Homatic – …\") that calls every device turned on here.</string>
     <string name="line_average_band_min_max" formatted="false">Line: average · band: min–max</string>
     <string name="listening_only_this_camera_can_t_take_your_voice" formatted="false">Listening only – this camera can\'t take your voice</string>
@@ -426,6 +428,7 @@
     <string name="no_data_in_this_period" formatted="false">No data in this period</string>
     <string name="no_devices_here_yet" formatted="false">No devices here yet</string>
     <string name="no_doorbell_found_pick_its_ring_signal" formatted="false">No doorbell found. Pick its ring signal:</string>
+    <string name="no_doorbell_is_set_up_in_the_homatic_integration_279790" formatted="false">No doorbell is set up in the Homatic integration yet.</string>
     <string name="no_events" formatted="false">No events</string>
     <string name="no_events_in_the_last_48_hours" formatted="false">No events in the last 48 hours</string>
     <string name="no_grid_source_in_the_energy_settings" formatted="false">No grid source in the Energy settings</string>
@@ -437,10 +440,12 @@
     <string name="no_player" formatted="false">No player</string>
     <string name="no_power_right_now" formatted="false">No power right now</string>
     <string name="no_power_sensors_in_the_energy_settings" formatted="false">No power sensors in the Energy settings</string>
+    <string name="no_push_token" formatted="false">no push token</string>
     <string name="no_results" formatted="false">No results</string>
     <string name="no_speakers_that_can_be_grouped" formatted="false">No speakers that can be grouped</string>
     <string name="no_such_pop_up" formatted="false">No such pop-up</string>
     <string name="no_upcoming_events" formatted="false">No upcoming events</string>
+    <string name="no_voip_token" formatted="false">no VoIP token</string>
     <string name="none" formatted="false">none</string>
     <string name="none_6eef66" formatted="false">None</string>
     <string name="none_yet_add_some_below" formatted="false">None yet – add some below.</string>
@@ -470,6 +475,7 @@
     <string name="off" formatted="false">Off</string>
     <string name="offline_last_known_state" formatted="false">Offline – last known state</string>
     <string name="ok" formatted="false">OK</string>
+    <string name="old_app_version" formatted="false">old app version</string>
     <string name="on" formatted="false">On</string>
     <string name="on_other_wi_fi_networks_and_on_cellular_the_remo_2fa976" formatted="false">On other Wi-Fi networks and on cellular the remote address is used. Android only reveals the Wi-Fi name with location access.</string>
     <string name="on_other_wi_fi_networks_and_on_cellular_the_remo_c193c1" formatted="false">On other Wi-Fi networks and on cellular the remote address is used. iOS only reveals the Wi-Fi name with location access.</string>
@@ -638,6 +644,8 @@
     <string name="set_home_assistant_s_home_location_to_show_the_r_2aef19" formatted="false">Set Home Assistant\'s home location to show the radar</string>
     <string name="set_location_to_allow_all_the_time_in_the_system_bd053c" formatted="false">Set Location to “Allow all the time” in the system settings, otherwise arrivals and departures are only seen while the app is open.</string>
     <string name="set_location_to_always_in_ios_settings_otherwise_13438d" formatted="false">Set Location to “Always” in iOS Settings, otherwise arrivals and departures are only seen while the app is open.</string>
+    <string name="set_up_in_home_assistant" formatted="false">Set up in Home Assistant</string>
+    <string name="set_up_in_home_assistant_homatic_integration_the_575b90" formatted="false">Set up in Home Assistant (Homatic integration), the same on every device. Test ring rings only here; the door isn\'t opened unless you tap Open door.</string>
     <string name="settings" formatted="false">Settings</string>
     <string name="several_sensors_or_devices_at_a_glance_tap_one_t_ee8778" formatted="false">Several sensors or devices at a glance. Tap one to open it in Homatic.</string>
     <string name="share" formatted="false">Share</string>
@@ -763,6 +771,7 @@
     <string name="system" formatted="false">System</string>
     <string name="tab_bar" formatted="false">Tab bar</string>
     <string name="tab_bar_x_dashboards">Tab bar (%1$d dashboards)</string>
+    <string name="talking" formatted="false">Talking</string>
     <string name="tap_the_widget_to_pick_a_device" formatted="false">Tap the widget to pick a device.</string>
     <string name="tap_the_widget_to_pick_devices" formatted="false">Tap the widget to pick devices.</string>
     <string name="tap_to_run" formatted="false">Tap to run</string>
@@ -837,6 +846,7 @@
     <string name="try_again" formatted="false">Try again</string>
     <string name="try_the_demo_home" formatted="false">Try the demo home</string>
     <string name="turn_device_on_or_off" formatted="false">Turn Device On or Off</string>
+    <string name="turn_notifications_on_first_profile_notification_4da4c2" formatted="false">Turn notifications on first (Profile → Notifications): Home Assistant reaches this device through them.</string>
     <string name="turn_off" formatted="false">Turn off</string>
     <string name="turn_off_17a348" formatted="false">Turn Off</string>
     <string name="turn_off_entity" formatted="false">Turn off ${entity}</string>

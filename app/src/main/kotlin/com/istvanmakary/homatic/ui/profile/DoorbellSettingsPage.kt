@@ -47,6 +47,10 @@ import com.istvanmakary.homatic.core.jsonOf
 import com.istvanmakary.homatic.core.location.MobileAppRegistration
 import com.istvanmakary.homatic.core.string
 import com.istvanmakary.homatic.core.doorbell.DoorbellConfig
+import com.istvanmakary.homatic.core.doorbell.DoorbellIntegration
+import com.istvanmakary.homatic.core.doorbell.DoorbellRemote
+import com.istvanmakary.homatic.core.doorbell.HomaticDevice
+import com.istvanmakary.homatic.location.LocationTracker
 import com.istvanmakary.homatic.core.tr
 import com.istvanmakary.homatic.doorbell.Doorbell
 import com.istvanmakary.homatic.doorbell.DoorbellNotifications
@@ -65,6 +69,9 @@ data class DoorbellSettingsPreset(
     /** Homatic devices in HA, this device first; `ringing`: the ones the automation calls. */
     val devices: List<RingDevice> = emptyList(),
     val ringing: Set<String> = emptySet(),
+    /** Set up in the Homatic integration (HA) instead of on this device; `homaticDevices`: its device list (admins). */
+    val remote: DoorbellRemote? = null,
+    val homaticDevices: List<HomaticDevice> = emptyList(),
 )
 
 /** One Homatic device registered in HA (its `mobile_app` entry) and the `notify` service that reaches it (iOS `RingDevice`). */
@@ -75,8 +82,9 @@ private class Picking(val title: String, val ids: List<String>, val selected: St
 
 /**
  * Profile → Doorbell (iOS `DoorbellSettingsView`): any video intercom in Home Assistant rings here like a call – the
- * camera live, talking where the camera can, and the door's opener. Guessed from the entities, every part can be
- * changed. Stored on this device, per server. `preset`: the catalog's fixed state.
+ * camera live, talking where the camera can, and the door's opener. With the Homatic integration in HA the setup
+ * comes from there (read-only here); without it it's guessed from the entities, every part can be changed, and it's
+ * stored on this device, per server. `preset`: the catalog's fixed state.
  */
 @Composable
 fun DoorbellSettingsPage(onBack: (() -> Unit)?, preset: DoorbellSettingsPreset? = null) {
@@ -100,6 +108,39 @@ fun DoorbellSettingsPage(onBack: (() -> Unit)?, preset: DoorbellSettingsPreset? 
     var error by remember { mutableStateOf<String?>(null) }
     var picking by remember { mutableStateOf<Picking?>(null) }
     var editing by remember { mutableStateOf<Triple<String, String, (String) -> Unit>?>(null) }
+    val remoteVersion by doorbell.integration.version.collectAsState()
+    val remote = if (preset != null) preset.remote else remember(remoteVersion) { doorbell.integration.remote(server) }
+    var homaticDevices by remember { mutableStateOf(preset?.homaticDevices ?: emptyList()) }
+    val epoch by store.epoch.collectAsState()
+    val send: suspend (kotlinx.serialization.json.JsonObject) -> com.istvanmakary.homatic.core.JSON = { store.connection.command(it) }
+
+    // Asked again on every connect: the integration may have come or gone; admins get its device list.
+    if (preset == null) LaunchedEffect(epoch, admin) {
+        if (epoch == 0) return@LaunchedEffect
+        doorbell.integration.refresh(server, send, LocationTracker.of(context).registrations.load()?.webhookID)
+        val r = doorbell.integration.remote(server) ?: return@LaunchedEffect
+        if (!admin) return@LaunchedEffect
+        val own = r.device?.id
+        runCatching { DoorbellIntegration.devices(send) }.getOrNull()?.let { list ->
+            homaticDevices = list.sortedWith(compareBy({ if (it.id == own) 0 else 1 }, { it.name }))
+        }
+    }
+
+    fun setHomaticRing(id: String, on: Boolean) {
+        fun apply() { homaticDevices = homaticDevices.map { if (it.id == id) it.copy(ring = on) else it } }
+        if (preset != null) { apply(); return }
+        scope.launch {
+            busyService = id
+            error = null
+            try {
+                doorbell.integration.setRing(server, id, on, send)
+                apply()
+                Telemetry.signal("Doorbell.ringsClosed", mapOf("on" to on.toString(), "own" to (id == remote?.device?.id).toString(), "source" to "integration"))
+            } catch (e: CancellationException) { throw e } catch (e: Exception) {
+                error = e.message ?: e::class.simpleName
+            } finally { busyService = null }
+        }
+    }
 
     fun save(c: DoorbellConfig?) {
         config = c
@@ -108,8 +149,8 @@ fun DoorbellSettingsPage(onBack: (() -> Unit)?, preset: DoorbellSettingsPreset? 
     fun name(id: String) = store.entity(id).value.name
     fun detect() = DoorbellConfig.detect(store.entityIDs.value, { store.entity(it).value.attributes }, { store.registry[it]?.deviceID })
 
-    if (preset == null) LaunchedEffect(ids.isNotEmpty()) {
-        if (config != null || ids.isEmpty()) return@LaunchedEffect
+    if (preset == null) LaunchedEffect(ids.isNotEmpty(), remote == null) {
+        if (remote != null || config != null || ids.isEmpty()) return@LaunchedEffect
         val saved = doorbell.load(server)
         config = saved ?: detect()?.also { save(it) }
         val c = config ?: return@LaunchedEffect
@@ -147,7 +188,16 @@ fun DoorbellSettingsPage(onBack: (() -> Unit)?, preset: DoorbellSettingsPreset? 
             }
         }
         val c = config
-        if (c != null) {
+        if (remote != null) {
+            IntegrationSections(remote, admin, homaticDevices, busyService, live = preset == null, name = ::name,
+                onTest = { d -> if (preset == null) doorbell.center.ring(d, "test-${java.util.UUID.randomUUID()}") },
+                onOpen = {
+                    store.connection.baseURL.value?.newBuilder()?.addPathSegments("config/integrations/integration/homatic")?.build()?.let { u ->
+                        runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(u.toString())).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+                    }
+                },
+                onRing = ::setHomaticRing)
+        } else if (c != null) {
             ProfileSection(header = tr("Ring")) {
                 ProfileRow(tr("Name"), value = c.name, onClick = { editing = Triple(tr("Name"), c.name) { v -> save(c.copy(name = v)) } })
                 RowDivider()
@@ -219,7 +269,6 @@ fun DoorbellSettingsPage(onBack: (() -> Unit)?, preset: DoorbellSettingsPreset? 
 @Composable
 private fun ClosedSection(c: DoorbellConfig, admin: Boolean, devices: List<RingDevice>, ringing: Set<String>, ownService: String?,
                           busyService: String?, live: Boolean, onChange: (String, Boolean) -> Unit) {
-    val context = LocalContext.current
     if (admin) {
         ProfileSection(header = tr("Ring when the app is closed"),
             footer = tr("Like a phone call: rings and shows the caller even when the phone is locked. The app keeps an automation in Home Assistant (\"Homatic – …\") that calls every device turned on here.")) {
@@ -238,9 +287,85 @@ private fun ClosedSection(c: DoorbellConfig, admin: Boolean, devices: List<RingD
             SwitchRow(tr("Ring when the app is closed"), false, enabled = false) {}
         }
     }
-    val on = ownService != null && ownService in ringing
-    // Android 14+: full-screen intents need their own grant (calling apps get it by default, others ask). Device state: not in the catalog.
-    if (live && on && c.signal.isNotEmpty() && !DoorbellNotifications.canFullScreen(context)) {
+    FullScreenNote(live && ownService != null && ownService in ringing && c.signal.isNotEmpty())
+}
+
+/**
+ * Set up in Home Assistant (Homatic integration): each doorbell read-only, the way to its setup for admins, and the
+ * devices HA rings with the app closed – every Homatic device for admins, one's own for others.
+ */
+@Composable
+private fun IntegrationSections(r: DoorbellRemote, admin: Boolean, devices: List<HomaticDevice>, busy: String?, live: Boolean,
+                                name: (String) -> String, onTest: (DoorbellConfig) -> Unit, onOpen: () -> Unit, onRing: (String, Boolean) -> Unit) {
+    if (r.doorbells.isEmpty()) {
+        ProfileSection {
+            Text(tr("No doorbell is set up in the Homatic integration yet."), style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(16.dp))
+        }
+    }
+    val doorbells = r.doorbells.distinctBy { it.signal }
+    doorbells.forEachIndexed { i, c ->
+        ProfileSection(header = c.name, footer = if (i == doorbells.lastIndex)
+            tr("Set up in Home Assistant (Homatic integration), the same on every device. Test ring rings only here; the door isn't opened unless you tap Open door.") else null) {
+            ProfileRow(tr("Ring signal"), value = name(c.signal))
+            RowDivider()
+            ProfileRow(tr("Camera"), value = c.camera?.let(name) ?: tr("None"))
+            RowDivider()
+            ProfileRow(tr("Opens the door"), value = c.unlock?.let(name) ?: tr("None"))
+            c.answer?.let { RowDivider(); ProfileRow(tr("Answer button"), value = name(it)) }
+            c.hangup?.let { RowDivider(); ProfileRow(tr("Hang-up button"), value = name(it)) }
+            RowDivider()
+            ProfileRow(tr("Talking"), value = c.go2rtcStream?.let { "go2rtc: $it" } ?: tr("Home Assistant"))
+            RowDivider()
+            ProfileRow(tr("Test ring"), icon = "bell-ring-outline", titleColor = MaterialTheme.colorScheme.primary, onClick = { onTest(c) })
+        }
+    }
+    if (admin) {
+        ProfileSection {
+            ProfileRow(tr("Set up in Home Assistant"), icon = "open-in-new", titleColor = MaterialTheme.colorScheme.primary, onClick = onOpen)
+        }
+        ProfileSection(header = tr("Ring when the app is closed"),
+            footer = tr("Like a phone call: rings and shows the caller even when the phone is locked. Home Assistant rings every device turned on here.")) {
+            if (devices.isEmpty()) {
+                Text(tr("No Homatic devices with notifications in Home Assistant yet."), style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(16.dp))
+            }
+            devices.forEachIndexed { i, d ->
+                if (i > 0) RowDivider()
+                SwitchRow(d.name, d.ring, enabled = busy == null, busy = busy == d.id, supporting = note(d, own = d.id == r.device?.id),
+                    supportingColor = if (d.problems.isEmpty()) null else Warning) { onRing(d.id, it) }
+            }
+        }
+    } else {
+        val device = r.device
+        ProfileSection(footer = if (device == null)
+            tr("Turn notifications on first (Profile → Notifications): Home Assistant reaches this device through them.")
+            else tr("Like a phone call: rings and shows the caller even when the phone is locked.")) {
+            SwitchRow(tr("Ring when the app is closed"), device?.ring == true, enabled = device != null && busy == null, busy = busy != null) { on ->
+                device?.let { onRing(it.id, on) }
+            }
+        }
+    }
+    FullScreenNote(live && r.device?.ring == true && r.doorbells.isNotEmpty())
+}
+
+/** The caption under a device: this device, and what keeps it from ringing with the app closed. */
+private fun note(d: HomaticDevice, own: Boolean): String? {
+    val parts = mutableListOf<String>()
+    if (own) parts += tr("This device") else d.user?.let { parts += it }
+    for (p in d.problems) when (p) {
+        "no_push" -> parts += tr("no push token")
+        "no_voip" -> parts += tr("no VoIP token")
+        "old_app" -> parts += tr("old app version")
+    }
+    return parts.takeIf { it.isNotEmpty() }?.joinToString(" · ")
+}
+
+/** Android 14+: full-screen intents need their own grant (calling apps get it by default, others ask). Device state: not in the catalog. */
+@Composable
+private fun FullScreenNote(ringsHere: Boolean) {
+    val context = LocalContext.current
+    if (ringsHere && !DoorbellNotifications.canFullScreen(context)) {
         ProfileSection(footer = tr("Android asks for this separately: without it a ring shows as a notification banner instead of the full call screen on the locked phone.")) {
             ProfileRow(tr("Full-screen calls"), icon = "cellphone-screenshot", titleColor = MaterialTheme.colorScheme.primary, chevron = true,
                 onClick = { context.openFullScreenIntentSettings() })
@@ -258,10 +383,11 @@ private fun Context.openFullScreenIntentSettings() {
 
 /** A row with a switch at the end; the whole row toggles it. */
 @Composable
-private fun SwitchRow(title: String, checked: Boolean, enabled: Boolean = true, busy: Boolean = false, supporting: String? = null, onChange: (Boolean) -> Unit) {
+private fun SwitchRow(title: String, checked: Boolean, enabled: Boolean = true, busy: Boolean = false, supporting: String? = null,
+                      supportingColor: Color? = null, onChange: (Boolean) -> Unit) {
     ListItem(
         headlineContent = { Text(title, color = if (enabled) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)) },
-        supportingContent = supporting?.let { { Text(it) } },
+        supportingContent = supporting?.let { { Text(it, color = supportingColor ?: Color.Unspecified) } },
         modifier = Modifier.clickable(enabled = enabled, role = Role.Switch) { onChange(!checked) },
         trailingContent = {
             if (busy) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)

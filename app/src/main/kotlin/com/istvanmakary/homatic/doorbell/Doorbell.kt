@@ -16,6 +16,7 @@ import com.istvanmakary.homatic.core.HAQuickClient
 import com.istvanmakary.homatic.core.doorbell.DoorbellCall
 import com.istvanmakary.homatic.core.doorbell.DoorbellCenter
 import com.istvanmakary.homatic.core.doorbell.DoorbellConfig
+import com.istvanmakary.homatic.core.doorbell.DoorbellIntegration
 import com.istvanmakary.homatic.core.doorbell.DoorbellMedia
 import com.istvanmakary.homatic.core.doorbell.DoorbellPlatform
 import com.istvanmakary.homatic.core.jsonOf
@@ -56,6 +57,15 @@ class Doorbell private constructor(context: Context) {
         prefs.edit().apply { if (c != null) putString(key(server), c.payload.toString()) else remove(key(server)) }.apply()
         _version.update { it + 1 }
     }
+
+    /**
+     * The Homatic integration's doorbells per server (iOS `DoorbellIntegration.shared`), kept in the same prefs; its
+     * [DoorbellIntegration.configs] is what the watcher observes – this device's own setup ([load]) without it.
+     */
+    val integration = DoorbellIntegration(object : DoorbellIntegration.Storage {
+        override fun get(key: String) = prefs.getString(key, null)
+        override fun put(key: String, value: String?) = prefs.edit().apply { if (value != null) putString(key, value) else remove(key) }.apply()
+    }, ::load)
 
     companion object {
         private const val ENABLED = "doorbell_enabled"

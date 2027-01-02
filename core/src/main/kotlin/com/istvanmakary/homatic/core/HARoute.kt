@@ -13,6 +13,8 @@ sealed class HAError(message: String, val kind: String) : Exception(message) {
     class Server(detail: String) : HAError(detail, "server")
     /** `lovelace/config` of a dashboard nobody took control of (`config_not_found`). */
     class ConfigNotFound : HAError(tr("No config found."), "configNotFound")
+    /** A command HA doesn't know (`unknown_command`): the integration behind it (e.g. Homatic) isn't installed. */
+    class UnknownCommand(detail: String) : HAError(detail, "unknownCommand")
     class Timeout : HAError(tr("The server is not responding"), "timeout")
     class NotHome : HAError(tr("The local address is unreachable and no remote address is set"), "notHome")
 }

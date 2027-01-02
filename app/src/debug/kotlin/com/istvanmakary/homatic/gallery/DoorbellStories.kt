@@ -3,6 +3,8 @@ package com.istvanmakary.homatic.gallery
 import com.istvanmakary.homatic.core.doorbell.DoorbellCall
 import com.istvanmakary.homatic.core.doorbell.DoorbellConfig
 import com.istvanmakary.homatic.core.doorbell.DoorbellMedia
+import com.istvanmakary.homatic.core.doorbell.DoorbellRemote
+import com.istvanmakary.homatic.core.doorbell.HomaticDevice
 import java.time.Instant
 
 /** The iOS `ProfileStory` doorbell cases ("Kaputelefon"): the setup and the moments of a call, by story id. */
@@ -18,6 +20,18 @@ object DoorbellStories {
     val config = DoorbellConfig("Bejárat", "sensor.main_door_call_state", ringValue = "ringing", camera = "camera.kapu",
         unlock = "switch.main_door_door_relay_0", answer = "button.main_door_answer_call_2", hangup = "button.main_door_hangup_call_2",
         go2rtcStream = "kapu")
+
+    /** The doorbell as the Homatic integration hands it over (iOS `ProfileStory.remoteDoorbell`). */
+    val remote = DoorbellRemote(listOf(config.copy(id = "01SUB")),
+        DoorbellRemote.Device("dev-isti", "Isti’s iPhone Homatic", "mobile_app_isti_s_iphone_homatic", ring = true))
+
+    /** Its device list for admins (iOS `ProfileStory.homaticDevices`). */
+    val homaticDevices = listOf(
+        HomaticDevice("dev-isti", "Isti’s iPhone", "mobile_app_isti_s_iphone_homatic", "Isti", ring = true),
+        HomaticDevice("dev-kiosk", "Kiosk’s iPad", "mobile_app_kiosk_s_ipad_homatic", "Kiosk", ring = true),
+        HomaticDevice("dev-lilla", "Lilla’s iPhone", "mobile_app_lilla_s_iphone_homatic", "Lilla", ring = true, problems = listOf("no_voip")),
+        HomaticDevice("dev-pixel", "Lilla’s Pixel", "mobile_app_lilla_s_pixel_homatic", "Lilla", ring = false),
+    )
 
     /** iOS `DoorbellStory`: `canTalk` null = no media object (the camera's still). */
     private data class Moment(

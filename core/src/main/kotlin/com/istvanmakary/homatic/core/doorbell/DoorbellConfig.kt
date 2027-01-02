@@ -3,6 +3,7 @@ package com.istvanmakary.homatic.core.doorbell
 import com.istvanmakary.homatic.core.JSON
 import com.istvanmakary.homatic.core.bool
 import com.istvanmakary.homatic.core.get
+import com.istvanmakary.homatic.core.int
 import com.istvanmakary.homatic.core.json
 import com.istvanmakary.homatic.core.string
 import com.istvanmakary.homatic.core.tr
@@ -40,6 +41,10 @@ data class DoorbellConfig(
      * null: HA's two-way audio, where the camera supports it (`camera/capabilities` → `two_way_audio`).
      */
     val go2rtcStream: String? = null,
+    /** Seconds an unanswered call rings (null: [DoorbellCenter.ringTimeoutMs]). Set in the Homatic integration. */
+    val timeout: Int? = null,
+    /** The Homatic integration's id of this doorbell (null: set up on this device). Not part of [payload]. */
+    val id: String? = null,
 ) {
     sealed interface SignalKind {
         data class State(val ringValue: String) : SignalKind
@@ -90,7 +95,7 @@ data class DoorbellConfig(
 
     // Call payload
 
-    /** The `homatic_call` object of a doorbell push (written by [DoorbellAutomation]); also how this device stores it. */
+    /** The `homatic_call` object of a doorbell push (sent by the Homatic integration, or written by [DoorbellAutomation]); also how this device stores it. */
     val payload: JsonObject
         get() = JsonObject(buildMap {
             put("name", json(name))
@@ -102,6 +107,7 @@ data class DoorbellConfig(
             hangup?.let { put("hangup", json(it)) }
             if (hangUpOnAnswer == true) put("hangup_on_answer", json(true))
             go2rtcStream?.let { put("go2rtc_stream", json(it)) }
+            timeout?.let { put("timeout", json(it)) }
         })
 
     /** Detected again over a saved setup: what the user picked themselves (camera, talk stream, name) stays. */
@@ -119,6 +125,7 @@ data class DoorbellConfig(
                 name = j["name"].string ?: tr("Doorbell"), signal = signal, ringValue = j["ring_value"].string,
                 camera = j["camera"].string, unlock = j["unlock"].string, answer = j["answer"].string,
                 hangup = j["hangup"].string, hangUpOnAnswer = j["hangup_on_answer"].bool, go2rtcStream = j["go2rtc_stream"].string,
+                timeout = j["timeout"].int,
             )
         }
 

@@ -356,6 +356,8 @@
     <string name="light" formatted="false">Világos</string>
     <string name="lights" formatted="false">Lámpák</string>
     <string name="lights_switches_locks_covers_and_scenes_one_tap_11f25a" formatted="false">Lámpák, kapcsolók, zárak, redőnyök és jelenetek – egy koppintással.</string>
+    <string name="like_a_phone_call_rings_and_shows_the_caller_eve_710076" formatted="false">Mint egy telefonhívás: lezárt telefonon is csenget és mutatja, ki van a kapuban.</string>
+    <string name="like_a_phone_call_rings_and_shows_the_caller_eve_d9ec14" formatted="false">Mint egy telefonhívás: lezárt telefonon is csenget és mutatja, ki van a kapuban. A Home Assistant minden itt bekapcsolt eszközt kicsenget.</string>
     <string name="like_a_phone_call_rings_and_shows_the_caller_eve_217703" formatted="false">Mint egy telefonhívás: lezárt telefonon is csenget és mutatja, ki hív. Az app a Home Assistantban egy automatizmust tart fenn („Homatic – …”), ami minden itt bekapcsolt eszközt felhív.</string>
     <string name="line_average_band_min_max" formatted="false">Vonal: átlag · sáv: min–max</string>
     <string name="listening_only_this_camera_can_t_take_your_voice" formatted="false">Csak hallgatás – ez a kamera nem tudja átvinni a hangodat</string>
@@ -426,6 +428,7 @@
     <string name="no_data_in_this_period" formatted="false">Nincs adat ebben az időszakban</string>
     <string name="no_devices_here_yet" formatted="false">Még nincsenek eszközök</string>
     <string name="no_doorbell_found_pick_its_ring_signal" formatted="false">Nem találtam kaputelefont. Válaszd ki a csengetés jelét:</string>
+    <string name="no_doorbell_is_set_up_in_the_homatic_integration_279790" formatted="false">A Homatic integrációban még nincs kaputelefon beállítva.</string>
     <string name="no_events" formatted="false">Nincs esemény</string>
     <string name="no_events_in_the_last_48_hours" formatted="false">Nincs esemény az elmúlt 48 órában</string>
     <string name="no_grid_source_in_the_energy_settings" formatted="false">Nincs hálózati forrás az Energia beállításokban</string>
@@ -437,10 +440,12 @@
     <string name="no_player" formatted="false">Nincs lejátszó</string>
     <string name="no_power_right_now" formatted="false">Most nincs teljesítmény</string>
     <string name="no_power_sensors_in_the_energy_settings" formatted="false">Nincs teljesítmény-szenzor az Energia beállításokban</string>
+    <string name="no_push_token" formatted="false">nincs push token</string>
     <string name="no_results" formatted="false">Nincs találat</string>
     <string name="no_speakers_that_can_be_grouped" formatted="false">Nincs csoportosítható hangszóró</string>
     <string name="no_such_pop_up" formatted="false">Nincs ilyen pop-up</string>
     <string name="no_upcoming_events" formatted="false">Nincs közelgő esemény</string>
+    <string name="no_voip_token" formatted="false">nincs VoIP token</string>
     <string name="none" formatted="false">nincs</string>
     <string name="none_6eef66" formatted="false">Egy sem</string>
     <string name="none_yet_add_some_below" formatted="false">Még nincs – adj hozzá lent.</string>
@@ -470,6 +475,7 @@
     <string name="off" formatted="false">Ki</string>
     <string name="offline_last_known_state" formatted="false">Offline – utolsó ismert állapot</string>
     <string name="ok" formatted="false">OK</string>
+    <string name="old_app_version" formatted="false">régi app verzió</string>
     <string name="on" formatted="false">Be</string>
     <string name="on_other_wi_fi_networks_and_on_cellular_the_remo_2fa976" formatted="false">Más Wi-Fi-hálózaton és mobilneten a távoli címet használja. A Wi-Fi nevét az Android csak helyhozzáféréssel adja ki.</string>
     <string name="on_other_wi_fi_networks_and_on_cellular_the_remo_c193c1" formatted="false">Más Wi-Fin és mobilneten a távoli címet használja. A Wi-Fi nevét az iOS csak helyhozzáféréssel adja ki.</string>
@@ -638,6 +644,8 @@
     <string name="set_home_assistant_s_home_location_to_show_the_r_2aef19" formatted="false">A radarhoz állítsd be az otthon helyét a Home Assistantban</string>
     <string name="set_location_to_allow_all_the_time_in_the_system_bd053c" formatted="false">Állítsd a Helyzetet „Mindig engedélyezett” értékre a rendszerbeállításokban, különben az érkezést és az indulást csak megnyitott appnál látja.</string>
     <string name="set_location_to_always_in_ios_settings_otherwise_13438d" formatted="false">Állítsd a Helyzetet „Mindig”-re az iOS Beállításokban, különben az érkezést és az indulást csak nyitott appnál látja.</string>
+    <string name="set_up_in_home_assistant" formatted="false">Beállítás a Home Assistantban</string>
+    <string name="set_up_in_home_assistant_homatic_integration_the_575b90" formatted="false">A Home Assistantban van beállítva (Homatic integráció), minden eszközön ugyanígy. A próbacsengetés csak itt csenget; az ajtó csak akkor nyílik, ha megnyomod a Nyitás gombot.</string>
     <string name="settings" formatted="false">Beállítások</string>
     <string name="several_sensors_or_devices_at_a_glance_tap_one_t_ee8778" formatted="false">Több szenzor vagy eszköz egy pillantásra. Koppintásra megnyílik a Homaticban.</string>
     <string name="share" formatted="false">Megosztás</string>
@@ -763,6 +771,7 @@
     <string name="system" formatted="false">Rendszer</string>
     <string name="tab_bar" formatted="false">Alsó sáv</string>
     <string name="tab_bar_x_dashboards">Alsó sáv (%1$d dashboard)</string>
+    <string name="talking" formatted="false">Beszéd</string>
     <string name="tap_the_widget_to_pick_a_device" formatted="false">Koppints a widgetre egy eszköz kiválasztásához.</string>
     <string name="tap_the_widget_to_pick_devices" formatted="false">Koppints a widgetre az eszközök kiválasztásához.</string>
     <string name="tap_to_run" formatted="false">Koppints a futtatáshoz</string>
@@ -837,6 +846,7 @@
     <string name="try_again" formatted="false">Újra</string>
     <string name="try_the_demo_home" formatted="false">Demó otthon kipróbálása</string>
     <string name="turn_device_on_or_off" formatted="false">Eszköz be- vagy kikapcsolása</string>
+    <string name="turn_notifications_on_first_profile_notification_4da4c2" formatted="false">Előbb kapcsold be az értesítéseket (Profil → Értesítések): a Home Assistant ezeken keresztül éri el ezt az eszközt.</string>
     <string name="turn_off" formatted="false">Kikapcsolás</string>
     <string name="turn_off_17a348" formatted="false">Kikapcsolás</string>
     <string name="turn_off_entity" formatted="false">${entity} kikapcsolása</string>

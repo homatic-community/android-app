@@ -395,6 +395,7 @@ class HAConnection(
                     val m = msg["error"]["message"].string ?: ""
                     AppLog.connection.error("command #$id failed ($code): $m")
                     c.completeExceptionally(if (code == "config_not_found") HAError.ConfigNotFound()
+                        else if (code == "unknown_command") HAError.UnknownCommand(m.ifEmpty { code })
                         else HAError.Server(m.ifEmpty { tr("Unknown error") }))
                 }
             }

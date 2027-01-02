@@ -80,9 +80,12 @@ class DoorbellCenterTest {
         val c = center(p)
         c.ring(hikvision, "1")
         val call = c.call.value!!
-        c.signalChanged("ringing")
+        c.signalChanged("ringing", hikvision.signal)
         assertEquals(DoorbellCall.Phase.Ringing, call.phase)
-        c.signalChanged("dismissed")
+        // Another doorbell's signal going idle doesn't end this one's call.
+        c.signalChanged("idle", "sensor.back_door_call_state")
+        assertEquals(DoorbellCall.Phase.Ringing, call.phase)
+        c.signalChanged("dismissed", hikvision.signal)
         assertEquals(DoorbellCall.Phase.Ended, call.phase)
         assertTrue(p.media.single().stopped)
         advanceTimeBy(1_000)
@@ -113,6 +116,18 @@ class DoorbellCenterTest {
         runCurrent()
         assertEquals(DoorbellCall.Phase.Ended, call.phase)
         assertEquals(listOf("1767261346"), p.missed)
+    }
+
+    @Test fun theDoorbellsOwnTimeoutWins() = runTest {
+        val p = Fake()
+        val c = center(p)
+        c.ring(hikvision.copy(timeout = 90), "1767261346")
+        val call = c.call.value!!
+        advanceTimeBy(60_000)
+        assertEquals(DoorbellCall.Phase.Ringing, call.phase)
+        advanceTimeBy(31_000)
+        runCurrent()
+        assertEquals(DoorbellCall.Phase.Ended, call.phase)
     }
 
     @Test fun answerPressesAnswerThenReleasesAndTalks() = runTest {

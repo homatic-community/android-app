@@ -80,7 +80,7 @@ object DoorbellNotifications {
             .setContentIntent(screen)
             // A CallStyle notification needs it (the system refuses it otherwise); without the grant (Android 14+) it's a heads-up.
             .setFullScreenIntent(screen, true)
-            .setTimeoutAfter(Doorbell.of(context).center.ringTimeoutMs)
+            .setTimeoutAfter(call.config.timeout?.let { it * 1_000L } ?: Doorbell.of(context).center.ringTimeoutMs)
             .setStyle(NotificationCompat.CallStyle.forIncomingCall(caller, decline, answer).setIsVideo(true))
         val n = b.build().apply { flags = flags or Notification.FLAG_INSISTENT }
         if (!canFullScreen(context)) AppLog.doorbell.notice("doorbell: no full-screen permission, ringing as a heads-up")

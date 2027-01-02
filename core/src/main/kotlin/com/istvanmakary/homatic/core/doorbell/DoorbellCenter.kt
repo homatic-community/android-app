@@ -127,7 +127,7 @@ class DoorbellCenter(private val scope: CoroutineScope, private val platform: Do
     private val _call = MutableStateFlow<DoorbellCall?>(null)
     /** The call on screen, kept a moment after it ended. */
     val call: StateFlow<DoorbellCall?> = _call.asStateFlow()
-    /** How long an unanswered ring lasts. */
+    /** How long an unanswered ring lasts (unless the doorbell sets its own, [DoorbellConfig.timeout]). */
     var ringTimeoutMs = 45_000L
     /** Rings already handled (id → when): the other source of the same ring is ignored. */
     private val seen = HashMap<String, Instant>()
@@ -158,23 +158,24 @@ class DoorbellCenter(private val scope: CoroutineScope, private val platform: Do
 
     /**
      * The signal changed (the watcher while the app is open, or polled): the intercom stopped ringing (answered on the
-     * indoor station, or dismissed) ends a call that is still ringing here.
+     * indoor station, or dismissed) ends a call that is still ringing here. `signal`: whose state it is (with several
+     * doorbells one's state mustn't end another's call).
      */
-    fun signalChanged(state: String) {
+    fun signalChanged(state: String, signal: String) {
         val c = _call.value ?: return
-        if (c.phase == DoorbellCall.Phase.Ringing && c.config.isOver(state)) end(c, EndReason.AnsweredElsewhere)
+        if (c.phase == DoorbellCall.Phase.Ringing && c.config.signal == signal && c.config.isOver(state)) end(c, EndReason.AnsweredElsewhere)
     }
 
     /** Timeout, and – without the app's socket (background, push) – polling the signal for the end of the ring. */
     private fun watchRing(c: DoorbellCall) {
         watch?.cancel()
         watch = scope.launch {
-            withTimeoutOrNull(ringTimeoutMs) {
+            withTimeoutOrNull(c.config.timeout?.let { it * 1_000L } ?: ringTimeoutMs) {
                 while (c.phase == DoorbellCall.Phase.Ringing) {
                     delay(2_000)
                     if (c.phase != DoorbellCall.Phase.Ringing) break
                     if (!platform.inForeground && c.config.hasEndSignal) {
-                        runCatching { platform.signalState(c.config.signal) }.getOrNull()?.let(::signalChanged)
+                        runCatching { platform.signalState(c.config.signal) }.getOrNull()?.let { signalChanged(it, c.config.signal) }
                     }
                 }
             }
